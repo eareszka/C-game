@@ -18,7 +18,7 @@ ROOT = os.path.abspath(os.path.join(HERE, *['..'] * 4))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import enemy_sheet as es, enemy_style as st
 GAME = os.path.join(ROOT, 'assets/enemies/redraws/67_lagopus.png')
-STILL = Image.open(GAME).convert('RGBA').crop((0, 0, 42, 32))
+STILL = Image.open(os.path.join(HERE, 'still_42x32.png')).convert('RGBA')   # the approved still, kept here: installing replaces the game's copy
 PAD = (4, 6)                                   # where the still sits in pixellab/still_pad.png (50x40)
 BOX = (4, 2, 46, 38)                           # the frame cut from the 50x40 PixelLab frames: 42x36
 def G(pat):

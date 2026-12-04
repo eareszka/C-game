@@ -7816,46 +7816,49 @@ public:
 // 2020): "the size of a pigeon", "white all over", its feet "covered with
 // hair like a hare's foot"; Albertus Magnus reckons it "cannot fly well";
 // Thomas de Cantimpre has it carry its food into a cave to eat it; and it
-// "cannot be tamed or kept outside of its native land". LOW tier, 340 HP,
-// snow-white-blue bullets. 42x32 drawn 2x. Every shot leaves the part that
-// makes it (PARTS: beak, wingtips, hare feet -- art px, front view; swap in
-// sprites' per-view offsets when the new idle lands) and eases out of it.
-// Phase 1 -- HARE HOPS: it can't fly well, so it bounds over the snow like a
-//   hare, a hop every HOP_T s to a new spot near the top (never within
-//   KEEP_R of the player).
-//   Kick    -- every landing its hare feet kick up snow: a fan of KICK at the
-//              player from its feet.
-//   Flutter -- every landing (it flapped a whole wingbeat -- the flap sheet,
-//              flap_phase -- and only hopped): feathers shaken off both
-//              wingtips, a half ring out of each.
-// Phase 2 (half HP) -- HOME: it can't be kept from its native ground, so it
-//   hops back to the cave mouth at the top (HOME) and stays, foraging and
-//   carrying its food in, on its idle ({0,1,0,2} x 260 ms, 1.04 s):
-//   Forage -- idle f1 (the breath, beak up): a ring of SEEDS pecked out of
-//             its beak flies out, stops, and is carried BACK the way it came
-//             and swallowed (boomerangs); every other one goes further, each
-//             ring turned half a step from the last, so the lanes in and out
-//             cross.
-//   Thump  -- idle f2: a hare's warning thump, a fan of THUMP from its feet
-//             at the player.
+// "cannot be tamed or kept outside of its native land". The page has no
+// attacks: the kick, feathers, seeds and thump are the designer's ideas. UPPER
+// tier, 340 HP, snow-white-blue bullets. 42x36 drawn 2x, front only (breathing
+// idle, art/enemies/anim/67_lagopus). Every shot leaves the part that makes it
+// (beak, wingtips, hare feet -- art px) and eases out of it.
+// It FLIES between perches, legs tucked (the user: "it shouldnt hop it should
+// fly legs tucked"), badly -- it wobbles -- never ending within KEEP_R of the
+// player; both phases. Each flight is FLY_T (one wingbeat of 4 x 260 ms).
+// Phase 1 -- PERCH TO PERCH:
+//   Gust    -- the downstroke of each flight beats GUST feathers off each wingtip.
+//   Kick    -- every landing: two fans of KICK from its feet, fast and slow.
+//   Flutter -- every landing: a half ring out of each wingtip, tilted in by
+//              TILT so the two cross below it. A perch lasts PERCH1.
+// Phase 2 (half HP) -- FORAGE: it holds near its cave mouth at the top and
+//   perches PERCH2, long enough to forage on its idle ({0,1,0,2}, 1.3 s):
+//   Forage -- idle f1: a ring of SEEDS out of its beak flies out, stops and is
+//             carried BACK (boomerangs); every other one to the bottom of the
+//             arena. One seed of each is on the player's line.
+//   Thump  -- idle f2: a fan of THUMP from its feet at the player.
+//   The gust, kick and flutter go on, so the lanes cross.
+// Harder (the user, 2026-12-03: "too easy").
 class Lagopus : public Enemy {
-    // A hop: 0.52 s crouched, then HOP_AIR in the air -- one whole wingbeat
-    // of the flap sheet (4 x 260 ms), flapping hard and still only bounding.
-    static constexpr float HOP_T = 1.56f, HOP_AIR = 1.04f, HOP_D = 85.0f, LIFT = 18.0f;
+    static constexpr float FLY_T = 1.04f, PERCH1 = 0.52f, PERCH2 = 2.6f;    // s: a flight, a perch (2.6 = two idle loops)
+    static constexpr float FLY_D = 170.0f, FLY_D2 = 120.0f, LIFT = 18.0f, WOBBLE = 16.0f;
     static constexpr float KEEP_R = 170.0f, CLEAR = 60.0f;
     static constexpr float BOX_X0 = 90.0f, BOX_X1 = ARENA_W - 90.0f, BOX_Y0 = ARENA_TOP + 60.0f, BOX_Y1 = 220.0f;
-    static constexpr float HOME_X = ARENA_W * 0.5f, HOME_Y = ARENA_TOP + 90.0f;
-    static constexpr int   KICK = 9, FLUTTER = 9, SEEDS = 20, THUMP = 7;
-    // Its parts, art px on the 42x32 front frame: the beak, the wingtips, the
-    // hare feet (the middle of the pair).
-    static constexpr float BEAK[2] = { 21.0f, 7.0f }, WING_L[2] = { 2.0f, 11.0f }, WING_R[2] = { 39.0f, 11.0f },
-                           FEET[2] = { 20.0f, 28.5f };
-    float hop_t = 0.0f, x0 = 0.0f, y0 = 0.0f, x1 = 0.0f, y1 = 0.0f;
-    bool  airborne = false, landed = false, home = false;
-    int   hops = 0, rings = 0;
+    static constexpr float HOME_X = ARENA_W * 0.5f, HOME_Y = ARENA_TOP + 90.0f, HOME_R = 150.0f;   // phase 2 keeps its perches this near home, side to side
+    static constexpr int   KICK = 9, FLUTTER = 12, SEEDS = 28, THUMP = 9, GUST = 3;   // GUST a wing
+    static constexpr float TILT = 0.9f;                          // rad each wing's half ring leans in past straight down
+    static constexpr float SEED_ACC = 110.0f, SEED_NEAR = 200.0f, SEED_FAR = 310.0f;   // v^2 / 220: out ~180 px, ~437 px
+    // Its parts, art px on the 42x36 frame: the beak (f1, raised), the
+    // wingtips, the hare feet (the middle of the pair).
+    static constexpr float BEAK[2] = { 21.0f, 8.5f }, WING_L[2] = { 2.0f, 15.0f }, WING_R[2] = { 39.0f, 15.0f },
+                           FEET[2] = { 20.5f, 32.5f };
+    // The wings-down pose's wingtips, from the 56x38 fly frame put on the idle
+    // frame's grid (centred, same bottom row).
+    static constexpr float DOWN_L[2] = { 3.5f, 29.5f }, DOWN_R[2] = { 37.5f, 29.5f };
+    float t = 0.0f, x0 = 0.0f, y0 = 0.0f, x1 = 0.0f, y1 = 0.0f;
+    bool  flying = false, landed = false, gust = false, gusted = false;
+    int   rings = 0;
 
-    void at(const float p[2], float* ox, float* oy) const {     // art px (42x32, drawn 2x about its middle) -> screen
-        *ox = x + (p[0] - 21.0f) * 2.0f; *oy = y + (p[1] - 16.0f) * 2.0f;
+    void at(const float p[2], float* ox, float* oy) const {     // art px (42x36, drawn 2x about its middle) -> screen
+        *ox = x + (p[0] - 21.0f) * 2.0f; *oy = y + (p[1] - 18.0f) * 2.0f;
     }
     // A shot out of (ox, oy) along a, easing up from slow to `top` -- no pop-in.
     static BulletSpawn out_of(float ox, float oy, float a, float top, float r) {
@@ -7874,78 +7877,76 @@ class Lagopus : public Enemy {
         for (int i = 0; i < m; i++) out[n++] = out_of(ox, oy, a + (i - (m - 1) * 0.5f) * spread, top, 3.0f);
         return n;
     }
-    // Where to hop: HOP_D on to a spot in the box, clear of the player; or
-    // (phase 2) straight on toward home.
-    void pick_hop(float px, float py) {
-        x0 = x; y0 = y;
-        if (ENRAGED) {
-            float dx = HOME_X - x, dy = HOME_Y - y, d = hypotf(dx, dy);
-            float s = fminf(d, HOP_D);
-            x1 = x + (d > 0.0f ? dx / d * s : 0.0f); y1 = y + (d > 0.0f ? dy / d * s : 0.0f);
-            return;
-        }
-        for (int k = 0; k < 16; k++) {
-            float a = ernd() * TAU, qx = x + cosf(a) * HOP_D, qy = y + sinf(a) * HOP_D * 0.6f;
+    // Where to fly: a spot in the box, clear of the player -- phase 2 near the cave mouth.
+    void take_off(float px, float py) {
+        x0 = x; y0 = y; flying = true; t = 0.0f; gusted = false;
+        float d = ENRAGED ? FLY_D2 : FLY_D;
+        for (int k = 0; k < 24; k++) {
+            float a = ernd() * TAU, qx = x + cosf(a) * d, qy = y + sinf(a) * d * 0.6f;
+            if (ENRAGED && fabsf(qx - HOME_X) > HOME_R) continue;
+            if (ENRAGED) qy = HOME_Y + (ernd() * 2.0f - 1.0f) * 30.0f;
             if (qx >= BOX_X0 && qx <= BOX_X1 && qy >= BOX_Y0 && qy <= BOX_Y1 && hypotf(px - qx, py - qy) >= KEEP_R) {
                 x1 = qx; y1 = qy; return;
             }
         }
-        x1 = x; y1 = y;                                          // nowhere good: a hop on the spot
+        x1 = x; y1 = y;                                          // nowhere good: a beat on the spot
     }
 public:
     Lagopus() : Enemy(320, 150, 340, {1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f}) {}
     const char* name()          const override { return "LAGOPUS"; }
     float       fire_interval() const override { return 0.0f; }   // every tick: shots on the landing / beat
-    bool        free_movement() const override { return true; }   // its hops are the motion
-    float       flap_phase()    const override { return airborne ? fminf(hop_t / HOP_AIR, 0.999f) : -1.0f; }   // the wingbeat, once a hop
+    bool        free_movement() const override { return true; }   // its flights are the motion
+    bool        alt_pose()      const override { return flying; }   // the fly sheet: up, mid, down, mid
+    int         anim_frame()    const override { return flying ? (int)(fminf(t / FLY_T, 0.999f) * 4.0f) : -1; }
     void update(float dt, float px, float py) override {
-        if (home) return;                                        // phase 2 at the cave mouth: its idle does the rest
-        hop_t += dt;
-        if (!airborne) {
-            if (hop_t >= HOP_T - HOP_AIR) { hop_t = 0.0f; airborne = true; pick_hop(px, py); }
+        t += dt;
+        if (!flying) {
+            if (t >= (ENRAGED ? PERCH2 : PERCH1)) take_off(px, py);
             return;
         }
-        float k = fminf(hop_t / HOP_AIR, 1.0f), e = k * k * (3.0f - 2.0f * k);
-        x = x0 + (x1 - x0) * e;
-        y = y0 + (y1 - y0) * e - LIFT * sinf(PI * k);          // a bound: up and down
-        if (k >= 1.0f) {
-            airborne = false; hop_t = 0.0f; landed = true; hops++;
-            if (ENRAGED && hypotf(HOME_X - x, HOME_Y - y) < 1.0f) home = true;
-        }
+        float k = fminf(t / FLY_T, 1.0f), e = k * k * (3.0f - 2.0f * k);
+        float dx = x1 - x0, dy = y1 - y0, len = hypotf(dx, dy) + 0.001f;
+        float wob = WOBBLE * sinf(k * PI * 4.0f) * sinf(PI * k);   // clumsy: side to side across its line
+        x = x0 + dx * e - dy / len * wob;
+        y = y0 + dy * e + dx / len * wob - LIFT * sinf(PI * k);
+        if (!gusted && k >= 0.5f) { gusted = true; gust = true; }  // pose 2 of 4: the downstroke
+        if (k >= 1.0f) { x = x1; y = y1; flying = false; t = 0.0f; landed = true; }
     }
     int fire(float px, float py, BulletSpawn out[], int) override {
         int n = 0;
-        if (landed) {                                            // a landing: hare feet kick up snow
-            landed = false;
-            n += fan(FEET, KICK, 0.15f, 170.0f, px, py, out + n);
-            if (!ENRAGED) {                                      // flapped hard, and only bounded: feathers shaken loose
-                const float* tips[2] = { WING_L, WING_R };
-                for (int s = 0; s < 2; s++) {
-                    float ox, oy;
-                    at(tips[s], &ox, &oy);
-                    if (hypotf(px - ox, py - oy) < CLEAR) continue;
-                    float a0 = s == 0 ? PI * 0.5f : -PI * 0.5f;  // the outer half: left wing left, right wing right
-                    for (int i = 0; i < FLUTTER; i++)
-                        out[n++] = out_of(ox, oy, a0 + (i + 0.5f) * (PI / FLUTTER), 125.0f, 2.5f);
-                }
-            }
-            return n;
+        if (gust) {                                              // the downstroke: feathers off both wingtips, at the player
+            gust = false;
+            const float* tips[2] = { DOWN_L, DOWN_R };
+            for (int s = 0; s < 2; s++) n += fan(tips[s], GUST, 0.22f, 190.0f, px, py, out + n);
         }
-        return 0;
+        if (landed) {                                            // a landing: hare feet kick up snow, feathers shake loose
+            landed = false;
+            n += fan(FEET, KICK, 0.15f, 175.0f, px, py, out + n);
+            n += fan(FEET, KICK - 1, 0.15f, 130.0f, px, py, out + n);
+            const float* tips[2] = { WING_L, WING_R };
+            for (int s = 0; s < 2; s++) {
+                float ox, oy;
+                at(tips[s], &ox, &oy);
+                if (hypotf(px - ox, py - oy) < CLEAR) continue;
+                float a0 = s == 0 ? PI * 0.5f - TILT : -PI * 0.5f + TILT;   // the outer half, leaned in: the two cross below
+                for (int i = 0; i < FLUTTER; i++)
+                    out[n++] = out_of(ox, oy, a0 + (i + 0.5f) * (PI / FLUTTER), 125.0f, 2.5f);
+            }
+        }
+        return n;
     }
     int on_idle_frame(int frame, float px, float py, BulletSpawn out[], int) override {
-        if (!home) return 0;
-        int n = 0;
+        if (!ENRAGED || flying) return 0;
         if (frame == 1) {                                        // the breath, beak up: forage -- seeds out, carried back in
             float ox, oy;
             at(BEAK, &ox, &oy);
             if (hypotf(px - ox, py - oy) < CLEAR) return 0;
-            int   ring = rings++;
-            float v = ring & 1 ? 250.0f : 200.0f;                // every other goes further (v^2 / 220: ~180, ~285 px)
-            float a0 = (ring & 1) * 0.5f * (TAU / SEEDS);
+            int   ring = rings++, n = 0;
+            float v = ring & 1 ? SEED_FAR : SEED_NEAR;           // every other goes further
+            float a0 = aim_at(ox, oy, px, py);                   // one seed on the player's line
             for (int i = 0; i < SEEDS; i++) {
                 BulletSpawn b = mk(a0 + i * (TAU / SEEDS), v, 3.0f, 5.0f);
-                b.accel = -110.0f; b.max_speed = v;               // stops, and comes back no faster than it went
+                b.accel = -SEED_ACC; b.max_speed = v;             // stops, and comes back no faster than it went
                 b.from = true; b.ox = ox; b.oy = oy;
                 out[n++] = b;
             }
@@ -10228,25 +10229,26 @@ public:
 // neighbour in the Great Glen, seen as a string of humps -- and with the
 // head of a DOG on a long neck. UPPER tier, 600 HP, loch-brown bullets. BIG
 // sheet: a dog's head on an eel's body, floating. Every shot leaves from the
-// part of it that makes it (the user): its barking mouth, its humps.
+// part of it that makes it (the user): its barking mouth, its humps. The page
+// has no attacks or sounds: the barks, waves and drops are made up.
 // SONIC WAVES are the fight (the user): a bullet hell, but a pretty and
 // predictable one, made to be learned.
 // It always faces down (the user), its head -- and its mouth, where every
-// wave starts -- in the one place on its sprite (the 53x51 still: the mouth
-// at art px (35, 13)).
+// wave starts -- in the one place on its sprite (53x54, idle f1: the mouth at
+// art px (36.5, 12)). Idle: rest, bark, settle; phase 2 swims them (alt).
 // Phase 1 -- STATIONARY at the top of the loch (the user), barking without end:
-//   Waves  -- every BARK (idle frame 2 -- the animation runs BARK_RATE
-//             times quick, a bark every ~0.7 s) a ring of 144 -- a WALL
+//   Waves  -- every BARK (idle frame 1 of 3 at 260 ms: a bark every 0.78 s) a ring of 144 -- a WALL
 //             where the player is -- rolls out of its barking mouth, cut by
 //             four gaps; ring after ring the gaps turn on a step, so they
 //             trace four SPIRAL corridors turning slowly round it -- follow
 //             one. Every SPIN_FLIP s the turn reverses (count it).
-//   Splash -- every SPLASH_EVERY s a hump breaks the water: two drops ricocheting
-//             off the shores.
+//   Splash -- every SPLASH_EVERY s a hump breaks the water, by turns: two
+//             drops off its top, ricocheting off the shores.
 // Phase 2 (half HP): it SWIMS round the top of the loch (the user), still
 //   facing down and barking all the way -- the spiral now carried about
 //   with it, each wall 120 shots, not 144 (the user: less busy; the second,
-//   counter-turning set of waves it once added is off).
+//   counter-turning set of waves it once added is off). BOTH humps splash at
+//   once (the user, 2026-12-03): four drops bouncing across the moving corridors.
 // Made harder after the user's F4 run of 2026-10-31 (never hit, feel 1.5): the
 // waves faster (118), corridors a shot narrower and turning quicker,
 // splashes more often and faster.
@@ -10257,14 +10259,19 @@ class LochOich : public Enemy {
     static constexpr float HOME_X = 320.0f, HOME_Y = 125.0f;   // phase 1's spot
     // Phase 2's swim: round the top, SWIM_RX either side, bobbing SWIM_RY.
     static constexpr float SWIM_RX = 200.0f, SWIM_RY = 22.0f, SWIM_W = 0.5f;
+    // The tops of its humps (art px): the bark idle's, then the swim's by frame.
+    static constexpr float HUMPS[2][2] = { { 12.0f, 35.0f }, { 24.5f, 30.0f } };
+    static constexpr float SWIM_HUMPS[3][2][2] = { { { 12.0f, 35.0f }, { 24.5f, 30.0f } }, { { 12.0f, 32.0f }, { 24.5f, 27.0f } }, { { 11.5f, 33.0f }, { 24.0f, 32.0f } } };
+    int   pose = 0;                                            // the idle frame on screen
     float splash_t = 0.0f;
+    int   hump = 0;                                            // whose turn to splash
     float turn = 0.0f, spin = 1.0f, flip_t = 0.0f, swim_t = 0.0f;
 
-    void at(float fx, float fy, float* ox, float* oy) const {   // art px (53x51, drawn 2x about its middle) -> screen
-        *ox = x + (fx - 26.5f) * 2.0f; *oy = y + (fy - 25.5f) * 2.0f;
+    void at(float fx, float fy, float* ox, float* oy) const {   // art px (53x54, drawn 2x about its middle) -> screen
+        *ox = x + (fx - 26.5f) * 2.0f; *oy = y + (fy - 27.0f) * 2.0f;
     }
     // Its barking mouth: the same spot whatever it does (it always faces down).
-    void mouth(float* ox, float* oy) const { at(35.0f, 13.0f, ox, oy); }
+    void mouth(float* ox, float* oy) const { at(36.5f, 12.0f, ox, oy); }
     // A wave: a ring of `m` from (ox, oy) at `speed`, `gaps` evenly round it
     // (`gap_w` shots each) starting at `a0`.
     int wave(float ox, float oy, int m, int gaps, int gap_w, float a0, float speed, BulletSpawn out[]) const {
@@ -10284,6 +10291,8 @@ public:
     float       fire_interval() const override { return 0.05f; }   // the splashes on their own clock
     int         move_facing()   const override { return FACE_DOWN; }   // always looking down (the user)
     bool        free_movement() const override { return ENRAGED; }     // phase 2's swim: the user's
+    bool        alt_pose()      const override { return ENRAGED; }     // ...and its swim sheet
+    int on_idle_frame(int frame, float, float, BulletSpawn[], int) override { pose = frame; return 0; }
     void update(float dt, float, float) override {
         splash_t += dt; flip_t += dt;
         if (flip_t >= SPIN_FLIP) { flip_t = 0.0f; spin = -spin; } // the spiral turns back
@@ -10304,82 +10313,117 @@ public:
     }
     int fire(float, float, BulletSpawn out[], int max) override {
         int n = 0;
-        if (splash_t >= SPLASH_EVERY && n + 2 <= max) {           // a hump breaks the water
+        if (splash_t >= SPLASH_EVERY && n + 4 <= max) {           // a hump breaks the water; phase 2, both
             splash_t = 0.0f;
-            float hx, hy, a = ernd() * TAU;
-            at(4.0f + ernd() * 26.0f, 44.0f, &hx, &hy);          // along its humps
-            for (int i = 0; i < 2; i++) {
-                BulletSpawn b = mk(a + i * PI, 110.0f, 3.0f, 5.0f);
-                b.from = true; b.ox = hx; b.oy = hy;
-                b.bouncing = true;                                 // skipping off the shores
-                out[n++] = b;
+            for (int h = 0; h < 2; h++) {
+                if (!ENRAGED && h != hump) continue;
+                float hx, hy, a = ernd() * TAU;
+                const float* top = ENRAGED ? SWIM_HUMPS[pose][h] : HUMPS[h];
+                at(top[0], top[1], &hx, &hy);
+                for (int i = 0; i < 2; i++) {
+                    BulletSpawn b = mk(a + i * PI, 110.0f, 3.0f, 5.0f);
+                    b.from = true; b.ox = hx; b.oy = hy;
+                    b.bouncing = true;                             // skipping off the shores
+                    out[n++] = b;
+                }
             }
+            hump ^= 1;
         }
         return n;
     }
 };
 
-// The hoga of Lake Metztitlan (A Book of Creatures): a lake monster of
-// Mexico, half ox and half fish, that churns the lake into waves and floods
-// as it goes. UPPER tier, 620 HP, lake-blue bullets. BIG sheet: a fish body
-// with a bull's head and horns, floating. Every shot leaves from the part of
-// it that makes it (the user): its horns, its bellow.
-// It holds its place facing the way it first faced the player, so its horns
-// and mouth -- and every spiral -- never jump.
-// Phase 1:
-//   Horns  -- a SPINNING spawner on each horn (the user): three spiral arms
-//             from each, the left horn's turning one way, the right's the
-//             other, the arms crossing into a turning lattice.
-//   Bellow -- when it lifts its head and bellows (idle frame 2): a ring of 40
-//             from its mouth.
-// Phase 2 (half HP): four arms a horn, and both spawners turn back every
-//   TURN_EVERY s; the bellow is two rings, the second slower and half a
-//   step over.
+// The hoga (A Book of Creatures): a lake beast of Mexico, "the size of a seal
+// or porpoise", "highly aggressive"; when swimming it "seems to change color
+// from red to yellow to green". The page gives it a hog's head; the bull head
+// and horns are this game's (the user, 2026-12-03: keep them), and the page
+// has no attacks, so the spirals and bellow are made up. UPPER tier, 620 HP,
+// lake-blue bullets. 52x40 drawn 2x, front only. Every shot leaves from the
+// part of it that makes it (the user): its horn tips, its mouth.
+// The user, 2026-12-03: "make the screen dense then swim to a new position
+// and do the same for a couple seconds"; all its shots one colour.
+// Both phases, over and over:
+//   Dense -- HOLD_T s in place, both attacks at once:
+//     Horns  -- a SPINNING spawner on each horn (the user): ARMS1 spiral arms
+//               from each, the left horn's turning one way, the right's the
+//               other, the arms crossing into a turning lattice.
+//     Bellow -- idle frame 2: a ring of 40 from its mouth.
+//   Swim  -- SWIM_T s along a weaving line to a new spot, holding its fire,
+//            turned the way it goes: the shots thin out and the next spot
+//            can be read. Its path keeps KEEP_R from the player.
+// Phase 2 (half HP): ARMS2 arms a horn, turning the other way each new spot;
+//   the bellow is two rings, the second slower and half a step over; and it
+//   swims faster and further.
 class Hoga : public Enemy {
-    static constexpr float ARM_EVERY = 0.08f, SPIN = 0.55f, TURN_EVERY = 6.0f;   // spin x interval <= ~0.045 rad: the arms are walls at range, the lattice real cells (the tester)
-    float arm_t = 0.0f, spin = 0.0f, spin_dir = 1.0f, turn_t = 0.0f;
-    int   face = -1;                         // the way it faces: toward the player at the start, then held
+    static constexpr float ARM_EVERY = 0.08f, SPIN = 0.55f;   // spin x interval <= ~0.045 rad: the arms are walls at range, the lattice real cells (the tester)
+    static constexpr int   ARMS1 = 4, ARMS2 = 5;
+    static constexpr float HOLD_T = 2.6f, SWIM_T1 = 1.3f, SWIM_T2 = 1.04f;   // s: 2.6 = two idle loops, always two bellows
+    static constexpr float SWIM_D1 = 150.0f, SWIM_D2 = 190.0f, WEAVE = 22.0f;
+    static constexpr float KEEP_R = 170.0f, BOX_X0 = 100.0f, BOX_X1 = ARENA_W - 100.0f, BOX_Y0 = ARENA_TOP + 70.0f, BOX_Y1 = 225.0f;
+    float arm_t = 0.0f, spin = 0.0f, spin_dir = 1.0f, t = 0.0f;
+    float x0 = 0.0f, y0 = 0.0f, x1 = 0.0f, y1 = 0.0f;
+    bool  swimming = false, left = false;    // left: turned to face left (the art mirrored)
+    // Art px on the 52x40 frame: its horn tips (left, right; their row by idle
+    // frame, the head nodding), its mouth (frame 2, open).
+    static constexpr float HORN_LX = 25.0f, HORN_RX = 49.0f, HORN_Y[5] = { 4.0f, 2.0f, 1.0f, 2.0f, 3.0f };
+    static constexpr float MOUTH[2] = { 37.0f, 31.8f };
+    int   pose = 0;                          // the idle frame on screen
 
-    void at(float fx, float fy, float* ox, float* oy) const {   // art px (98x65, drawn 2x about its middle) -> screen
-        *ox = x + (fx - 49.0f) * 2.0f; *oy = y + (fy - 32.5f) * 2.0f;
+    void at(const float p[2], float* ox, float* oy) const {     // art px (52x40, drawn 2x about its middle, mirrored facing left) -> screen
+        float fx = left ? 51.0f - p[0] : p[0];
+        *ox = x + (fx + 0.5f - 26.0f) * 2.0f; *oy = y + (p[1] + 0.5f - 20.0f) * 2.0f;
     }
-    // Its two horn tips, in the way it faces (seen side on the far horn is
-    // behind the near one: a step apart).
-    void horns(float* lx, float* ly, float* rx, float* ry) const {
-        float l, r;
-        switch (face) {
-        case FACE_RIGHT:      l = 68; r = 72; break;
-        case FACE_LEFT:       l = 25; r = 29; break;
-        case FACE_DOWN_RIGHT: case FACE_UP_RIGHT: l = 55; r = 72; break;
-        case FACE_DOWN_LEFT:  case FACE_UP_LEFT:  l = 25; r = 41; break;
-        default:              l = 49; r = 70; break;           // D, U
+    float swim_t() const { return ENRAGED ? SWIM_T2 : SWIM_T1; }
+    // Where to swim: far enough to be a move, its whole path clear of the player.
+    void swim_off(float px, float py) {
+        x0 = x; y0 = y; x1 = x; y1 = y;
+        float want = ENRAGED ? SWIM_D2 : SWIM_D1;
+        for (int k = 0; k < 40; k++) {
+            float qx = BOX_X0 + ernd() * (BOX_X1 - BOX_X0), qy = BOX_Y0 + ernd() * (BOX_Y1 - BOX_Y0);
+            if (hypotf(qx - x, qy - y) < want) continue;
+            float f = 0.0f, dx = qx - x, dy = qy - y, l2 = dx * dx + dy * dy;
+            f = fminf(fmaxf(((px - x) * dx + (py - y) * dy) / l2, 0.0f), 1.0f);
+            if (hypotf(px - (x + dx * f), py - (y + dy * f)) < KEEP_R + WEAVE) continue;
+            x1 = qx; y1 = qy;
+            break;
         }
-        at(l, 22.0f, lx, ly); at(r, 22.0f, rx, ry);
-    }
-    // Its mouth, open on the bellow frame, in the way it faces.
-    void mouth(float* ox, float* oy) const {
-        float fx = face == FACE_RIGHT ? 80.0f : face == FACE_LEFT ? 17.0f
-                 : face == FACE_DOWN_RIGHT ? 68.0f : face == FACE_DOWN_LEFT ? 29.0f
-                 : face == FACE_UP_RIGHT ? 70.0f : face == FACE_UP_LEFT ? 27.0f : face == FACE_UP ? 66.0f : 62.0f;
-        at(fx, 38.0f, ox, oy);
+        left = x1 < x0 - 1.0f ? true : x1 > x0 + 1.0f ? false : left;
+        swimming = true; t = 0.0f;
     }
 public:
     Hoga() : Enemy(320, 125, 620, {1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f}) {}
     const char* name()          const override { return "HOGA"; }
     int         breath_frame()  const override { return 2; }       // head lifted, bellowing
+    bool        mirror_sprite() const override { return left; }
+    bool        free_movement() const override { return true; }   // its swims are the motion
+    int on_idle_frame(int frame, float, float, BulletSpawn[], int) override { pose = frame; return 0; }
     float       fire_interval() const override { return 0.02f; }   // the streams on their own clock
-    int         move_facing()   const override { return face; }
     void update(float dt, float px, float py) override {
-        arm_t += dt; turn_t += dt;
-        spin += SPIN * spin_dir * dt;
-        if (face < 0) face = facing_toward(px - x, py - y);
-        if (turn_t >= TURN_EVERY) { turn_t = 0.0f; if (ENRAGED) spin_dir = -spin_dir; }   // phase 2: the spawners turn back
+        t += dt;
+        if (!swimming) {
+            arm_t += dt;
+            spin += SPIN * spin_dir * dt;
+            if (t >= HOLD_T) swim_off(px, py);
+            return;
+        }
+        arm_t = 0.0f;                                            // swimming: no shots owed
+        float k = fminf(t / swim_t(), 1.0f), e = k * k * (3.0f - 2.0f * k);
+        float dx = x1 - x0, dy = y1 - y0, len = hypotf(dx, dy) + 0.001f;
+        float w = WEAVE * sinf(k * PI * 3.0f) * sinf(PI * k);    // weaving across its line, like a fish
+        x = x0 + dx * e - dy / len * w;
+        y = y0 + dy * e + dx / len * w;
+        if (k >= 1.0f) {
+            x = x1; y = y1; swimming = false; t = 0.0f;
+            if (ENRAGED) spin_dir = -spin_dir;                   // phase 2: the spirals turn the other way here
+        }
     }
     int fire(float, float, BulletSpawn out[], int max) override {
+        if (swimming) return 0;
         int n = 0;
         float hx[2], hy[2];
-        horns(&hx[0], &hy[0], &hx[1], &hy[1]);
-        int arms = ENRAGED ? 4 : 3;
+        const float hl[2] = { HORN_LX, HORN_Y[pose] }, hr[2] = { HORN_RX, HORN_Y[pose] };
+        at(hl, &hx[0], &hy[0]); at(hr, &hx[1], &hy[1]);
+        int arms = ENRAGED ? ARMS2 : ARMS1;
         while (arm_t >= ARM_EVERY && n + 2 * arms <= max) {
             arm_t -= ARM_EVERY;
             for (int h = 0; h < 2; h++)                          // left horn one way, right horn the other
@@ -10392,8 +10436,9 @@ public:
         return n;
     }
     int breathe(float, float, BulletSpawn out[], int) override {
+        if (swimming) return 0;
         float ox, oy, turn = ernd() * TAU;
-        mouth(&ox, &oy);
+        at(MOUTH, &ox, &oy);
         int n = 0, rings = ENRAGED ? 2 : 1;
         for (int r = 0; r < rings; r++)
             for (int i = 0; i < 40; i++) {
@@ -10430,6 +10475,11 @@ public:
 //             slowly swelling as it falls.
 //   Spurs  -- landing from a run, its scorpion spurs sting: a fan of 5 at
 //             the player from its feet.
+//   Birds  -- landing too, the birds that follow it dive (the page: they
+//             "attack his enemies"; the user, 2026-12-03: add them): BIRDS
+//             shots flash along the top edge, home for BIRD_HOME s, then fly
+//             straight on -- step aside late.
+// The page has no other attacks: the lasers, suns, bees and stings are made up.
 // Phase 2 (half HP) -- it bounds back to the middle and stays (the user):
 //   Laser sun -- one at a time, a sun forms from a ball at its staff's tip,
 //             ALL laser (the user): a giant glowing ball in the lasers' own
@@ -10440,9 +10490,15 @@ public:
 //             ball shrinking -- then the next.
 //   Swarm  -- all the while its bee hat swarms: bees streaming off it in a
 //             turning spiral, buzzing.
+//   Birds  -- dive every BIRD_EVERY s while the laser sun is hot: two dodges
+//             at once.
 class Zankallala : public Enemy {
     static constexpr float BEE_EVERY = 0.07f, AIM_T = 0.45f, FADE_T = 0.25f, SUN_FORM = 0.7f;
     static constexpr float SPEED = 100.0f;   // every shot about the same pace (the user): calm, pretty to watch
+    static constexpr float CLEAR = 60.0f;    // no shot starts this near the player
+    static constexpr int   BIRDS = 3;
+    static constexpr float BIRD_HOME = 1.2f, BIRD_EVERY = 2.6f, BIRD_CLEAR = 130.0f;   // none appear this near the player
+    float bird_t = 0.0f;
     enum State { STAND, AIM, RUN, HOME, CENTRE };
     static constexpr float HOME_X = 320.0f, HOME_Y = 150.0f;
     static constexpr int   SUN_RAYS = 6;
@@ -10504,9 +10560,22 @@ class Zankallala : public Enemy {
         static const float HX[8] = { 29.5f, 29.5f, 26.5f, 26.5f, 29.5f, 31.5f, 31.5f, 28.5f };
         at(HX[cell(f)], 15.5f - hop(), ox, oy);
     }
+    // The birds dive: BIRDS of them, spread along the top edge.
+    int birds(float px, float py, BulletSpawn out[], int max) const {
+        int n = 0;
+        for (int k = 0; k < BIRDS && n < max; k++) {
+            float ox = ARENA_W * (k + 0.25f + 0.5f * ernd()) / BIRDS, oy = ARENA_TOP + 8.0f;
+            if (hypotf(px - ox, py - oy) < BIRD_CLEAR) continue;
+            BulletSpawn b = mkh(aim_at(ox, oy, px, py), SPEED, 3.0f, 5.0f, BIRD_HOME);
+            b.from = true; b.ox = ox; b.oy = oy; b.flash_in = true;
+            out[n++] = b;
+        }
+        return n;
+    }
 public:
     Zankallala() : Enemy(320, 140, 630, {1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f}) {}
     const char* name()          const override { return "ZANKALLALA"; }
+    bool        free_movement() const override { return true; }   // its runs at full speed: the movement rule held them to a crawl
     int         breath_frame()  const override { return BOAST_FRAME; }   // the boast, staff raised
     int on_idle_frame(int frame, float, float, BulletSpawn[], int) override { idle_f = frame; return 0; }   // the frame its staff is read on
     float       fire_interval() const override { return 0.02f; }   // bees and spurs on their own clocks
@@ -10568,6 +10637,7 @@ public:
         }
         if (state == CENTRE) {
             bee_t += dt;
+            bird_t += sun_age >= SUN_FORM && sun_fade < 0.0f ? dt : 0.0f;   // only while the sun is hot
             if (sun_age >= 0.0f) {
                 sun_age += dt;
                 ray_rot += SUN_SPIN * dt;                            // spinning, always
@@ -10616,8 +10686,9 @@ public:
                 BulletSpawn b = mk(swarm_a, SPEED, 2.5f, 5.0f);
                 b.from = true; b.ox = hx; b.oy = hy;
                 b.zig = 0.25f; b.zig_every = 0.2f;
-                out[n++] = b;
+                if (hypotf(px - hx, py - hy) >= CLEAR) out[n++] = b;
             }
+            if (bird_t >= BIRD_EVERY) { bird_t = 0.0f; n += birds(px, py, out + n, max - n); }
             return n;
         }
         float bee = ENRAGED ? BEE_EVERY * 0.7f : BEE_EVERY;
@@ -10631,7 +10702,7 @@ public:
                 BulletSpawn b = mk(run + side * PI / 2, SPEED, 2.5f, 5.0f);
                 b.from = true; b.ox = hx; b.oy = hy;
                 b.zig = 0.25f; b.zig_every = 0.2f;                 // buzzing
-                out[n++] = b;
+                if (hypotf(px - hx, py - hy) >= CLEAR) out[n++] = b;
             }
         }
         if (landed && n + 5 <= max) {                            // its spurs sting, landing
@@ -10642,8 +10713,9 @@ public:
             for (int k = -2; k <= 2; k++) {
                 BulletSpawn b = mk(a + k * 0.16f, SPEED, 3.0f, 5.0f);
                 b.from = true; b.ox = fx; b.oy = fy;
-                out[n++] = b;
+                if (hypotf(px - fx, py - fy) >= CLEAR) out[n++] = b;
             }
+            n += birds(px, py, out + n, max - n);
         }
         return n;
     }
@@ -10655,6 +10727,7 @@ public:
         // the whole sun sinking and turning slowly as it falls (the user).
         float sx, sy;
         staff(facing_toward(px - x, py - y), &sx, &sy);
+        if (hypotf(px - sx, py - sy) < CLEAR) return 0;
         int n = 0, ring = ENRAGED ? 22 : 18, rays = ENRAGED ? 12 : 8;
         // ...flying at where the player is now (the user), not just down.
         float aim = aim_at(sx, sy, px, py), turn = ernd() * TAU;
@@ -10674,66 +10747,149 @@ public:
     }
 };
 
-// The ugjuknarpak of Kodiak Island (A Book of Creatures): ugjuk, the
-// bearded seal, -narpak, huge -- a giant seal in the island's lakes that
-// overturns kayaks and drags the hunters down. UPPER tier, 650 HP, ice-grey
-// bullets. BIG sheet: REARED UP on its hind legs the whole time (the user),
-// clawing at the air in turn and roaring. It never moves. Every shot
-// leaves from the part of it that makes it (the user): its claws, its roar.
-// It SCRATCHES BULLETS EVERYWHERE (the user): every shot is part of a
-// SCRATCH -- four parallel claw streaks, three shots long, flying together.
-// Phase 1:
-//   Swipe -- each time a paw comes up (idle frames 1 and 3) it rakes the air:
-//            SWIPE_N scratches out of the paw fanned at the player, one
-//            straight at them.
-//   Roar  -- with its mouth widest (idle frame 2) it tears at everything:
-//            ROAR_DIRS scratches burst from its mouth all round, set between
-//            the swipe's.
-// Phase 2 (half HP): every scratch CURVES as it flies, the left paw's one
-//   way and the right paw's the other (the roar's alternating), so the
-//   claw streaks sweep in spirals across each other.
-// Made harder after the user's F4 run of 2026-10-31 (never hit, feel 1): faster
-// scratches (118), eight from each swipe and fourteen from the roar.
-// Again on 2026-11-01 (still never hit, rated 1, the player on the floor): the
-// swipe rakes a fan of five at the player, not eight all round.
+// Ugjuknarpak (Alaskan Inuit, A Book of Creatures,
+// abookofcreatures.com/2020/10/26/ugjuknarpak): "like a field mouse in
+// appearance", a giant one, with "impenetrable skin" and "long fangs"; it
+// "would pounce upon them", its "long, prehensile tail" "coiled around its
+// prey". UPPER tier, 650 HP, ice-grey bullets. Front only, reared up on its
+// hind legs (the user). Every shot leaves from the part of it that makes it
+// (the user). It SCRATCHES BULLETS EVERYWHERE (the user): four parallel claw
+// streaks, three shots long, flying together. The pounce and the tail are the
+// page's; their shots, the claws and the bite's burst are made up.
+// Phase 1 (one idle loop is 1.3 s):
+//   Swipe  -- each time a paw comes up (frames 1 and 3): SWIPE_N scratches out
+//             of the paw, fanned at the player. Move between the streaks.
+//   Bite   -- jaws widest (frame 2): BITE_DIRS scratches all round. Find the gap.
+//   Tail   -- settling (frame 4): a whip of shots off its tail's tip, swept
+//             across the player and curving. Step round it.
+//   Pounce -- every POUNCE_LOOPS loops, one loop long: it crouches, then leaps at where the player
+//             stood (the next one back up top), landing with a ring of shots
+//             with GAPS gaps. Its crouch is the warning, leaning left or right
+//             the way it will jump (the user: sprite poses, no jump lines).
+//             Move off, then slip through a gap.
+// Phase 2 (half HP): scratches CURVE, the left paw's one way and the right
+//   paw's the other (the bite's alternating), it pounces every other loop, and
+//   its tail whips as it lands: the ring and the whip dodged together.
 class Ugjuknarpak : public Enemy {
     static constexpr float SPEED = 118.0f;
-    static constexpr int   SWIPE_N = 5, ROAR_DIRS = 14;
-    static constexpr float SWIPE_FAN = 0.3f;   // rad between a swipe's scratches
-    int swipes = 0;                          // which paw: they swipe in turn
+    static constexpr int   SWIPE_N = 3, BITE_DIRS = 10;
+    static constexpr float SWIPE_FAN = 0.3f, CURVE = 0.45f;   // rad between a swipe's scratches; phase 2's curve, rad/s
+    static constexpr float POSE_T = 0.26f;
+    static constexpr float CROUCH_T = 2 * POSE_T, LEAP_T = 2 * POSE_T, LAND_T = POSE_T;   // one idle loop in all
+    static constexpr float LEAP_MAX = 260.0f, LOW_Y = 290.0f;
+    static constexpr float LEAN_MIN = 40.0f;                  // a jump this far sideways leans that way
+    static constexpr int   RING = 32, GAPS = 4, GAP_W = 3;
+    static constexpr int   WHIP_N = 14;
+    static constexpr float WHIP_EVERY = 0.035f, WHIP_SWEEP = 0.8f, WHIP_CURVE = 0.5f;
+    static constexpr float CLEAR = 80.0f;                     // no shot starts this near the player
+    enum State { STAND, CROUCH, LEAP, LAND };
+    State state = STAND;
+    float t = 0.0f, x0 = 0.0f, y0 = 0.0f, tx = 320.0f, ty = 130.0f;
+    int   loops = 0, whip_left = 0, whip_side = 1;
+    bool  at_player = false, landed = false;
+    float whip_t = 0.0f, whip_a = 0.0f;
 
-    void at(float fx, float fy, float* ox, float* oy) const {   // art px (98x65, drawn 2x about its middle) -> screen
-        *ox = x + (fx - 49.0f) * 2.0f; *oy = y + (fy - 32.5f) * 2.0f;
+    void at(float fx, float fy, float* ox, float* oy) const {   // art px (64x65, drawn 2x about its middle) -> screen
+        *ox = x + (fx - 32.0f) * 2.0f; *oy = y + (fy - 32.5f) * 2.0f;
     }
-    int dir8(float px, float py) const { return face8(facing_toward(px - x, py - y)); }
+    void tail(float* ox, float* oy) const { at(state == LAND ? 13.0f : 5.0f, state == LAND ? 44.0f : 47.0f, ox, oy); }
+    int pounce_loops() const { return ENRAGED ? 1 : 2; }       // loops stood between pounces
+    void start_whip(float px, float py) {
+        float ox, oy;
+        tail(&ox, &oy);
+        whip_left = WHIP_N; whip_t = 0.0f; whip_side = -whip_side;
+        whip_a = aim_at(ox, oy, px, py);                       // latched: the sweep passes over where they stood
+    }
+    void start_pounce(float px, float py) {
+        state = CROUCH; t = 0.0f; loops = 0; at_player = !at_player;
+        x0 = x; y0 = y;
+        if (at_player) {
+            float dx = px - x, dy = py - y, d = hypotf(dx, dy) + 1e-3f, k = fminf(LEAP_MAX, d) / d;
+            tx = x + dx * k; ty = y + dy * k;
+        } else {
+            for (int i = 0; i < 12; i++) {                     // back up top, somewhere else
+                tx = 90.0f + ernd() * (ARENA_W - 180.0f); ty = ARENA_TOP + 70.0f + ernd() * 50.0f;
+                if (hypotf(tx - x, ty - y) > 120.0f && hypotf(tx - px, ty - py) > 160.0f) break;
+            }
+        }
+        tx = fminf(fmaxf(tx, 80.0f), ARENA_W - 80.0f);
+        ty = fminf(fmaxf(ty, ARENA_TOP + 70.0f), LOW_Y);
+    }
 public:
     Ugjuknarpak() : Enemy(320, 130, 650, {1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f}) {}
     const char* name()          const override { return "UGJUKNARPAK"; }
-    int         breath_frame()  const override { return 2; }       // the roar, mouth widest
-    float       fire_interval() const override { return 99.0f; }   // all on its idle frames
-    int fire(float, float, BulletSpawn[], int) override { return 0; }
+    int         breath_frame()  const override { return 2; }       // the bite, jaws widest
+    float       fire_interval() const override { return 0.02f; }   // the ring and the whip on their own clocks
+    bool        free_movement() const override { return true; }    // its pounces at full speed
+    // The pounce sheet's side: its crouch leans the way it will jump.
+    int         move_facing()   const override {
+        return state == STAND || fabsf(tx - x0) < LEAN_MIN ? FACE_DOWN : tx > x0 ? FACE_RIGHT : FACE_LEFT;
+    }
+    bool        alt_pose()      const override { return state != STAND; }
+    int         anim_frame()    const override {
+        return state == STAND ? -1 : state == CROUCH ? 0 : state == LEAP ? (t < POSE_T ? 1 : 2) : 3;
+    }
+    void update(float dt, float px, float py) override {
+        t += dt; whip_t += dt;
+        if (state == CROUCH && t >= CROUCH_T) { state = LEAP; t = 0.0f; }
+        else if (state == LEAP) {
+            float k = fminf(t / LEAP_T, 1.0f), e = k * k * (3.0f - 2.0f * k);
+            x = x0 + (tx - x0) * e; y = y0 + (ty - y0) * e;
+            if (k >= 1.0f) { state = LAND; t = 0.0f; landed = true; if (ENRAGED) start_whip(px, py); }
+        }
+        else if (state == LAND && t >= LAND_T - 0.04f) { state = STAND; t = 0.0f; }   // just before the next loop's frame 0
+    }
+    int fire(float px, float py, BulletSpawn out[], int max) override {
+        int n = 0;
+        if (landed) {                                          // the ring, from its feet, gaps turned at random
+            landed = false;
+            float ox, oy, a0 = ernd() * TAU;
+            at(32.0f, 60.0f, &ox, &oy);
+            if (hypotf(px - ox, py - oy) >= CLEAR)
+                for (int i = 0; i < RING && n < max; i++) {
+                    if (i % (RING / GAPS) < GAP_W) continue;
+                    BulletSpawn b = mk(a0 + i * (TAU / RING), SPEED, 3.0f, 5.0f);
+                    b.from = true; b.ox = ox; b.oy = oy;
+                    out[n++] = b;
+                }
+        }
+        while (whip_left > 0 && whip_t >= WHIP_EVERY && n < max) {
+            whip_t -= WHIP_EVERY;
+            float ox, oy, k = 1.0f - 2.0f * (WHIP_N - whip_left) / (WHIP_N - 1);   // 1 to -1 across the sweep
+            whip_left--;
+            tail(&ox, &oy);
+            if (hypotf(px - ox, py - oy) < CLEAR) continue;
+            BulletSpawn b = mk(whip_a + whip_side * k * WHIP_SWEEP, SPEED, 3.0f, 5.0f);
+            b.from = true; b.ox = ox; b.oy = oy;
+            b.orbit_w = whip_side * WHIP_CURVE;
+            out[n++] = b;
+        }
+        return n;
+    }
     int on_idle_frame(int frame, float px, float py, BulletSpawn out[], int max) override {
+        if (state != STAND) return 0;
+        if (frame == 0 && loops >= pounce_loops()) { start_pounce(px, py); return 0; }
+        if (frame == 4) { loops++; if (!ENRAGED) start_whip(px, py); return 0; }
         if (frame != 1 && frame != 3) return 0;
         // A paw up: a fan of scratches raked at the player.
-        static const float PX[8] = { 70, 71, 67, 73, 72, 24, 29, 25 }, PY[8] = { 22, 22, 42, 42, 42, 42, 42, 22 };
-        int d = dir8(px, py);
         float cx, cy;
-        at(PX[d], PY[d], &cx, &cy);
-        float a = aim_at(cx, cy, px, py), curve = ENRAGED ? ((swipes++ & 1) ? -0.45f : 0.45f) : 0.0f;
+        at(frame == 1 ? 11.0f : 51.5f, frame == 1 ? 6.0f : 17.0f, &cx, &cy);
+        if (hypotf(px - cx, py - cy) < CLEAR) return 0;
+        float a = aim_at(cx, cy, px, py), curve = ENRAGED ? (frame == 1 ? CURVE : -CURVE) : 0.0f;
         int n = 0;
         for (int k = 0; k < SWIPE_N && n + 12 <= max; k++) n += scratch_shots(cx, cy, a + (k - (SWIPE_N - 1) * 0.5f) * SWIPE_FAN, SPEED, curve, out + n);
         return n;
     }
     int breathe(float px, float py, BulletSpawn out[], int max) override {
-        // The roar: scratches burst from its mouth all round, set between the swipe's.
-        static const float MX[8] = { 54, 58, 66, 64, 60, 33, 31, 39 }, MY[8] = { 23, 22, 22, 20, 18, 20, 22, 22 };
-        int d = dir8(px, py);
+        // The bite: scratches burst from its jaws all round, set between the swipe's.
+        if (state != STAND) return 0;
         float ox, oy;
-        at(MX[d], MY[d], &ox, &oy);
-        float a = aim_at(ox, oy, px, py) + PI / ROAR_DIRS;
+        at(31.0f, 26.0f, &ox, &oy);
+        if (hypotf(px - ox, py - oy) < CLEAR) return 0;
+        float a = aim_at(ox, oy, px, py) + PI / BITE_DIRS;
         int n = 0;
-        for (int k = 0; k < ROAR_DIRS && n + 12 <= max; k++)
-            n += scratch_shots(ox, oy, a + k * (TAU / ROAR_DIRS), SPEED, ENRAGED ? ((k & 1) ? -0.45f : 0.45f) : 0.0f, out + n);
+        for (int k = 0; k < BITE_DIRS && n + 12 <= max; k++)
+            n += scratch_shots(ox, oy, a + k * (TAU / BITE_DIRS), SPEED, ENRAGED ? ((k & 1) ? -CURVE : CURVE) : 0.0f, out + n);
         return n;
     }
 };
