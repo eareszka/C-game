@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T0357-start-64-the-box-spirit-opens-its-mouth-very-wid",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 932 characters>",
+      "format": "png"
+    },
+    "action": "the box spirit opens its mouth very wide, jaw dropping down, spits forward, then closes its mouth again; the lid and hands stay still",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "acc74061-03c0-480d-a852-a9c2cc98f184",
+    "generation_id": "0d350298-e91e-4ec5-8358-9e3c5e0203eb"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "mouth-a-00.png",
+    "mouth-a-01.png",
+    "mouth-a-02.png",
+    "mouth-a-03.png",
+    "mouth-a-04.png",
+    "mouth-a-05.png",
+    "mouth-a-06.png",
+    "mouth-a-07.png",
+    "mouth-a-08.png"
+  ]
+}

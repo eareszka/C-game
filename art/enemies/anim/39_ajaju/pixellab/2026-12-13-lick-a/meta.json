@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-14T0358-start-80-a-green-chameleon-monster-standing-high-2",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 1684 characters>",
+      "format": "png"
+    },
+    "action": "<elided 322 characters>",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "64538ebb-d7ea-4e31-96ac-ca2c4bbabaae",
+    "generation_id": "1c698d93-a2b0-455f-9f6a-d93adde08b78"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lick-a-00.png",
+    "lick-a-01.png",
+    "lick-a-02.png",
+    "lick-a-03.png",
+    "lick-a-04.png",
+    "lick-a-05.png",
+    "lick-a-06.png",
+    "lick-a-07.png",
+    "lick-a-08.png"
+  ]
+}

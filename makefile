@@ -76,7 +76,7 @@ DEP = $(OBJ:.o=.d)
 
 TARGET = game$(EXE)
 
-.PHONY: all run clean tile_editor dngshot dngcensus spawncensus battlecensus oreprof dngportals shot coastprobe sheetcensus cliffprobe sfxdump biomecensus propcheck wildcensus chasecheck tumblecheck cliff_leak_check movecensus
+.PHONY: all run clean tile_editor dngshot dngcensus spawncensus battlecensus oreprof dngportals shot coastprobe sheetcensus cliffprobe sfxdump musicdump biomecensus propcheck poicensus wildcensus chasecheck tumblecheck cliff_leak_check movecensus
 
 all: $(TARGET)
 
@@ -194,6 +194,12 @@ wildcensus$(EXE): tools/wildcensus.cpp $(HEADLESS_OBJ)
 	$(HEADLESS_CXX) tools/wildcensus.cpp $(HEADLESS_OBJ) -o $@ $(HEADLESS_LIBS) -lm -lpthread
 
 # The props break as they should: blows, cells cleared and kept gone, drops paid.
+# The unique places over eight worlds: each laid once, whole, on its ground, reachable.
+poicensus: poicensus$(EXE)
+
+poicensus$(EXE): tools/poicensus.cpp $(HEADLESS_OBJ)
+	$(HEADLESS_CXX) tools/poicensus.cpp $(HEADLESS_OBJ) -o $@ $(HEADLESS_LIBS) -lm -lpthread
+
 propcheck: propcheck$(EXE)
 
 propcheck$(EXE): tools/propcheck.cpp src/props.inc $(HEADLESS_OBJ)
@@ -203,6 +209,12 @@ sfxdump: sfxdump$(EXE)
 
 sfxdump$(EXE): tools/sfxdump.cpp $(HEADLESS_OBJ)
 	$(HEADLESS_CXX) tools/sfxdump.cpp $(HEADLESS_OBJ) -o $@ $(HEADLESS_LIBS) -lm -lpthread
+
+# Every song rendered to a WAV and checked (docs/music.md).
+musicdump: musicdump$(EXE)
+
+musicdump$(EXE): tools/musicdump.cpp $(HEADLESS_OBJ)
+	$(HEADLESS_CXX) tools/musicdump.cpp $(HEADLESS_OBJ) -o $@ $(HEADLESS_LIBS) -lm -lpthread
 
 # Nothing comes back: beaten spawners and broken veins stay so (persist.h).
 killcheck: killcheck$(EXE)

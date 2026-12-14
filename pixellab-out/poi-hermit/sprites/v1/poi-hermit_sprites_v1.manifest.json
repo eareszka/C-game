@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-hermit_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, an old bearded hermit in a sooty hooded coat, standing, facing the viewer, flat colours, simple bold shape",
+    "image_size": {
+      "width": 32,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAKAAAAAQCAIAAAAeZ+MPAAAAd0lEQVR4nO3RvQmAMABE4WiaBGxE/AkIQqxtHcIB3H8EWztnuNLjffVxzWuC6Ng7aV/6SdrH+Ej7uWj/S0rSfhw2aZ/zK+3XWqX9ed3SvpXW+B0CmyOwOQKbI7A5ApsjsDkCmyOwOQKbI7A5ApsjsDkCmyNw8PYBf2MEqFskhEMAAAAASUVORK5CYII=",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "hermit.png"
+  ]
+}

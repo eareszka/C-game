@@ -39,6 +39,7 @@ void intro_end();
 void intro_skip_opening();   // testing: start with the boy up and the dog already out
 void intro_test_read();      // testing: and the page already read (the hand comes)
 void intro_test_taken();     // testing: straight to after the fight
+void intro_test_morning();   // testing: straight to waking up the morning after
 // The fight over, however it went: TAKEN. He lies out cold where he stood
 // (intro_draw_fallen draws him, feet's middle fx, fy; false otherwise) while
 // the hand reaches down, takes the dog and carries it off north. Then the

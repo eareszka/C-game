@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T0715-start-80-the-white-weasel-on-its-blue-striped-wh",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 1536 characters>",
+      "format": "png"
+    },
+    "action": "<elided 265 characters>",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "886ac138-8724-458b-aa4b-d75c66a0d92d",
+    "generation_id": "a3ab0ce2-75a1-4b18-831d-0f410916ab83"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "rush-a-00.png",
+    "rush-a-01.png",
+    "rush-a-02.png",
+    "rush-a-03.png",
+    "rush-a-04.png",
+    "rush-a-05.png",
+    "rush-a-06.png",
+    "rush-a-07.png",
+    "rush-a-08.png"
+  ]
+}

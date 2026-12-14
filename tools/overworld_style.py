@@ -249,6 +249,20 @@ for _f in sorted(glob.glob(os.path.join(ROOT, 'art', 'enemies', 'minis', '*_mini
     PIECES[_n] = (os.path.relpath(_f[:-5] + '.png', ROOT), 'object', (_n,))
 
 
+# The unique places' pieces (art/structures/pois/poi_design.py).
+POIS = {
+    'charcoal_mound': ('bark', 'red paint'), 'stump_throne': ('bark', 'foliage'), 'tall_mushroom': ('red paint', 'snowpack'),
+    'weapon_rack': ('wood', 'stone'), 'rope_post': ('wood', 'bone'), 'scarecrow_wrong': ('thatch', 'red paint'),
+    'long_table': ('wood', 'bone'), 'chair': ('wood',), 'wagon_burnt': ('bark',), 'wagon_tipped': ('wood',),
+    'cactus_man': ('foliage', 'wood'), 'chess_king': ('sandstone',), 'chess_knight': ('sandstone',), 'chess_rook': ('sandstone',),
+    'hot_spring': ('stone', 'water'), 'ice_bench': ('wood', 'ice'), 'pedestal': ('stone',), 'snow_mound': ('snowpack',),
+    'pulpit': ('waste stone',), 'red_figure_turned': ('red rock',),
+    'eye_pool': ('lava', 'void glow'), 'eye_pool_half': ('lava', 'void glow'), 'eye_pool_shut': ('lava', 'void glow'),
+}
+POI_BUILT = ('charcoal_mound', 'weapon_rack', 'ice_bench', 'hot_spring')     # put together out of two materials, as the wagons are
+PIECES.update({n: ('art/structures/pois/%s.png' % n, 'built' if n in POI_BUILT else 'object', made) for n, made in POIS.items()})
+
+
 @functools.lru_cache(None)
 def _open(path):
     from PIL import Image

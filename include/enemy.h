@@ -169,6 +169,13 @@ public:
     // How solid its sprite is drawn, 0..1, given where the player is -- a
     // ghost that only shows up close. Its shots aren't affected.
     virtual float opacity(float /*px*/, float /*py*/) const { return 1.0f; }
+    // Winding up to come AT the player with its body (a charge, a pounce, a
+    // lunge): the battle draws it SHAKING, 2 px either side, for as long as
+    // this holds -- the one tell every such attack shares (the user,
+    // 2026-12-12), however long each winds up. Only the drawing moves. Not
+    // for going back or off somewhere else: a shake means it's coming at YOU,
+    // and it picks where it's going as the shake ends.
+    virtual bool  winding_up() const { return false; }
     // How fast its idle animation runs (1 = normal) -- and with it the
     // breath frame and on_idle_frame shots, which go off on its frames.
     virtual float anim_speed() const { return 1.0f; }

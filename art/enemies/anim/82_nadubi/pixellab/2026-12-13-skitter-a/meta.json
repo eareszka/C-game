@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T0438-start-80-the-spider-like-red-demon-scuttles-fast",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 1504 characters>",
+      "format": "png"
+    },
+    "action": "the spider-like red demon scuttles fast on its four thin legs, legs lifting and stepping in alternate pairs, body dipping low, then braces wide with legs splayed and all its long bone spines flared outward; faces forward the whole time, no effects",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "dd6c08ab-bc62-465d-a99c-9ff87d46a64d",
+    "generation_id": "8b605cf3-3ff1-4f4a-9ed1-beabec727010"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "skitter-a-00.png",
+    "skitter-a-01.png",
+    "skitter-a-02.png",
+    "skitter-a-03.png",
+    "skitter-a-04.png",
+    "skitter-a-05.png",
+    "skitter-a-06.png",
+    "skitter-a-07.png",
+    "skitter-a-08.png"
+  ]
+}

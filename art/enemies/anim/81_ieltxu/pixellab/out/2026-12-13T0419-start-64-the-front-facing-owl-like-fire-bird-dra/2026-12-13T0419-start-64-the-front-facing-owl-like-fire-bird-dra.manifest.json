@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T0419-start-64-the-front-facing-owl-like-fire-bird-dra",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 1136 characters>",
+      "format": "png"
+    },
+    "action": "<elided 287 characters>",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "034fa2b6-e600-4321-80c7-f6f86c59e2a4",
+    "generation_id": "0189ea65-c25a-4aed-8188-b83104a27639"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "breath-a-00.png",
+    "breath-a-01.png",
+    "breath-a-02.png",
+    "breath-a-03.png",
+    "breath-a-04.png",
+    "breath-a-05.png",
+    "breath-a-06.png",
+    "breath-a-07.png",
+    "breath-a-08.png"
+  ]
+}

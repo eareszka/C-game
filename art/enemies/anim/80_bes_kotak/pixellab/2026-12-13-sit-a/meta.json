@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T0357-start-64-the-floating-box-spirit-squashes-down-w",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 932 characters>",
+      "format": "png"
+    },
+    "action": "the floating box spirit squashes down with both stubby arms thrown up, lifts into the air, then drops heavily straight down with arms flung out and lands squashed flat and wide",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "737684cf-b5ed-4d3c-94b0-e67bdcc8ff0c",
+    "generation_id": "b54625c9-ce79-4abe-ae05-c32bb83c2742"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "sit-a-00.png",
+    "sit-a-01.png",
+    "sit-a-02.png",
+    "sit-a-03.png",
+    "sit-a-04.png",
+    "sit-a-05.png",
+    "sit-a-06.png",
+    "sit-a-07.png",
+    "sit-a-08.png"
+  ]
+}

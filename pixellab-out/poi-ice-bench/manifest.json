@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "subject": "poi-ice-bench",
+  "generated": "2026-12-13T05:17:05Z",
+  "spent": {
+    "calls": 1,
+    "generations": 1.0,
+    "usd": 0.0
+  },
+  "characters": [],
+  "loose": [
+    {
+      "kind": "sprites",
+      "route": "create-image-pixflux",
+      "run": "poi-ice-bench_sprites_v1",
+      "directory": "sprites/v1",
+      "files": [
+        "ice-bench.png"
+      ],
+      "ids": {}
+    }
+  ]
+}

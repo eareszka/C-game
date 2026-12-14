@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-cactus-man_sprites_v2",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a plain green saguaro cactus with two raised arms, no face, an old brown cowboy hat on top and a long open brown coat hung on it, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 96
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAHAAAAAQCAIAAABBdmxGAAAAZUlEQVR4nO3QsQmAQBQE0VOwBwM5uMT0IhOb1ALNrg0DS5CFCefF++EzUwkt15kdHNm83m+038cT7Xur2T/bGu3naK1fBoUZFGZQmEFhBoUZFGZQmEFhBoUZFGZQmEFhBoUZtLA+FgwFcgk+ioYAAAAASUVORK5CYII=",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "cactus-man.png"
+  ]
+}

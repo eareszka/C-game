@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T2240-start-80-elephant-raises-its-trunk-the-long-trun",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 2124 characters>",
+      "format": "png"
+    },
+    "action": "<elided 260 characters>",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "21cff9f1-5fc3-4329-9b85-04f11cf8a61b",
+    "generation_id": "967c9a44-c993-49a7-88bd-d524cd211b1d"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "trunk-b-00.png",
+    "trunk-b-01.png",
+    "trunk-b-02.png",
+    "trunk-b-03.png",
+    "trunk-b-04.png",
+    "trunk-b-05.png",
+    "trunk-b-06.png",
+    "trunk-b-07.png",
+    "trunk-b-08.png"
+  ]
+}

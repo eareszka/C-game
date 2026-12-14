@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-wagon-burnt_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a burnt out covered wagon, bare charred hoops, broken wheel, side view, flat colours, simple bold shape",
+    "image_size": {
+      "width": 96,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAHAAAAAQCAIAAABBdmxGAAAAZElEQVR4nO3QsQ1AYAAF4R+FRkEhUQgJtcYqxtbahxHkJVfeV191VQkdexf17XBG/dg8Ud9vV9Sv7x31yzxFfR3V+uVQmENhDoU5FOZQmENhDoU5FOZQmENhDoU5FOZQmEML6wMj4QRybuOkGgAAAABJRU5ErkJggg==",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "wagon-burnt.png"
+  ]
+}

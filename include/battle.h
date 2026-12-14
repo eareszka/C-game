@@ -305,6 +305,7 @@ public:
     float hud_no_bomb_t() const { return _no_bomb_t; }
     // The intro's version of a fight (--intro): 3 bars of health, no bombs.
     void  set_intro();
+    bool  is_intro() const { return _intro; }
     int   hud_hit_bars() const { return _hit_bars; }  // how many bars that hit took
     const Enemy* hud_enemy() const { return _phase == BATTLE_PHASE_VICTORY || _phase == BATTLE_PHASE_TRIAL_END ? nullptr : _enemy; }
     float player_y() const { return _bp.y; }
@@ -317,6 +318,9 @@ public:
     void draw(SDL_Renderer* ren, SDL_Texture* player_sprite) const;
 
     BattlePhase get_phase() const { return _phase; }
+    int   enemy_id() const { return _enemy_id; }
+    // Won, and the pack's last: the victory theme plays, on through the fade to the map.
+    bool  victory_music() const { return _phase == BATTLE_PHASE_VICTORY && !_more_after; }
     // True once the end panel is confirmed and the fade to black has played.
     bool is_done() const { return _done; }
 

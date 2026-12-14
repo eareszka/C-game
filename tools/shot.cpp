@@ -336,6 +336,17 @@ int main(int argc, char** argv)
         want_y = g_map.towns[0].y + TOWN_H / 2 - th / 2;
         printf("centred on town 0 at %d,%d\n", g_map.towns[0].x, g_map.towns[0].y);
     }
+    if (want_x < 0 && kind && kind[0] == 'p') {
+        // Unique place n (SHOT_KIND=p8; include/poi.h PoiId) in the middle of the window;
+        // SHOT_POI=bits, what has been done there.
+        int n = atoi(kind + 1), w, h;
+        if (n < 0 || n >= POI_COUNT) n = 0;
+        poi_size(n, &w, &h);
+        if (const char* st = getenv("SHOT_POI")) { poi_states()[n] = (uint16_t)atoi(st); poi_refresh(&g_map, n); }
+        want_x = g_map.pois[n].x + w / 2 - tw / 2;
+        want_y = g_map.pois[n].y + h / 2 - th / 2;
+        printf("centred on %s at %d,%d\n", poi_name(n), g_map.pois[n].x, g_map.pois[n].y);
+    }
     if (want_x < 0 && kind && kind[0] == 'v') {
         // Village n (SHOT_KIND=v3), its footprint in the middle of the window.
         int n = atoi(kind + 1);
@@ -595,6 +606,7 @@ int main(int argc, char** argv)
             int count = story_npcs_here(where, people, 32);
             for (int i = 0; i < count; i++) story_npc_draw(people[i], ren, &cam);
             story_people_free();
+            poi_draw_over(ren, &cam, &g_map);
         }
         for (int i = each ? pic : 0; i < (each ? pic + 1 : np); i++) {
             float ox = px[i] - (HB_X1 + HB_X2) * 0.5f, oy = py[i] - (HB_Y1 + HB_Y2) * 0.5f;

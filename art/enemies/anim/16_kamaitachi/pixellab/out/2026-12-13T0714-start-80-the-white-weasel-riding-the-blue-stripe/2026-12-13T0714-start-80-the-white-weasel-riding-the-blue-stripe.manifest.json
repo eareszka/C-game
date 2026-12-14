@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T0714-start-80-the-white-weasel-riding-the-blue-stripe",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 1536 characters>",
+      "format": "png"
+    },
+    "action": "<elided 262 characters>",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "55263c0b-4b3c-48f5-8929-17b103d34a6f",
+    "generation_id": "8856ec71-5acb-4dad-9309-9404fc8a594c"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "idle-a-00.png",
+    "idle-a-01.png",
+    "idle-a-02.png",
+    "idle-a-03.png",
+    "idle-a-04.png",
+    "idle-a-05.png",
+    "idle-a-06.png",
+    "idle-a-07.png",
+    "idle-a-08.png"
+  ]
+}

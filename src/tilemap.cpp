@@ -703,6 +703,9 @@ static inline bool is_node(int ov) { return ov == TILE_ROCK || ov == TILE_GOLD_O
 static int node_cell(int ov, int x, int y) { return ov == TILE_ROCK ? NODE_CELL : NODE_CELL + 1 + vein_frame(x, y); }
 // A landmark's cache, not yet opened: the one cell of a landmark that is struck.
 static bool is_landmark_cache(int ov) { return ov == CHEST_CELL; }
+// A unique place's chest (poi_layout.inc): which place's, and opened the same way.
+static int  poi_chest_at(const Tilemap* map, int x, int y);
+static void poi_chest_open(Tilemap* map, int id, int x, int y);
 // The cache at tile (tx, ty) struck open: the open chest in its place.
 static void landmark_open(Tilemap* map, int tx, int ty) {
     for (int i = 0; i < map->num_landmarks; i++) {
@@ -714,6 +717,7 @@ static void landmark_open(Tilemap* map, int tx, int ty) {
         s_landmark_just_opened = i;
         return;
     }
+    if (int p = poi_chest_at(map, tx, ty); p >= 0) { poi_chest_open(map, p, tx, ty); return; }
     map->overlay[ty][tx] = 0;       // a cache no landmark owns: not left standing unbreakable
 }
 bool tilemap_interact_chest(Tilemap* map, float x, float y, bool open) {
@@ -726,6 +730,17 @@ bool tilemap_interact_chest(Tilemap* map, float x, float y, bool open) {
         if (open) landmark_open(map, tx, ty);
         return true;
     }
+    // A unique place's chest: the few tiles about the feet are looked over for one.
+    int fx = (int)floorf(x / TILE_SIZE), fy = (int)floorf(y / TILE_SIZE);
+    for (int j = -2; j <= 2; j++)
+        for (int i = -2; i <= 2; i++) {
+            int tx = fx + i, ty = fy + j;
+            if (!in_world(&tx, &ty) || poi_chest_at(map, tx, ty) < 0) continue;
+            float dx = wrap_dpx(x - (tx + 0.5f) * TILE_SIZE), dy = wrap_dpy(y - (ty + 0.5f) * TILE_SIZE);
+            if (dx * dx + dy * dy >= 48 * 48) continue;
+            if (open) landmark_open(map, tx, ty);
+            return true;
+        }
     return false;
 }
 // The villages' building sets (art/structures/villages/<set>_design.py,
@@ -5068,6 +5083,8 @@ static int fill_trail_holes(Tilemap* map, const std::function<bool(int, int)>& p
     return holes;
 }
 
+#include "poi_layout.inc"     // the unique places, on their own ground (include/poi.h)
+
 // The prop groups lay_props laid, for the spurs (lay_prop_spurs): the
 // middle, the theme, and whether a barn stands in it.
 struct PropSite { int x, y, theme; bool barn; int door_x, door_y; };   // door: the ground in front of the barn's doors, or -1
@@ -5168,7 +5185,7 @@ static void lay_props(Tilemap* map, unsigned int seed, int ix0, int iy0, int ix1
             int dx = wrap_dx(x - l.x), dy = wrap_dy(y - l.y);
             if (dx >= -3 && dx < k.w + 3 && dy >= -3 && dy < k.h + 4) return true;
         }
-        return village_at(map, x, y) >= 0 || boss_site_at(map, x, y);
+        return village_at(map, x, y) >= 0 || poi_at(map, x, y, 7) >= 0 || boss_site_at(map, x, y);   // the unique places with room round them
     };
     // Whether kind k fits with its top left at (x, y) on this ground: every
     // cell it draws on bare (or a tree, if fell), a margin round it free of
@@ -5359,6 +5376,7 @@ static void lay_props(Tilemap* map, unsigned int seed, int ix0, int iy0, int ix1
                 theme = cliff_value_noise(x, y, 200, 200, s ^ 0x9A0B5) > RUIN_FIELD ? TH_MAYAN : TH_FARM;
             else
                 continue;
+            if (poi_lookalike_near(map, x, y, theme)) continue;     // not beside the unique place it would pass for
             // the other country's groups kept well off
             if (theme == TH_FARM && near_group(x, y, THEMES_APART, TH_MAYAN)) continue;
             if (theme == TH_MAYAN && near_group(x, y, THEMES_APART, TH_FARM)) continue;
@@ -7191,6 +7209,10 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
         }
     }
 
+    GEN_STAGE(map, "before Unique places");
+    if (s_gen_cancel) return;
+    lay_pois(map, seed, ix0, iy0, ix1, iy1, cx, cy, hw);
+
     GEN_STAGE(map, "before Dungeon entrances");
     // --- Dungeon entrances ---
     if (s_gen_cancel) return;
@@ -7247,7 +7269,7 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
                     int ddx = tx - cx, ddy = ty - cy;
                     if (ddx*ddx + ddy*ddy <= hw*hw) return false;
                     int base = map->tiles[ty][tx];
-                    if (village_at(map, tx, ty) >= 0) return false;     // a village's ground is its own
+                    if (settled_at(map, tx, ty)) return false;     // a village's ground is its own, and a unique place's
                     if (base == TILE_BLUEPRINT || base == TILE_CASTLE_PLACEHOLDER) {
                         return false; // towns and castles don't
                     } else {
@@ -7291,6 +7313,10 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
                 town_box(map->towns[i], &bx0, &by0, &bx1, &by1);
                 if (sx1 > bx0 && sx0 < bx1 &&
                     sy1 > by0 && sy0 < by1) return false;
+            }
+            for (int i = 0; i < POI_COUNT; i++) {       // and a unique place's
+                const PoiPlacement& p = map->pois[i];
+                if (p.laid && sx1 > p.x && sx0 < p.x + POIS[i].w && sy1 > p.y && sy0 < p.y + POIS[i].h) return false;
             }
             // and a village's footprint the same way: a catacombs' yard laid
             // across a hamlet walled off its street and a house (the user,
@@ -7377,7 +7403,7 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
                     entrance_art_tile(*a, ex, ey, cx, cy, &x, &y, &id);
                     if (entrance_art_role(id) == ART_STAMP) continue;
                     if (!in_world(&x, &y)) return false;
-                    if (village_at(map, x, y) >= 0) return false;
+                    if (settled_at(map, x, y)) return false;
                     int base = map->tiles[y][x];
                     if (base != TILE_GRASS && base != TILE_MEADOW && base != TILE_SAND &&
                         base != TILE_SNOW  && base != TILE_WASTELAND && base != TILE_PATH)
@@ -8028,7 +8054,7 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
             return x >= ix0 && x < ix1 && y >= iy0 && y < iy1 && map->tiles[y][x] == tile
                 && (map->overlay[y][x] == 0 || tree_at(x, y)) && map->route[y][x] == ROUTE_NONE     // not on a village's gate road, laid before
                 && !s_cliff_elev[y][x] && !tilemap_face_at(x, y) && overlay_site_dry(map, x, y)
-                && village_at(map, x, y) < 0;
+                && !settled_at(map, x, y);
         };
         auto fits = [&](const LandmarkKind& k, const EntranceArt& a, int x, int y) {
             if (x < ix0 || y < iy0 || x + k.w >= ix1 || y + k.h + 1 >= iy1) return false;
@@ -8278,7 +8304,7 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
             if (t != TILE_GRASS && t != TILE_MEADOW && t != TILE_SAND &&
                 t != TILE_SNOW  && t != TILE_WASTELAND &&
                 map->route[y][x] != ROUTE_ROAD) return false;
-            if (in_town(x, y) || village_at(map, x, y) >= 0) return false;
+            if (in_town(x, y) || settled_at(map, x, y)) return false;
             if (s_cliff_elev[y][x] || tilemap_face_at(x, y)) return false;
             if (entrance_art_role(map->overlay[y][x]) != ART_NONE) return false;
             return true;
@@ -8288,7 +8314,7 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
         // under a wall, if the route runs a tile from one. Not there.
         auto road_paint_over = [&](int x, int y) {
             int t = map->tiles[y][x];
-            if (tilemap_face_at(x, y) || in_town(x, y) || village_at(map, x, y) >= 0) return false;
+            if (tilemap_face_at(x, y) || in_town(x, y) || settled_at(map, x, y)) return false;
             if (entrance_art_role(map->overlay[y][x]) != ART_NONE) return false;
             return t == TILE_GRASS || t == TILE_MEADOW || t == TILE_SAND ||
                    t == TILE_SNOW  || t == TILE_WASTELAND;
@@ -8402,7 +8428,7 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
         // them nor towns/villages"): the island is the disc phase 1 rings
         // with TILE_HUB out to hw + 12, kept clear here to hw + 15.
         auto open_ground = [&](int x, int y) {
-            if (in_town(x, y) || village_at(map, x, y) >= 0) return false;
+            if (in_town(x, y) || settled_at(map, x, y)) return false;
             if (s_cliff_elev[y][x] || tilemap_face_at(x, y)) return false;
             int ov = map->overlay[y][x];
             if (entrance_art_role(ov) != ART_NONE || is_yard_wall(ov)) return false;
@@ -8471,6 +8497,11 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
             } else if (!on_ground(e, ax, ay)) continue;
             cands.push_back({ ax, ay, false });
         }
+        // and the unique places people go to (include/poi.h): the trail comes to the middle
+        // of the south side, outside its ground. The rest are stumbled on.
+        for (int i = 0; i < POI_COUNT; i++)
+            if (map->pois[i].laid && POIS[i].trail)
+                cands.push_back({ map->pois[i].x + POIS[i].w / 2, map->pois[i].y + POIS[i].h, false });
 
         // Which get one, and in what order: outward from the roads in waves
         // (the user, 2026-11-09: "should be more expansive, so far they seem
@@ -8606,7 +8637,7 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
         // As the dungeon trails' ground (open_ground), and nothing standing
         // on it but a tree: never through a prop, a landmark or a structure.
         auto open_ground = [&](int x, int y) {
-            if (in_town(x, y) || village_at(map, x, y) >= 0) return false;
+            if (in_town(x, y) || settled_at(map, x, y)) return false;
             if (s_cliff_elev[y][x] || tilemap_face_at(x, y)) return false;
             int ov = map->overlay[y][x];
             if (ov != 0 && ov != TILE_TREE && ov != TILE_DEAD_TREE) return false;
@@ -11622,6 +11653,11 @@ int tilemap_cliff_elev_at(int x, int y) {
 
 int tilemap_biome_at(const Tilemap* map, int x, int y) {
     return in_world(&x, &y) ? biome_of(map, x, y) : TILE_GRASS;
+}
+
+int tilemap_ground_at(const Tilemap* map, int x, int y) {
+    int biome = biome_at(map, x, y);
+    return biome < 0 ? -1 : s_biomes[biome].tiles[0];
 }
 
 bool tilemap_cave_hole_at(const Tilemap* map, int x, int y) {

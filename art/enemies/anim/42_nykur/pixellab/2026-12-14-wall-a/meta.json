@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-14T0536-start-80-a-dapple-grey-horse-with-a-long-dark-gr",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 1820 characters>",
+      "format": "png"
+    },
+    "action": "<elided 278 characters>",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "ec801cc3-f41f-4792-82cb-da928854bb85",
+    "generation_id": "dc045976-d977-484c-9b3d-3a03b6808fc8"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "wall-a-00.png",
+    "wall-a-01.png",
+    "wall-a-02.png",
+    "wall-a-03.png",
+    "wall-a-04.png",
+    "wall-a-05.png",
+    "wall-a-06.png",
+    "wall-a-07.png",
+    "wall-a-08.png"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T1115-start-96-a-huge-white-polar-bear-with-blue-icicl",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 2096 characters>",
+      "format": "png"
+    },
+    "action": "<elided 323 characters>",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "ad350f8b-60f5-48ac-8fd3-ed74d5bfcfdf",
+    "generation_id": "2517c5d7-57bb-4b00-983e-b4b8cf12b7f9"
+  },
+  "cost": {
+    "generations": 2.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "paw-a-00.png",
+    "paw-a-01.png",
+    "paw-a-02.png",
+    "paw-a-03.png",
+    "paw-a-04.png",
+    "paw-a-05.png",
+    "paw-a-06.png",
+    "paw-a-07.png",
+    "paw-a-08.png"
+  ]
+}

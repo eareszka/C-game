@@ -37,8 +37,10 @@
 #include "chase_path.h"  // a walking chaser's way to the player
 #include "tumbleweed.h"  // the desert's, blowing by
 #include "resident.h"
+#include "bookshop.h"
 #include "towns.h"      // TOWN1_HALL_DOOR_*: the debug warp to the hall
 #include "audio.h"
+#include "music.h"
 #include "settings.h"   // settings.txt: volumes, fullscreen
 
 
@@ -96,6 +98,39 @@ static void landmark_pay(Player* p, const LandmarkPlacement& l, unsigned roll,
 
 // The door of map->doors the player last walked into, for the way back out.
 static int entered_door = -1;
+
+static const char* overworld_song(const Tilemap* map, const Overworld& ow) {
+    const int x = wrap_x((int)floorf((ow.x + (HB_X1 + HB_X2) * 0.5f) / TILE_SIZE));
+    const int y = wrap_y((int)floorf((ow.y + (HB_Y1 + HB_Y2) * 0.5f) / TILE_SIZE));
+    switch (tilemap_ground_at(map, x, y)) {
+        case TILE_SNOW: return "snow";
+        case TILE_SAND: return "desert";
+        default: return "overworld";
+    }
+}
+
+// Named encounters take priority over the tier's song.
+static const char* battle_song(int enemy_id, bool intro_fight) {
+    if (enemy_id == 44) return intro_fight ? "hand_intro" : "hand";
+    EnemyTier t = enemy_tier(enemy_id);
+    if (t == T_STARTER || t == T_LOW) return "battle1";
+    if (t == T_MEDIUM) return "battle2";
+    if (t == T_UPPER) return "battle3";
+    if (t == T_HARD || t == T_SEVERE) return "battle4";
+    return t == T_ELITE ? "battle5" : "";
+}
+
+// The hall and lighthouse borrow homes' rooms, so identify them by their doors.
+// The hall has the only door in the coastal town.
+static const char* interior_song(const Tilemap* map, int room) {
+    if (room == BOOKSHOP_ROOM) return "shop";
+    if (entered_door < 0) return "house";   // spawn house
+    if (entered_door == map->lighthouse_door) return "";
+    const InteriorDoor& d = map->doors[entered_door];
+    const TownPlacement& t = map->towns[1];
+    if (d.x >= t.x && d.x < t.x + TOWN_W && d.y >= t.y && d.y < t.y + TOWN_H) return "";
+    return "house";
+}
 
 // Each enemy's own way of chasing on the map: its speed as a share of the
 // chase pace (CHASER_SPEED, the player's run), t seconds into the chase
@@ -469,7 +504,7 @@ int main(int argc, char *argv[])
     // whose walkable floor starts at row 7), across the room from where the
     // player wakes, so they can be walked into but are not touched at once.
     TestEnemy    test_enemies[]     = {
-        { 67, 10.0f * IMAP_TILE, 8.5f * IMAP_TILE },  // 67 Lagopus
+        { 43, 10.0f * IMAP_TILE, 8.5f * IMAP_TILE },  // 43 Sazae-oni
     };
     const int    TEST_N             = 0;   // taken out of the room (user, 2026-11-06); the table kept for when one is wanted again
     // Beside the plant, against the back wall: where the dog's bowl stands on the
@@ -637,17 +672,19 @@ int main(int argc, char *argv[])
     bool dbg_open     = false;
     float ow_swap_t   = 99.0f;   // seconds since Q / E swapped weapons outside battle, for the weapon box
     bool dbg_readout  = false;   // F1: FPS, current-area coordinates and game time
-    // 0=target, 1=enter, 2=regen, 3=noclip, 4=show all, 5=weapon, 6=grid, 7=seam, 13=chase test room
-    static const int DBG_ROW_COUNT = 14;
-    // The rows in two columns: the world (0-4, 6, 7, 13) on the left, the player
+    // 0=target, 1=enter, 2=regen, 3=noclip, 4=show all, 5=weapon, 6=grid, 7=seam, 13=chase test room, 14=unique places
+    static const int DBG_ROW_COUNT = 15;
+    // The rows in two columns: the world (0-4, 6, 7, 13, 14) on the left, the player
     // (5, 8-10) on the right. dbg_sel is a row's id; UP/DOWN step through this
     // order, down the left column and on into the right.
-    static const int DBG_ORDER[DBG_ROW_COUNT] = { 0, 1, 13, 2, 3, 4, 6, 7,   5, 8, 9, 10, 11, 12 };
-    static const int DBG_PLAYER_AT = 8;   // where the player column starts in DBG_ORDER
+    static const int DBG_ORDER[DBG_ROW_COUNT] = { 0, 1, 14, 13, 2, 3, 4, 6, 7,   5, 8, 9, 10, 11, 12 };
+    static const int DBG_PLAYER_AT = 9;   // where the player column starts in DBG_ORDER
     auto dbg_pos = [&](int id) { int i = 0; while (DBG_ORDER[i] != id) i++; return i; };
     int  dbg_sel      = 0;
     int  dbg_target   = 0;
     int  dbg_story_go = 0;   // row 12: the story's places to warp to -- its boss sites, then the hall
+    bool dbg_poi_open = false;   // row 14's list of the unique places (poi.h), dropped down
+    int  dbg_poi      = 0;       // the one picked in it
     bool dbg_noclip   = false;
     bool dbg_show_all = false;
     bool dbg_grid     = false;
@@ -1020,7 +1057,9 @@ int main(int argc, char *argv[])
         // On foot that night, debug run or not (the user): no bicycle to ride.
         item_equip_bike(&player, false);
         item_slot(&player, ITEM_BICYCLE) = 0;
-        if (getenv("INTRO_OUTSIDE")) { state = STATE_OVERWORLD; intro_skip_opening(); }   // testing: start at the door, up, the dog already out
+        const char* from = getenv("INTRO_OUTSIDE");
+        if (from && !strcmp(from, "morning")) { intro_skip_opening(); intro_test_morning(); wake_at_home(); }   // testing, INTRO_OUTSIDE=morning: in bed, the morning after
+        else if (from) { state = STATE_OVERWORLD; intro_skip_opening(); }   // testing: start at the door, up, the dog already out
         float note_x, note_y;   // testing, INTRO_OUTSIDE=note: start three tiles south of the page by the water
         if (const char* o = getenv("INTRO_OUTSIDE"))
             if ((!strcmp(o, "note") || !strcmp(o, "hand") || !strcmp(o, "taken")) && intro_page_land(map, &note_x, &note_y)) {
@@ -1046,6 +1085,7 @@ int main(int argc, char *argv[])
         delete map;
         map = new Tilemap();
         memset(tilemap_landmarks_opened(), 0, MAX_LANDMARKS / 8);   // another world: none of its landmarks opened
+        memset(poi_states(), 0, sizeof(uint16_t) * POI_COUNT);   // nor anything done at its unique places
         memset(dungeon_chest_records(), 0, sizeof(DungeonChestRecord) * MAX_DUNGEON_CHEST_RECORDS);   // nor its dungeons' chests
         persist_clear();   // nor anything taken out of it
         memset(story_flags(), 0, sizeof(StoryFlags));   // and its story not begun
@@ -1607,6 +1647,13 @@ int main(int argc, char *argv[])
             input_handle_event(&in, &e);
         }
         if (in.quit) running = false;
+        // Block shortcuts as well as movement from the morning door fade
+        // through dawn. INTRO_DAWN begins on the first outdoor update.
+        const bool leaving_home = intro_stage() == INTRO_MORNING &&
+            (state == STATE_OVERWORLD || (state == STATE_INTERIOR && iplayer.at_exit && room_t >= 0.0f));
+        if (leaving_home || intro_stage() == INTRO_DAWN)
+            in = Input{};   // held keys need a fresh press after the jingle
+
         if (input_down(&in, SDL_SCANCODE_ESCAPE)) {
             esc_hold_time += dt;
             if (esc_hold_time >= 3.f) running = false;
@@ -1650,8 +1697,34 @@ int main(int argc, char *argv[])
         if (debug && input_pressed(&in, SDL_SCANCODE_F2)) {
             dbg_open = !dbg_open;
             dbg_sel  = 0;
+            dbg_poi_open = false;
         }
-        if (dbg_open) {
+        if (dbg_open && dbg_poi_open) {
+            // Row 14's list: W/S or the arrows pick, Z goes there, X or ESC folds it up.
+            if (input_pressed(&in, SDL_SCANCODE_W) || input_pressed(&in, SDL_SCANCODE_UP))   dbg_poi = (dbg_poi + POI_COUNT - 1) % POI_COUNT;
+            if (input_pressed(&in, SDL_SCANCODE_S) || input_pressed(&in, SDL_SCANCODE_DOWN)) dbg_poi = (dbg_poi + 1) % POI_COUNT;
+            if (input_pressed(&in, SDL_SCANCODE_X) || input_pressed(&in, SDL_SCANCODE_ESCAPE)) dbg_poi_open = false;
+            const PoiPlacement& p = map->pois[dbg_poi];
+            if ((input_pressed(&in, SDL_SCANCODE_RETURN) || input_pressed(&in, SDL_SCANCODE_Z)) && p.laid) {
+                // The nearest open tile to just below the middle of its front edge.
+                int w, h, bx = -1, by = -1, best = 1 << 30;
+                poi_size(dbg_poi, &w, &h);
+                for (int dy = -12; dy <= 12; dy++)
+                    for (int dx = -12; dx <= 12; dx++) {
+                        int x = wrap_x(p.x + w / 2 + dx), y = wrap_y(p.y + h + dy);
+                        if (dx * dx + dy * dy >= best || !tilemap_is_walkable(map, x, y)) continue;
+                        best = dx * dx + dy * dy; bx = x; by = y;
+                    }
+                if (bx >= 0) {
+                    ow.x = bx * TILE_SIZE + TILE_SIZE * 0.5f - (HB_X1 + HB_X2) * 0.5f;
+                    ow.y = by * TILE_SIZE + TILE_SIZE * 0.5f - (HB_Y1 + HB_Y2) * 0.5f;
+                    player.at_sea = 0;
+                    chase_test = false;
+                    state = STATE_OVERWORLD;
+                    dbg_open = dbg_poi_open = false;
+                }
+            }
+        } else if (dbg_open) {
             // W/S up and down a column, wrapping; A/D across to the other
             // column, on the same line or its last. Q/E step the selected
             // row's value back and on, or flip it if it is on/off.
@@ -1736,6 +1809,8 @@ int main(int argc, char *argv[])
                     state = STATE_OVERWORLD;
                 }
             }
+
+            if (dbg_sel == 14 && dbg_confirm) dbg_poi_open = true;
 
             // Row 12: to a story place -- three tiles south of a boss's site, or
             // two below the coastal town's hall door -- so it is in view, not
@@ -2149,12 +2224,12 @@ int main(int argc, char *argv[])
         // the screen is black -- the caller changes rooms then. The player
         // stands still meanwhile, so they are still on it.
         bool on_room = false;
-        auto room_taken = [&](bool stairs) {
+        auto room_taken = [&](Sfx going) {
             on_room = true;
             if (room_t < 0.0f && room_armed) {
                 room_armed = false;
                 room_t = 0.0f;
-                if (stairs) audio_play(SFX_STAIRS);
+                audio_play(going);
             }
             return room_swap;
         };
@@ -2251,6 +2326,7 @@ int main(int argc, char *argv[])
                 story_npc_talk_point(np[i], &tx, &ty);
                 interaction_near |= near(tx, ty, 40);
             }
+            if (state == STATE_OVERWORLD && !player.at_sea) interaction_near |= poi_spot_at(map, fx, fy, nullptr);
             StoryNotePos ns[16]; int count = story_notes_here(where, state == STATE_DUNGEON ? &dmap : nullptr, ns, 16);
             for (int i = 0; i < count; i++) interaction_near |= near(ns[i].x, ns[i].y, 40);
             bool confirm = input_pressed(game_in, SDL_SCANCODE_Z) || input_pressed(game_in, SDL_SCANCODE_RETURN) || input_pressed(game_in, SDL_SCANCODE_SPACE);
@@ -2304,6 +2380,26 @@ int main(int argc, char *argv[])
             }
             if (!intro_active()) resident_tick(map, dt);   // the foggy night: the day stands still, no one comes
         }
+
+        // The music for where we are; "" is silence, until a place has its song
+        // (docs/music.md). It changes as Mother 1's does: a door's song plays on
+        // at full while the screen darkens and cuts at the black, where the room
+        // changes; an encounter cuts it at once, before the flashes; the next
+        // starts from its top, and the one already on just plays on. Only the
+        // title fades, under NEW GAME's LOADING.
+        static const float MUSIC_CUT = 0.01f;   // a cut, but no click
+        music_play(state == STATE_TITLE && !title_loading ? "title"
+                 : pre_battle_timer >= 0.0f ? battle_song(battle_queue[0], intro_stage() == INTRO_FIGHT)
+                 : state == STATE_OVERWORLD && intro_stage() == INTRO_EMERGE ? "hand_intro"
+                 : state == STATE_OVERWORLD && intro_stage() == INTRO_DAWN ? "dawn"
+                 : state == STATE_OVERWORLD && !intro_active() ? overworld_song(map, ow)
+                 : state == STATE_DUNGEON && dmap.starter && dmap.type == DUNGEON_ENT_CAVE ? "cave1"
+                 : state == STATE_DUNGEON && (dungeon_is_graveyard(dmap.type) || dmap.type == DUNGEON_ENT_STONEHENGE) ? "graveyard"
+                 : state == STATE_INTERIOR && !intro_active() ? interior_song(map, imap.id)
+                 : state == STATE_BATTLE && battle_scene && battle_scene->victory_music() ? "victory"
+                 : state == STATE_BATTLE && battle_scene && battle_scene->get_phase() != BATTLE_PHASE_DEFEAT
+                   && battle_scene->get_phase() != BATTLE_PHASE_TRIAL_END ? battle_song(battle_scene->enemy_id(), battle_scene->is_intro()) : "",
+                   state == STATE_TITLE ? 0.8f : MUSIC_CUT);
 
         switch (state) {
             case STATE_TITLE:
@@ -2433,6 +2529,23 @@ int main(int argc, char *argv[])
                             input_consume(&in, SDL_SCANCODE_SPACE);
                         }
                     }
+                    // The unique places (src/poi.cpp): what is in reach, and Z.
+                    {
+                        float fcx = ow.x + (HB_X1 + HB_X2) * 0.5f, fcy = ow.y + (HB_Y1 + HB_Y2) * 0.5f;
+                        if (!intro_active()) poi_update(map, fcx, fcy);
+                        PoiSpot spot;
+                        if (!player.at_sea && !dlg_text && ow_talk < 0 && !ow_prompt && poi_spot_at(map, fcx, fcy, &spot)) {
+                            ow_prompt = spot.prompt;
+                            if (input_pressed(game_in, SDL_SCANCODE_RETURN) ||
+                                input_pressed(game_in, SDL_SCANCODE_Z)      ||
+                                input_pressed(game_in, SDL_SCANCODE_SPACE)) {
+                                poi_use(spot, map, &player, { [&](const char* t) { say(t); }, ask });
+                                input_consume(&in, SDL_SCANCODE_Z);
+                                input_consume(&in, SDL_SCANCODE_RETURN);
+                                input_consume(&in, SDL_SCANCODE_SPACE);
+                            }
+                        }
+                    }
                     // The story's bosses stand on the map (src/story.cpp): walk
                     // into one and it fights, once per approach as the dummies.
                     int hit = story_site_touch(map, ow.x + player.width * 0.5f, ow.y + player.height * 0.5f);
@@ -2466,6 +2579,20 @@ int main(int argc, char *argv[])
                 floattext_spawn_from_harvest(&cur_float, &harvest);
                 for (int i = 0; i < harvest.count; i++)   // a tree or a prop gone: the ground the walkers knew is out of date
                     if (harvest.hits[i].destroyed) { ow_chase_cache.clear(); break; }
+                // A unique place's chest: as a landmark's of its ground, and gold with it.
+                if (int pi = poi_take_opened(); pi >= 0) {
+                    Item icons[CHEST_ICON_MAX + 1]; int counts[CHEST_ICON_MAX + 1], ni = 0;
+                    static const int GROUND[3] = { LM_SAND, LM_SNOW, LM_WASTE };   // the chessboard, the footprints, the lanterns
+                    const int ground = GROUND[pi == POI_CHESS ? 0 : pi == POI_FOOTPRINTS ? 1 : 2];
+                    LandmarkPlacement l = { map->pois[pi].x, map->pois[pi].y, 0, 0 };
+                    for (int k = 0; k < (int)(sizeof LANDMARK_KINDS / sizeof *LANDMARK_KINDS); k++)
+                        if (LANDMARK_KINDS[k].ground == ground) l.kind = (unsigned char)k;
+                    float dx = (float)(l.x - MAP_WIDTH / 2), dy = (float)(l.y - MAP_HEIGHT / 2);
+                    l.difficulty = (unsigned char)(255.0f * sqrtf(dx * dx + dy * dy) / sqrtf(MAP_WIDTH * 0.5f * MAP_WIDTH * 0.5f + MAP_HEIGHT * 0.5f * MAP_HEIGHT * 0.5f) * 0.5f);
+                    landmark_pay(&player, l, map_seed ^ (unsigned)(pi + 1) * 2654435761u, icons, counts, &ni);
+                    if (ni < CHEST_ICON_MAX) { item_slot(&player, ITEM_GOLD) += 4; icons[ni] = ITEM_GOLD; counts[ni++] = 4; }
+                    say_chest(icons, counts, ni);
+                }
                 // A landmark's cache struck open: speech box + menu icons.
                 if (int lm = tilemap_take_opened_landmark(); lm >= 0 && lm < map->num_landmarks) {
                     Item icons[CHEST_ICON_MAX]; int counts[CHEST_ICON_MAX], ni = 0;
@@ -2598,6 +2725,7 @@ int main(int argc, char *argv[])
                     if (s.kind == 0) tilemap_draw_behind_cover(map, &cam, plat.renderer, s.x, s.y, s.w, s.h);
                 };
                 for (const OwSprite& s : sprites) draw_sprite(s);
+                poi_draw_over(plat.renderer, &cam, map);   // the hot spring's steam
                 tumble_draw_bursts(plat.renderer, &cam);   // a broken one's twigs, over everyone
                 tilemap_draw_depth(map, &cam, plat.renderer);
                 // The crowns of trees behind someone were just laid over them: back
@@ -2676,7 +2804,7 @@ int main(int argc, char *argv[])
                 }
                 // Dungeon entry — walking onto an entrance goes in.
                 if (ow.at_dungeon_entrance) {
-                    if (room_taken(true)) {
+                    if (room_taken(SFX_STAIRS)) {
                         int etx = wrap_x((int)((ow.x + player.width  * 0.5f) / TILE_SIZE));
                         int ety = wrap_y((int)((ow.y + player.height - 8.0f) / TILE_SIZE));
 
@@ -2793,7 +2921,7 @@ int main(int argc, char *argv[])
                 }
                 // Building door — walking into it enters the interior.
                 else if (ow.at_interior_door) {
-                    if (room_taken(false)) {
+                    if (room_taken(SFX_DOOR_OPEN)) {
                         const InteriorDoor& d = map->doors[ow.interior_door_idx];
                         entered_door = ow.interior_door_idx;
                         interior_load(&imap, d.interior_id);
@@ -3248,7 +3376,7 @@ int main(int argc, char *argv[])
 
                 // The catacombs' holes and ladders, taken by walking onto them.
                 if (dungeon_link_name(&dmap, &dplayer)) {
-                    if (room_taken(true)) {
+                    if (room_taken(SFX_STAIRS)) {
                         dungeon_take_link(&dmap, &dplayer);
                         camera_follow(&cam, dplayer.x, dplayer.y, (float)player.width, (float)player.height);
                     }
@@ -3256,7 +3384,7 @@ int main(int argc, char *argv[])
 
                 // DNG_ENTRY tile — exit back to the overworld entrance we came from.
                 if (dplayer.at_entry) {
-                    if (room_taken(true)) {
+                    if (room_taken(SFX_STAIRS)) {
                         if (!chase_test)
                             dungeon_explored_cache[current_dng_seed].assign(
                                 &dmap.explored[0][0], &dmap.explored[0][0] + DMAP_H * DMAP_W);
@@ -3278,7 +3406,7 @@ int main(int argc, char *argv[])
 
                 // DNG_EXIT tile — exit to the connected overworld entrance (or back if none).
                 if (dplayer.at_exit) {
-                    if (room_taken(true)) {
+                    if (room_taken(SFX_STAIRS)) {
                         if (!chase_test)
                             dungeon_explored_cache[current_dng_seed].assign(
                                 &dmap.explored[0][0], &dmap.explored[0][0] + DMAP_H * DMAP_W);
@@ -3512,7 +3640,7 @@ int main(int argc, char *argv[])
 
                 // The door — out to the overworld, before the house's door.
                 if (iplayer.at_exit) {
-                    if (room_taken(false)) {
+                    if (room_taken(SFX_DOOR_CLOSE)) {
                         // out at the door walked in by: a room is shared by every
                         // village house that opens it, so the room cannot say which
                         if (entered_door >= 0) overworld_stand_before_door_idx(&ow, &player, map, entered_door);
@@ -3525,7 +3653,7 @@ int main(int argc, char *argv[])
                 else {
                     float sx = iplayer.x + (HB_X1 + HB_X2) * 0.5f, sy = iplayer.y + (HB_Y1 + HB_Y2) * 0.5f, ax, ay;
                     int to = interior_stairs(&imap, sx, sy, &ax, &ay);
-                    if (to >= 0 && room_taken(true)) {
+                    if (to >= 0 && room_taken(SFX_STAIRS)) {
                         interior_load(&imap, to);
                         iplayer.x = ax - (HB_X1 + HB_X2) * 0.5f;
                         iplayer.y = ay - (HB_Y1 + HB_Y2) * 0.5f;
@@ -3863,16 +3991,16 @@ int main(int argc, char *argv[])
                     running = false;
                 }
             } else if (title_page == TPAGE_OPTIONS) {
-                // Three rows: fullscreen, and the two volumes, 0-10, as rows of
+                // Four rows: fullscreen, and the three volumes, 0-10, as rows of
                 // blocks. Up/down picks a row; left/right (or Z) changes it. A
                 // volume change plays the cursor at the new level, to be heard.
                 bool left  = input_pressed(&in, SDL_SCANCODE_LEFT)  || input_pressed(&in, SDL_SCANCODE_A);
                 bool right = input_pressed(&in, SDL_SCANCODE_RIGHT) || input_pressed(&in, SDL_SCANCODE_D);
-                enum { OPT_FULLSCREEN, OPT_MASTER, OPT_SFX, OPT_COUNT };
+                enum { OPT_FULLSCREEN, OPT_MASTER, OPT_MUSIC, OPT_SFX, OPT_COUNT };
                 static int opt_sel = 0;
                 if (up)   { opt_sel = (opt_sel + OPT_COUNT - 1) % OPT_COUNT; audio_play(SFX_CURSOR); }
                 if (down) { opt_sel = (opt_sel + 1) % OPT_COUNT;             audio_play(SFX_CURSOR); }
-                draw_nes_panel(ren, BX - 60, BY, BW + 120, 112);
+                draw_nes_panel(ren, BX - 60, BY, BW + 120, 136);
                 char buf[40];
                 auto opt_label = [&](int i, const char* label) {
                     int y = BY + 12 + i * 24;
@@ -3894,8 +4022,9 @@ int main(int argc, char *argv[])
                 SDL_snprintf(buf, sizeof(buf), "FULLSCREEN: %s", fullscreen ? "ON" : "OFF");
                 opt_label(OPT_FULLSCREEN, buf);
                 volume_row(OPT_MASTER, "MASTER", settings()->master_volume);
+                volume_row(OPT_MUSIC,  "MUSIC",  settings()->music_volume);
                 volume_row(OPT_SFX,    "SOUND",  settings()->sfx_volume);
-                draw_text(ren, "LEFT/RIGHT: CHANGE  X: BACK", BX - 32, BY + 88, 1, 120, 120, 120);
+                draw_text(ren, "LEFT/RIGHT: CHANGE  X: BACK", BX - 32, BY + 112, 1, 120, 120, 120);
                 int step = right ? 1 : left ? -1 : 0;
                 if (opt_sel == OPT_FULLSCREEN && (ok || step)) {
                     SDL_SetWindowFullscreen(plat.window, fullscreen ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP);
@@ -3903,7 +4032,8 @@ int main(int argc, char *argv[])
                     settings_save();
                     audio_play(SFX_CONFIRM);
                 } else if (opt_sel != OPT_FULLSCREEN && (step || ok)) {
-                    int& v  = opt_sel == OPT_MASTER ? settings()->master_volume : settings()->sfx_volume;
+                    int& v  = opt_sel == OPT_MASTER ? settings()->master_volume
+                            : opt_sel == OPT_MUSIC  ? settings()->music_volume : settings()->sfx_volume;
                     int  nv = step ? v + step : (v + 1) % 11;   // Z alone steps up, and round
                     nv = nv < 0 ? 0 : nv > 10 ? 10 : nv;
                     if (nv != v) { v = nv; settings_apply_audio(); settings_save(); }
@@ -4061,6 +4191,18 @@ int main(int argc, char *argv[])
                 else
                     SDL_snprintf(gbuf, sizeof(gbuf), "GO: < WHARF TIP >");
                 draw_row(12, gbuf, dbg_sel == 12);
+            }
+            // Row 14: the unique places, and its list dropped down over the rows below
+            draw_row(14, dbg_poi_open ? "UNIQUE PLACES: PICK ONE" : "UNIQUE PLACES...", dbg_sel == 14);
+            if (dbg_poi_open) {
+                const int ROW = 18, x = LST_X + 22, y = LST_Y + 44 + dbg_pos(14) * 24 + 14;
+                draw_nes_panel(plat.renderer, x, y, LST_W - 36, POI_COUNT * ROW + 16);
+                for (int i = 0; i < POI_COUNT; i++) {
+                    const bool on = i == dbg_poi;
+                    const Uint8 c = !map->pois[i].laid ? 90 : on ? 255 : 180;   // grey: this world has none
+                    if (on) draw_text(plat.renderer, GLYPH_CURSOR, x + 10, y + 12 + i * ROW, 1, 255, 255, 80);
+                    draw_text(plat.renderer, poi_name(i), x + 22, y + 12 + i * ROW, 1, c, c, on && map->pois[i].laid ? 80 : c);
+                }
             }
 
         }

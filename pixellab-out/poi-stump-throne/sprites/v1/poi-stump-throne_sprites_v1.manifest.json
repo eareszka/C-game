@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-stump-throne_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a wide tree stump carved into a throne with a tall back, moss on the seat, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAHAAAAAQCAIAAABBdmxGAAAAZUlEQVR4nO3QoQ2AQAAEwYcEBA5DwofQBYYmobN3VIOgBHLJyh19Z7YroeE6s8ORzff7jfZTe6L9Oi/Rvm5jtO+jtX4ZFGZQmEFhBoUZFGZQmEFhBoUZFGZQmEFhBoUZFGbQwvoAeRQE+Kb6hRwAAAAASUVORK5CYII=",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "stump-throne.png"
+  ]
+}

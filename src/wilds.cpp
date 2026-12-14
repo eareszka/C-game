@@ -31,7 +31,7 @@ static bool wild_ground(const Tilemap* map, int tx, int ty) {
     if (map->overlay[ty][tx] != 0 || map->route[ty][tx] != ROUTE_NONE) return false;
     int t = map->tiles[ty][tx];
     if (t == TILE_HUB || t >= TILE_TOWN0_BASE) return false;
-    if (village_at(map, tx, ty) >= 0) return false;
+    if (village_at(map, tx, ty) >= 0 || poi_at(map, tx, ty, 4) >= 0) return false;
     auto near = [&](int x, int y, int r) {
         return abs(wrap_dx(tx - x)) <= r && abs(wrap_dy(ty - y)) <= r;
     };

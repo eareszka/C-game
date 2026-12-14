@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T0716-a-white-weasel-with-two-long-grey-sickle-claws-o",
+  "provider": "pixellab",
+  "route": "generate-8-rotations-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 1536 characters>",
+      "format": "png"
+    },
+    "description": "a white weasel with two long grey sickle claws on its forelimbs, sitting in a blue and white striped whirlwind funnel",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "22952675-3105-4473-a86a-bcb87b4d7a38",
+    "generation_id": "e2da4a55-e8f5-422e-b3b2-1924baf90e2f"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "spin-a-south-00.png",
+    "spin-a-south-east-01.png",
+    "spin-a-east-02.png",
+    "spin-a-north-east-03.png",
+    "spin-a-north-04.png",
+    "spin-a-north-west-05.png",
+    "spin-a-west-06.png",
+    "spin-a-south-west-07.png"
+  ]
+}

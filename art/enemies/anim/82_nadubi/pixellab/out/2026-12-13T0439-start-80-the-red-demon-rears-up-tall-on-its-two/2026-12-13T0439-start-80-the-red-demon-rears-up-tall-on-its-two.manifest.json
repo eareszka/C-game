@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T0439-start-80-the-red-demon-rears-up-tall-on-its-two",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 1504 characters>",
+      "format": "png"
+    },
+    "action": "the red demon rears up tall on its two back legs, chest raised, and slashes the air with its front claws, first the left claw high then swept down, then the right claw high then swept down; faces forward, bone spines stay, no effects",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "4fb06965-f727-4b8b-a8df-5ba380022480",
+    "generation_id": "3ba4c1f2-fe9d-4049-b078-9040d0ba394c"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "rear-a-00.png",
+    "rear-a-01.png",
+    "rear-a-02.png",
+    "rear-a-03.png",
+    "rear-a-04.png",
+    "rear-a-05.png",
+    "rear-a-06.png",
+    "rear-a-07.png",
+    "rear-a-08.png"
+  ]
+}

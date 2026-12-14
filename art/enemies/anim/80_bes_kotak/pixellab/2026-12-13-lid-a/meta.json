@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T0356-start-64-the-wooden-box-spirit-throws-its-lid-st",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 932 characters>",
+      "format": "png"
+    },
+    "action": "the wooden box spirit throws its lid straight up off the box, the lid hovers clear above the open box with a dark gap under it, then the lid drops back down and shuts; the box, face and hands stay still",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "4122e12a-a46b-4fce-93d0-0a879061a545",
+    "generation_id": "dac16c4e-e408-411e-82dd-4630f3810c62"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lid-a-00.png",
+    "lid-a-01.png",
+    "lid-a-02.png",
+    "lid-a-03.png",
+    "lid-a-04.png",
+    "lid-a-05.png",
+    "lid-a-06.png",
+    "lid-a-07.png",
+    "lid-a-08.png"
+  ]
+}

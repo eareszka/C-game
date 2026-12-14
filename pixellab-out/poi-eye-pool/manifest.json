@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "subject": "poi-eye-pool",
+  "generated": "2026-12-13T05:22:45Z",
+  "spent": {
+    "calls": 3,
+    "generations": 3.0,
+    "usd": 0.0
+  },
+  "characters": [],
+  "loose": [
+    {
+      "kind": "sprites",
+      "route": "create-image-pixflux",
+      "run": "poi-eye-pool_sprites_v1",
+      "directory": "sprites/v1",
+      "files": [
+        "eye-pool.png"
+      ],
+      "ids": {}
+    },
+    {
+      "kind": "sprites",
+      "route": "create-image-pixflux",
+      "run": "poi-eye-pool_sprites_v2",
+      "directory": "sprites/v2",
+      "files": [
+        "eye-pool.png"
+      ],
+      "ids": {}
+    },
+    {
+      "kind": "sprites",
+      "route": "create-image-pixflux",
+      "run": "poi-eye-pool_sprites_v3",
+      "directory": "sprites/v3",
+      "files": [
+        "eye-pool.png"
+      ],
+      "ids": {}
+    }
+  ]
+}

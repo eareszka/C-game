@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-14T0236-start-side-a-faceted-banded-red-sandstone-boulde",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 804 characters>",
+      "format": "png"
+    },
+    "action": "a faceted banded red sandstone boulder seen from the side rolls to the right like a wheel, tumbling end over end one full turn; carved markings turn with it, it stays the same size in the same place, no legs, no dust, no effects",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "43a44377-5451-4fb4-8f69-b594d0386058",
+    "generation_id": "61733448-12a1-4029-82fa-e414b2877cf6"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "rollside-a-00.png",
+    "rollside-a-01.png",
+    "rollside-a-02.png",
+    "rollside-a-03.png",
+    "rollside-a-04.png",
+    "rollside-a-05.png",
+    "rollside-a-06.png",
+    "rollside-a-07.png",
+    "rollside-a-08.png"
+  ]
+}

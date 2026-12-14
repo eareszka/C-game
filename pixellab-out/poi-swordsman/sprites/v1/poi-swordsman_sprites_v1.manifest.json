@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-swordsman_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a lean wandering swordsman in a worn cloak, hand on a sheathed sword, facing the viewer, flat colours, simple bold shape",
+    "image_size": {
+      "width": 32,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAKAAAAAQCAIAAAAeZ+MPAAAAeklEQVR4nO3RsQ1AYAAFYb/oiVJDSHRqM6glBtAxkylUdmACKxiCGV7p5b76uguRaOhzqc/qUerL95T6ZH+kvlg7qQ/NLPXVMkl9et1S3x6b1MdSjd9hsDkGm2OwOQabY7A5BptjsDkGm2OwOQabY7A5BptjsDkGR94+gzkKBsUZ8dwAAAAASUVORK5CYII=",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "swordsman.png"
+  ]
+}

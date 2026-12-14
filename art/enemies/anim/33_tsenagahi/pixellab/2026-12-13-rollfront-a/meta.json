@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-14T0235-start-front-a-faceted-banded-red-sandstone-bould",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 880 characters>",
+      "format": "png"
+    },
+    "action": "<elided 360 characters>",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "adf47bb1-10ff-4ce8-98eb-d646de61e2ae",
+    "generation_id": "f5a30b09-3cc6-4740-b65e-f7a9174b8f7a"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "rollfront-a-00.png",
+    "rollfront-a-01.png",
+    "rollfront-a-02.png",
+    "rollfront-a-03.png",
+    "rollfront-a-04.png",
+    "rollfront-a-05.png",
+    "rollfront-a-06.png",
+    "rollfront-a-07.png",
+    "rollfront-a-08.png"
+  ]
+}

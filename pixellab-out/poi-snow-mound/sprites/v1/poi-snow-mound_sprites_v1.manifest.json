@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-snow-mound_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a low rounded mound of fresh snow hiding something, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 32
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAEAAAAAQCAIAAAAphe5+AAAAS0lEQVR4nNXOMQ2EABTA0FIpKGAiiEEBetCHkhtOww8D6Zs7dGHovH+j/jqeUb9v66iXOImTOImTOImTOImTOImTOImTOInz64G3/j1pBBQBqOINAAAAAElFTkSuQmCC",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "snow-mound.png"
+  ]
+}

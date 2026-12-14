@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T0717-spin-a-east-02-the-weasel-crouches-low-in-its-wh",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 2368 characters>",
+      "format": "png"
+    },
+    "action": "<elided 317 characters>",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "05e9f19c-9f18-4fc1-8e8f-00bc29316ecc",
+    "generation_id": "e5435cbf-33a8-4faf-b78c-28c3c931131c"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "rush-b-00.png",
+    "rush-b-01.png",
+    "rush-b-02.png",
+    "rush-b-03.png",
+    "rush-b-04.png",
+    "rush-b-05.png",
+    "rush-b-06.png",
+    "rush-b-07.png",
+    "rush-b-08.png"
+  ]
+}

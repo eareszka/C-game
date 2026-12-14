@@ -401,6 +401,8 @@ bool intro_take_morning() {
     return true;
 }
 
+void intro_test_morning() { intro_test_taken(); g_morning_pending = true; intro_take_morning(); }
+
 float intro_blackout(const char** card) {
     *card = nullptr;
     if (g_stage == INTRO_TAKEN) {

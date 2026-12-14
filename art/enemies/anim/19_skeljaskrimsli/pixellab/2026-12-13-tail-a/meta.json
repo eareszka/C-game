@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T1048-start-96-a-hulking-four-legged-beast-covered-in",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 3028 characters>",
+      "format": "png"
+    },
+    "action": "<elided 346 characters>",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "0082de1b-6a73-4393-85f7-9b5bcaca747a",
+    "generation_id": "a711157d-43c9-402c-a50e-3bbd880ce5ca"
+  },
+  "cost": {
+    "generations": 2.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "tail-a-00.png",
+    "tail-a-01.png",
+    "tail-a-02.png",
+    "tail-a-03.png",
+    "tail-a-04.png",
+    "tail-a-05.png",
+    "tail-a-06.png",
+    "tail-a-07.png",
+    "tail-a-08.png"
+  ]
+}

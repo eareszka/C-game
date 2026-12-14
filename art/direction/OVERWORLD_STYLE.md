@@ -396,7 +396,7 @@ The scenery each biome is laid with, every one of them breakable. The table is
 `art/structures/props/props.py`, one row a prop: its biome, the groups it comes
 in, its cells, how it stands, what breaks it, what it drops. It is the only place
 any of that is written. `gen_entrance_art.py --tables --props` packs every prop
-into the sheet's rows 226-245 and writes `src/props.inc`; then
+into the sheet's rows 226-237 and writes `src/props.inc`; then
 `tools/palette_pass.py --write`. The checker reads every prop from the same table.
 
 - **Standing.** A prop is entrance art, laid whole. A column's lowest pixel is its
@@ -435,6 +435,25 @@ into the sheet's rows 226-245 and writes `src/props.inc`; then
   whole. A blade crossing several of its cells deals one blow. When it breaks,
   every cell goes and stays gone (`persist.h`), and it pays its drops through
   `item_slot`. `make propcheck` proves this on one prop of each kind of blow.
+
+## The unique places
+
+Fifteen places that stand once each in a world (2026-12-13, batch 1 of 45), three a
+biome: `include/poi.h` names them, `src/poi_layout.inc` says what stands where in
+each and lays them, `src/poi.cpp` says what they do. Their pieces are
+`art/structures/pois/`: `poi_design.py` draws them, shapes from PixelLab drafts and
+sizes from what already stands in the game; `poi_extra.py` makes the rest from the
+game's own art (the trees, the chessboard, the prints, the ice statues); `pois.py`
+is the table, with how each stands. `gen_entrance_art.py --tables --pois` packs
+them into rows 238-245 and writes `src/pois.inc`; then `palette_pass.py --write`.
+People are `poi_npcs.py`, on the townsperson body.
+
+- A tile holds one overlay, so a piece on drawn ground (a chess piece on its
+  square) has that ground drawn in, within the cell's four colours, and
+  `<name>_feet.png` gives the piece alone for its collision.
+- They are laid before the dungeons and the props, which keep off them, and 150
+  tiles from prop groups they would pass for. `make poicensus` proves each one
+  is laid, whole, on its ground and reachable over eight worlds.
 
 ## How to check
 

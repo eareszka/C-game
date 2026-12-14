@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-rope-post_sprites_v2",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a short thick wooden fence post, a pale rope wrapped three times round its middle with both loose ends hanging down, flat colours, simple bold shape",
+    "image_size": {
+      "width": 32,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAHAAAAAQCAIAAABBdmxGAAAAZElEQVR4nO3QsQ1AUAAG4Uf3WqIT4i2gYwYGsP8aOiPIn1x5X33VdSV0nUPU79sS9dO4Rn2tb9TPrUX9cT9R30e1fjkU5lCYQ2EOhTkU5lCYQ2EOhTkU5lCYQ2EOhTkU5tDC+gBDXwOo5pz0JgAAAABJRU5ErkJggg==",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "rope-post.png"
+  ]
+}

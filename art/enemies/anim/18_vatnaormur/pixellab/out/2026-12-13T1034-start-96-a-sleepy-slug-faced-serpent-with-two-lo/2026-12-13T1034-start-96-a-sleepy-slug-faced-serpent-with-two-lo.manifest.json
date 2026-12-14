@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T1034-start-96-a-sleepy-slug-faced-serpent-with-two-lo",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 1672 characters>",
+      "format": "png"
+    },
+    "action": "<elided 319 characters>",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "1ddebd2b-3231-4f9d-93a6-2ddb0a97bfb3",
+    "generation_id": "1d0d39cd-9b51-422a-adb2-e5b2447aadba"
+  },
+  "cost": {
+    "generations": 2.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "heave-a-00.png",
+    "heave-a-01.png",
+    "heave-a-02.png",
+    "heave-a-03.png",
+    "heave-a-04.png",
+    "heave-a-05.png",
+    "heave-a-06.png",
+    "heave-a-07.png",
+    "heave-a-08.png"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-14T0237-start-front-a-carved-sandstone-boulder-stays-per",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 880 characters>",
+      "format": "png"
+    },
+    "action": "a carved sandstone boulder stays perfectly still; only its carving moves: the two spiral eyes open wide and glow pale, then dim, then the zigzag mouth opens wide into a big dark jagged mouth, then shuts; the rock does not move, no effects",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "0249fe19-f13b-426e-89fd-019a939c78d7",
+    "generation_id": "e6e2171d-1bba-4023-b1c4-72a41a8d5059"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "face-a-00.png",
+    "face-a-01.png",
+    "face-a-02.png",
+    "face-a-03.png",
+    "face-a-04.png",
+    "face-a-05.png",
+    "face-a-06.png",
+    "face-a-07.png",
+    "face-a-08.png"
+  ]
+}

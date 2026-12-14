@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-14T1008-start-80-a-red-demon-face-inside-a-spiky-khaki-s",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 2028 characters>",
+      "format": "png"
+    },
+    "action": "a red demon face inside a spiky khaki spiral sea snail shell shrinks back deep into the dark shell opening, hiding, only its eyes and tusks showing in the dark, then comes forward again; the shell stays still, no effects",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "04afca08-9fd9-449e-930f-897a4aebd485",
+    "generation_id": "1d079fa7-ebaa-4e5c-a341-48aac5953cfd"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "hide-a-00.png",
+    "hide-a-01.png",
+    "hide-a-02.png",
+    "hide-a-03.png",
+    "hide-a-04.png",
+    "hide-a-05.png",
+    "hide-a-06.png",
+    "hide-a-07.png",
+    "hide-a-08.png"
+  ]
+}

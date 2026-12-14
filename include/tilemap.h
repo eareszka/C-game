@@ -4,6 +4,7 @@
 #include <SDL2/SDL.h>
 #include "camera.h"
 #include "resource_node.h"   // HarvestResult, WeaponType
+#include "poi.h"             // the unique places
 
 #define MAP_WIDTH  3000
 #define MAP_HEIGHT 3000
@@ -11,7 +12,7 @@
 // The world a seed grows. Bump it whenever generation changes what a seed
 // grows: a save names the version it was played in, and one from another is
 // refused (save.cpp), since its dungeons, landmarks and ground have moved.
-enum { WORLDGEN_VERSION = 19 };   // 3: the props (2026-10-26); 4: the snow's props (2026-10-27); 5: the wasteland overhaul, void pools and volcanoes (2026-10-27); 6: its stage 2, walls, mazes, the gate, rubble; 7: wasteland rivers are void; 8: their change cut across the river; 9: the wasteland's roster filled out, its remains; 10: town 2 (Xuelin) on the snow's edge; 11: trails from the roads to some dungeons, the wasteland's trail network gone; 12: trails reach further, branching; 13: small graveyards trailed, spurs to camps, farms and old trails; 14: trails without rings, folds or fat stretches; 15: barns in four farmsteads in five, eight designs kept apart; 16: barns in half the farmsteads, farm spurs to the barn door only; 17: a third of the farmsteads, a third of those with a lane, trails one even width; 18: trails wind more (drawn as half-size roads); 19: trails wind as much as roads
+enum { WORLDGEN_VERSION = 20 };   // 3: the props (2026-10-26); 4: the snow's props (2026-10-27); 5: the wasteland overhaul, void pools and volcanoes (2026-10-27); 6: its stage 2, walls, mazes, the gate, rubble; 7: wasteland rivers are void; 8: their change cut across the river; 9: the wasteland's roster filled out, its remains; 10: town 2 (Xuelin) on the snow's edge; 11: trails from the roads to some dungeons, the wasteland's trail network gone; 12: trails reach further, branching; 13: small graveyards trailed, spurs to camps, farms and old trails; 14: trails without rings, folds or fat stretches; 15: barns in four farmsteads in five, eight designs kept apart; 16: barns in half the farmsteads, farm spurs to the barn door only; 17: a third of the farmsteads, a third of those with a lane, trails one even width; 18: trails wind more (drawn as half-size roads); 19: trails wind as much as roads; 20: the unique places (2026-12-13)
 
 // The shape of the world. Two opposite edges are hard borders -- the ocean and
 // the mountain edge across from it -- and the other two are joined: walk off
@@ -343,6 +344,7 @@ typedef struct Tilemap {
     int num_villages;
     InteriorDoor doors[MAX_INTERIOR_DOORS]; // building doors, registered at stamp time
     int num_doors;
+    PoiPlacement pois[POI_COUNT];           // the unique places (include/poi.h), filled during phase2
     BossSite boss_sites[BOSS_SITE_COUNT];   // the story's bosses' places (see BossSite)
     BossSite wharf_tip;                     // the coastal town's wharf: its most seaward deck tile, where the boat is boarded; x -1 without one
     int      lighthouse_door;               // the lighthouse's door (doors index), on the wharf outside the town's footprint; -1 without one
@@ -573,6 +575,8 @@ int  tilemap_cliff_elev_at(int x, int y);
 // The biome a tile reads as (TILE_SNOW, TILE_WASTELAND, TILE_SAND, TILE_TREE for
 // forest, TILE_GRASS for open ground), as worldgen's own biome_of answers.
 int  tilemap_biome_at(const Tilemap* map, int x, int y);
+// Rendered ground under streets and entrances, or -1 for no ground.
+int tilemap_ground_at(const Tilemap* map, int x, int y);
 // Whether the cave entrance on this tile is a ladder down a hole (flat ground,
 // a storey's top) rather than a mouth walked into at a wall's foot.
 bool tilemap_cave_hole_at(const Tilemap* map, int x, int y);

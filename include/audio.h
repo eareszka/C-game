@@ -38,9 +38,11 @@ enum Sfx {
     SFX_NODE_BREAK,    // and that broke
     SFX_CHEST,         // a chest opened
     SFX_LEVEL_UP,      // a level gained
-    SFX_STAIRS,        // a door, stair or entrance taken
+    SFX_STAIRS,        // a stair or entrance taken
     SFX_BOMB,          // X set off a bomb in battle: every enemy shot cleared
     SFX_BARK,          // the dog, the intro's night (src/intro.cpp)
+    SFX_DOOR_OPEN,     // a building's door, going in
+    SFX_DOOR_CLOSE,    // and going back out
     SFX_COUNT
 };
 
@@ -52,6 +54,9 @@ const char* sfx_name(Sfx s);
 bool audio_init();
 void audio_shutdown();
 bool audio_ready();
+// Holds the mixer off while the music (music.h) changes what it plays.
+void audio_lock();
+void audio_unlock();
 
 // Play a clip now, or after a delay. gain scales the clip's own loudness;
 // pitch resamples it (2.0 an octave up). Clips that fire many times a second
@@ -61,17 +66,19 @@ void audio_play(Sfx s, float gain = 1.0f, float pitch = 1.0f);
 void audio_play_after(Sfx s, float delay_secs, float gain = 1.0f, float pitch = 1.0f);
 
 // Volumes 0..10, as the OPTIONS page shows them. Master scales everything;
-// sfx the effects (music, when there is any, will have its own).
+// sfx the effects, music the songs (music.h).
 void audio_set_master(int v);
 void audio_set_sfx(int v);
+void audio_set_music(int v);
 int  audio_master();
 int  audio_sfx();
+int  audio_music();
 
 // For tools/sfxdump: the synthesized clip (never the WAV override) as float
 // samples at audio_rate(). Needs no device. Free with SDL_free.
 int  audio_render_clip(Sfx s, float** out);
 int  audio_rate();
-// A 16-bit mono WAV of samples in [-1, 1].
-bool audio_write_wav(const char* path, const float* samples, int n, int rate);
+// A 16-bit WAV of n frames of samples in [-1, 1], interleaved if stereo.
+bool audio_write_wav(const char* path, const float* samples, int n, int rate, int channels = 1);
 
 #endif

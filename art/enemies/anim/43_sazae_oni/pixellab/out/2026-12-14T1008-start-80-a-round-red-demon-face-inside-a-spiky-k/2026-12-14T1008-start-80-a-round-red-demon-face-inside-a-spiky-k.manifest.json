@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-14T1008-start-80-a-round-red-demon-face-inside-a-spiky-k",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 2028 characters>",
+      "format": "png"
+    },
+    "action": "a round red demon face inside a spiky khaki spiral sea snail shell opens its tusked mouth enormously wide, jaws gaping, face bulging forward out of the shell, then snaps shut; the shell stays still, no effects",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "f722b820-689b-4ec0-9f11-e1a941f3d4eb",
+    "generation_id": "7f45932a-98df-442c-b138-7e794f80f0cb"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bite-a-00.png",
+    "bite-a-01.png",
+    "bite-a-02.png",
+    "bite-a-03.png",
+    "bite-a-04.png",
+    "bite-a-05.png",
+    "bite-a-06.png",
+    "bite-a-07.png",
+    "bite-a-08.png"
+  ]
+}

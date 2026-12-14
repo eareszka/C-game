@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T0733-a-cute-white-kawaii-cat-with-short-round-face-sm",
+  "provider": "pixellab",
+  "route": "generate-8-rotations-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 1536 characters>",
+      "format": "png"
+    },
+    "description": "a cute white kawaii cat with short round face, small flat pink nose, pink inner ears and plain round paws, no claws, sitting in a spinning blue and white striped water tornado with thin grey swirl rings around the water",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "29137b7a-bf01-489f-a43e-a666d0a89ebc",
+    "generation_id": "42c04bca-79c7-431f-a438-6f6a5cdc69a8"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "catspin-a-south-00.png",
+    "catspin-a-south-east-01.png",
+    "catspin-a-east-02.png",
+    "catspin-a-north-east-03.png",
+    "catspin-a-north-04.png",
+    "catspin-a-north-west-05.png",
+    "catspin-a-west-06.png",
+    "catspin-a-south-west-07.png"
+  ]
+}

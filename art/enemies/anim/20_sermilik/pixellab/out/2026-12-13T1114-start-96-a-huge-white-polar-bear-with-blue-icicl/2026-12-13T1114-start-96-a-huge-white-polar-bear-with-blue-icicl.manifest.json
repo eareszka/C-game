@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T1114-start-96-a-huge-white-polar-bear-with-blue-icicl",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 2096 characters>",
+      "format": "png"
+    },
+    "action": "<elided 297 characters>",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "fb3b04b0-c2c9-4499-9de4-97b891d70b19",
+    "generation_id": "92eba069-cb54-441c-80ba-03a6d9ef2976"
+  },
+  "cost": {
+    "generations": 2.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "breath-a-00.png",
+    "breath-a-01.png",
+    "breath-a-02.png",
+    "breath-a-03.png",
+    "breath-a-04.png",
+    "breath-a-05.png",
+    "breath-a-06.png",
+    "breath-a-07.png",
+    "breath-a-08.png"
+  ]
+}

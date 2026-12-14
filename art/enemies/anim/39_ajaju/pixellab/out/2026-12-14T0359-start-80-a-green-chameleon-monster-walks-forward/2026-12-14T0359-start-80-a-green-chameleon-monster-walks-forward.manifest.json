@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-14T0359-start-80-a-green-chameleon-monster-walks-forward",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 1684 characters>",
+      "format": "png"
+    },
+    "action": "<elided 278 characters>",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "c8a7b2c4-8040-43bd-af6a-dd9e8f93a2e5",
+    "generation_id": "31f581e0-444c-45dc-b1fe-6896683cc3a6"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "walk-a-00.png",
+    "walk-a-01.png",
+    "walk-a-02.png",
+    "walk-a-03.png",
+    "walk-a-04.png",
+    "walk-a-05.png",
+    "walk-a-06.png",
+    "walk-a-07.png",
+    "walk-a-08.png"
+  ]
+}

@@ -7,6 +7,7 @@
 // the machine's, not the game's.
 struct Settings {
     int master_volume = 7;    // 0..10
+    int music_volume  = 7;    // 0..10
     int sfx_volume    = 10;   // 0..10
     int fullscreen    = 0;    // 0 / 1
 };

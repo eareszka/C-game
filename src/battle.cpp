@@ -227,34 +227,34 @@ static const EnemySheet ENEMY_SHEETS[] = {
     { "assets/enemies/redraws/13_beast_of_the_charred_forests.png", {0, 1, 0, 1} },   // big (frame 98x68), one view in all 8 dirs: eyeless coal beast looking down at you, orange gullet; idle 0 and 1, pose 2 reared with an ember ring, held as a shot leaves its mouth
     { "assets/enemies/14_lodsilungur.png",            {}, 5, false, "assets/enemies/14_lodsilungur_dash.png", "assets/enemies/14_lodsilungur_flick.png" },  // 48x48, four views, PixelLab (art/enemies/anim/14_lodsilungur/build.py): swim 5 x 260 ms, the INHALE on frame 1; alt = the beard flick; flap = 0-3 the dash (130 ms), 4 the slam squash at the wall
     { "assets/enemies/15_ofuguggi.png",               {}, 5, false, "assets/enemies/15_ofuguggi_swim.png" },  // 48x48, four views, PixelLab (art/enemies/anim/15_ofuguggi/build.py): TAIL FIRST -- each column faces away from that way; swim sheet always on: 0-3 the swim (260 ms, 160 in phase 2), 4 fins flared (the fans), 5 belly swollen (the swell); idle = the clock for the fans (frame 1)
-    { "assets/enemies/redraws/16_kamaitachi.png",             {0, 1, 0, 2} },  // medium (45x47), 8 dirs: its old drawing half as big again
+    { "assets/enemies/redraws/16_kamaitachi.png",     {}, 5, false, nullptr, "assets/enemies/redraws/16_kamaitachi_move.png", nullptr, 1, 1, nullptr, 0, nullptr, nullptr, 9 },  // 47x55, a white kawaii cat in a water tornado (art/enemies/anim/16_kamaitachi/build.py, PixelLab), front only: rest, paws coming up, PAWS UP (2), held, paws PAT the water (4); alt (53x56) = 0-1 crouched, 2-3 the dash (mirrored going left), 4 braking, 5-8 the spin; 260 ms a pose on its own clock (Kamaitachi::anim_frame)
     { "assets/enemies/redraws/17_qiqirn.png",         {}, 5, false, "assets/enemies/redraws/17_qiqirn_run.png" },  // 52x52, four views, PixelLab (art/enemies/anim/17_qiqirn/build.py): the fit, 5 x 260 ms, the convulsion on frame 1 (the ring); flap = the frightened gallop, 130 ms a pose
-    { "assets/enemies/redraws/18_vatnaormur.png",     {}, 5 },         // big (frame 98x65), front only, symmetrical: slug-faced lake serpent, no water; frame 1 spits the gold ring, 3-4 its body heaves as a ripple leaves (Vatnaormur::anim_frame)
-    { "assets/enemies/redraws/19_skeljaskrimsli.png",         {}, 5 },
-    { "assets/enemies/redraws/20_sermilik.png",               {}, 5 },
+    { "assets/enemies/redraws/18_vatnaormur.png",     {}, 8 },         // 66x52, front only, no water (art/enemies/anim/18_vatnaormur/build.py, PixelLab + the still): 0-3 rest, body HEAVED (1), head drawn down, AGAPE (3); 4-7 the spew, its head swung left to right; 260 ms a pose on its own clock (Vatnaormur::anim_frame)
+    { "assets/enemies/redraws/19_skeljaskrimsli.png",         {}, 5 },  // 67x61, front only, NO TAIL (art/enemies/anim/19_skeljaskrimsli/build.py, PixelLab): rest, plates BRISTLING (1), settling, MOUTH WIDE and lit (3), jaw shut; 260 ms a pose on its own clock (Skeljaskrimsli::anim_frame)
+    { "assets/enemies/redraws/20_sermilik.png",       {}, 5, false, nullptr, "assets/enemies/redraws/20_sermilik_paw.png", nullptr, 1, 1, nullptr, 0, nullptr, nullptr, 4 },  // 64x75, front only (art/enemies/anim/20_sermilik/build.py, PixelLab): rest, back rising, MOUTH WIDE (2: the snowflakes), closing, settling; alt (70x66) = the paw swipe: lifted, raised, SWIPED (2: the ice lumps), down; 260 ms a pose on its own clock (Sermilik::anim_frame)
     { "assets/enemies/21_asp.png",                    {}, 5, false, nullptr, nullptr, nullptr, 1, 1, nullptr, 0, nullptr, "assets/enemies/21_asp_heads.png" },   // medium (frame 48x49), 4 views (D the still, R side, U back, L = R mirrored; art/enemies/anim/21_asp/build.py, PixelLab + hand fixes): coiled serpent; 5 x 260 ms (cut from 10 drawn: 0 2 4 7 8) -- 0 rest, 1 tail rising, 2 tail tip pressed to its ear, 3 mouth opening, 4 tongue fully out (the hiss)
     { "assets/enemies/22_cactus_cat.png",             {}, 8, false, "assets/enemies/22_cactus_cat_slash.png" },  // 58x54, front only in all 8 dirs, PixelLab + hand (art/enemies/anim/22_cactus_cat/build.py), 260 ms: idle = phase 1, the DRUNK sway (eyes shut, grin), 8 frames, its branched cactus tail swinging the other way (tail out right f2, far left f6); flap = phase 2, the SLASH (4 frames): 0 wind-up (blades drawn in), 1 BLADES OUT (fire; held while dashing), 2 flung flat, 3 straightening -> the idle
     { "assets/enemies/23_olgoi_khorkhoi.png",         {}, 12, true, "assets/enemies/23_olgoi_khorkhoi_spinup.png", "assets/enemies/23_olgoi_khorkhoi_spin.png", nullptr, 1, 1, nullptr, 170 },   // giant (frame 320x124: the whole arena, its ringed body runs off the right edge), one view, one row per direction: the arch heaves and leans, the body slithers, the head dips and the maw's lobes spread, feelers whip; flap = the spin firing up (11 frames, once, as it enrages); alt = the head and blades spinning with the body pumping; 12 frames in a 2.04 s loop
     { "assets/enemies/24_zoureg.png",                 {}, 6, false, "assets/enemies/24_zoureg_dash.png", "assets/enemies/24_zoureg_windup.png", nullptr, 1, 1, nullptr, 0 },  // medium (frame 44x29), 4 dirs (front, side, back; left mirrored): 6-frame idle; flap = the dash, uncoiled and thrown like a knife; alt = drawn back and glowing hotter, shown while it aims
     { "assets/enemies/25_myrmecoleon.png",            {}, 5 },
     { "assets/enemies/redraws/26_akhekh.png",                 {0, 1, 0, 2} },
-    { "assets/enemies/27_grootslang.png",             {}, 5 },
+    { "assets/enemies/27_grootslang.png",             {}, 5, false, nullptr, "assets/enemies/27_grootslang_trunk.png" },  // 67x59, front only (art/enemies/anim/27_grootslang/build.py): its head sinks and rises, ears fan, rattle shakes; alt = the trunk loop on the same clock: 1 coming up, 2-4 CURLED UP, its tip at the player (the diamonds), 0 coming down (Grootslang::alt_pose)
     { "assets/enemies/28_opimachus.png",              {}, 5, false, nullptr, nullptr, nullptr, 1, 1, nullptr, 0 },   // medium (frame 48x54), front only in all 8 dirs, never mirrored (art/enemies/anim/28_opimachus/build.py: the still + PixelLab crest, hand head moves): 5 x 260 ms -- 0 rest, 1 crest lifting, 2 CREST BLOWN OUT (the ear rings; plume tips (-5,-49) (+15,-51) (+35,-31) (+43,-15)), 3 head drawn back, 4 THE PECK (head dips; beak tip (-1,+11), else (-1,+3))
     { "assets/enemies/redraws/29_karnabo.png",                {0, 1, 0, 1} },   // big (frame 98x65), one view in all 8 dirs: stooped green bogey in a huge slate robe, trunk of a nose; idle 0 and 1, pose 2 hands flung out, trunk coiled in a ring, held as a shot leaves it
     { "assets/enemies/30_dajna.png",                  {}, 8, true, "assets/enemies/30_dajna_sit.png", "assets/enemies/30_dajna_sat.png" },   // fills the top of the arena: one row per direction
     { "assets/enemies/redraws/31_man_eating_boulder.png",     {0, 1, 0, 1} },   // big (frame 98x65), one view in all 8 dirs: moss-draped boulder that is mostly mouth; idle 0 jaws open and 1 shut, pose 2 reared, jaws widest, held as rocks leave its gullet
     { "assets/enemies/redraws/32_angont.png",         {}, 5 },          // gold-olive coils, shaded poison skulls; reviewed first pose, breathing
-    { "assets/enemies/33_tsenagahi.png",              {0, 1, 0, 2} },
+    { "assets/enemies/33_tsenagahi.png",              {0, 1, 0, 2} },  // 46x43, 8 views, rocking forward (1) and back (2): the user's pick, 2026-12-13; on its own clock (TsenaGahi::anim_frame)
     { "assets/enemies/redraws/34_anaye.png",                  {}, 9, true },   // giant (frame 130x118), one view in all 8 dirs: armoured bone-masked titan, feather crest, reality-shard axe; 9 poses 260 ms, picked by Anaye::anim_frame: idle, lift, slam
     { "assets/enemies/redraws/35_lomie.png",                  {0, 1, 0, 2} },
     { "assets/enemies/redraws/36_cu_sith.png",                {0, 1, 0, 2} },
     { "assets/enemies/redraws/37_celestial_stag.png",         {}, 5, false, nullptr, nullptr, nullptr, 1, 1, nullptr, 0 },   // big (frame 98x65), 4 dirs (front, side, back; left mirrored): the spectral stag of the shard caves; 5 frames at the torches' 150 ms, its antlers' rainbow stripes a step along each frame, strobing as the torch flames do
     { "assets/enemies/redraws/38_igtuk.png",                  {0, 1, 0, 2} },
-    { "assets/enemies/redraws/39_ajaju.png",                  {}, 5, false, nullptr, nullptr, nullptr, 1, 1, nullptr, 0 },   // medium (frame 62x47), 4 dirs (front, side, back; left mirrored): its idle, 5 frames x 260 ms (cut from 10: 0 2 3 6 8) -- old 2 breath, old 3 tongues fanned, old 6 the tail flipping, old 8 a flick
+    { "assets/enemies/redraws/39_ajaju.png",          {}, 5, false, nullptr, "assets/enemies/redraws/39_ajaju_lick.png", nullptr, 1, 1, nullptr, 0, nullptr, nullptr, 7 },  // 64x67, front only (art/enemies/anim/39_ajaju/build.py, PixelLab): rest, rising, TONGUES FLUNG (2: the sickles), tail flicking, MOUTH WIDE (4: wa-o); alt = 0-2 the lick, SHOT OUT on 1, 3-6 the stilt walk; 260 ms a pose on its own clock (Ajaju::anim_frame)
     { "assets/enemies/redraws/40_slide_rock_bolter.png",      {}, 3, false, nullptr, nullptr, nullptr, 1, 1, nullptr, 0 },   // big (frame 98x65), side on, right views mirrored: the rock-hided, moss-backed whale, beached and flopping uncomfortably (the user); 3 x 260 ms (cut from 6: 0 2 4)
     { "assets/enemies/redraws/41_sasnalkahi.png",     {}, 5 },
-    { "assets/enemies/redraws/42_nykur.png",                  {0, 1, 0, 2} },
-    { "assets/enemies/redraws/43_sazae_oni.png",              {0, 1, 0, 2} },
+    { "assets/enemies/redraws/42_nykur.png",          {}, 8 },  // 42x69, side on, mirrored for left (art/enemies/anim/42_nykur/build.py, PixelLab): 0-3 the run, MANE TOSSED on 2; 4-7 at the wall, NEIGHING on 5, MANE SWUNG on 7; 260 ms a pose on its own clock (Nykur::anim_frame)
+    { "assets/enemies/redraws/43_sazae_oni.png",      {}, 5 },  // 69x69, front only (art/enemies/anim/43_sazae_oni/build.py, PixelLab): rest, SPINES BRISTLED (1), drawing a breath, JAWS WIDE (3), SHRUNK into its shell (4); 260 ms a pose on its own clock (SazaeOni::anim_frame)
     { "assets/enemies/redraws/44_itqiirpak.png",              {0, 1, 0, 1} },   // giant (frame 130x88), 8 dirs (DL mirrored): a huge hand, a palm mouth with a long tongue, a mouth and tongue on each fingertip, a plain thumb; idle 0 1, pose 2 mouths wide, held on each shot
     { "assets/enemies/redraws/45_kusa_kap.png",       {0, 1, 0, 2} },   // big (frame 98x65), 8 dirs (left mirrored): rust sea eagle, a dugong in its talons; wings level, raised, highest
     { "assets/enemies/redraws/46_lusca.png",          {0, 1, 0, 2} },   // big (frame 98x65), 8 dirs (left mirrored): tall shark head on crimson octopus arms; jaws open, half open, nearly shut
@@ -292,9 +292,9 @@ static const EnemySheet ENEMY_SHEETS[] = {
     { "assets/enemies/redraws/77_hoga.png",           {}, 5 },         // 52x40, front only (art/enemies/anim/77_hoga/build.py, PixelLab): rest, opening, BELLOW (frame 2), closing, settling at 260 ms
     { "assets/enemies/78_zankallala.png",             {}, 5, false, "assets/enemies/78_zankallala_run.png", nullptr, nullptr, 1, 1, nullptr, 0 },  // medium (frame 58x53), 4 dirs (front, side, back; left mirrored): hairy trickster in a beehive hat riding a jerboa; 5 frames x 260 ms (cut from 10: 0 2 3 6 8), frame 2 (old 3) the boast, staff raised; flap = the dash, staff levelled ahead
     { "assets/enemies/redraws/79_ugjuknarpak.png",            {}, 5, false, nullptr, "assets/enemies/redraws/79_ugjuknarpak_pounce.png", nullptr, 1, 1, nullptr, 0, nullptr, nullptr, 4 },  // 64x65, front only (art/enemies/anim/79_ugjuknarpak/build.py, PixelLab): rest, left claw up, BITE (frame 2), right claw up, settle at 260 ms; alt = the pounce, 74x75: crouch (leaning left or right by direction), leap, stretch, land
-    { "assets/enemies/redraws/80_bes_kotak.png",              {}, 5 },         // big, 8 dirs: blocky floating box spirit; frame 2 lid lifts, mouth slot gapes
-    { "assets/enemies/81_ieltxu.png",                 {0, 1, 0, 2}, 3, false, nullptr, nullptr },  // medium, 8 dirs: near-black night bird, dark; alt = lit up breathing fire (frame 1 the jet)
-    { "assets/enemies/82_nadubi.png",                 {}, 5, false, nullptr, nullptr },  // big, 8 dirs: barbed spirit on all fours; flap = spider crawl; alt = reared, raking claws
+    { "assets/enemies/redraws/80_bes_kotak.png",             {}, 5, false, nullptr, "assets/enemies/redraws/80_bes_kotak_sit.png", nullptr, 1, 1, nullptr, 0, nullptr, nullptr, 4 },  // 56x53, front only (art/enemies/anim/80_bes_kotak/build.py, PixelLab): rest, lid lifting, LID OFF (frame 2), lid shut, MOUTH wide (frame 4) at 260 ms; alt = the sit: arms up, lifted, dropping, landed squashed
+    { "assets/enemies/redraws/81_ieltxu.png",         {}, 7 },         // 53x35, front only (art/enemies/anim/81_ieltxu/build.py, PixelLab), always LIT -- in the dark it is unseen: 0-4 the breath (drawing in, chest glowing, BEAK WIDE, held, trailing off), 5-6 the heat (wings down, THROWN OPEN), 260 ms a pose on its own clock (Ieltxu::anim_frame)
+    { "assets/enemies/redraws/82_nadubi.png",         {}, 5, false, nullptr, "assets/enemies/redraws/82_nadubi_move.png", nullptr, 1, 1, nullptr, 0, nullptr, nullptr, 8 },  // 61x57, front only (art/enemies/anim/82_nadubi/build.py, PixelLab + its own legs): rest, claw up, RAKE (2), claw back, mouth open; alt (61x74) = 0-3 the skitter, BRACED with its spines flared (3), 4-7 reared up: left claw high, SLASH, right claw high, SLASH; 260 ms a pose on its own clock (Nadubi::anim_frame)
     { "assets/enemies/redraws/83_beast_of_barrisdale.png",    {}, 5, true, "assets/enemies/redraws/83_beast_of_barrisdale_block.png", "assets/enemies/redraws/83_beast_of_barrisdale_fly.png", nullptr, 1, 1, nullptr, 0 },  // 100x65, one left-facing view, Dingbat's choppiness: its 5 poses at 260 ms (cut from 10 cells: 0 2 4 6 8; the alt cut the same); alt = airborne for all phase two; flap = the block, wrapped in its wings for the whole hang (7 frames: closing, A B C B A, opening)
     { "assets/enemies/redraws/84_kigutilik.png",              {}, 5 },  // big, 8 dirs: violet stilt-legged beast, walrus head, cup on its head; frame 2 jaws open
     { "assets/enemies/redraws/85_nanabolele.png",                    {}, 5 },  // big, 8 dirs: glowing-scaled river dragon; frame 2 jaws gape, lights blaze
@@ -790,7 +790,9 @@ void BattleScene::_win() {
     _phase = BATTLE_PHASE_VICTORY;
     _t = 0.0f;
     for (int& n : _won) n = 0;
-    if (!_more_after) audio_play(SFX_VICTORY);   // the pack's last: its fanfare
+    // The pack's last: the victory theme (victory_music, main.cpp). Its short
+    // jingle instead when the music is turned off.
+    if (!_more_after && audio_music() == 0) audio_play(SFX_VICTORY);
 
     // Cancellation is visual. A separate ledger limits actual materials.
     unsigned rng = SDL_GetTicks() * 2654435761u + (unsigned)_enemy_id;
@@ -843,7 +845,7 @@ void BattleScene::_win() {
     _spoils.levels += _levels;
     for (int it = 0; it < ITEM_COUNT; it++) _spoils.won[it] += _won[it];
     if (_more_after) return;
-    if (_spoils.levels > 0) audio_play_after(SFX_LEVEL_UP, VICTORY_T + 0.2f);   // once VICTORY has rung
+    if (_spoils.levels > 0) audio_play_after(SFX_LEVEL_UP, VICTORY_T + 0.2f, 1.0f, 1.26f);   // up from C to E, the victory theme's key
 
     // What the speech box will say: the EXP, then everything it paid -- the
     // rare things first, then the common stuff -- each its own line with its
@@ -1742,6 +1744,8 @@ void BattleScene::_draw_enemy(SDL_Renderer* ren) const {
     if (_phase == BATTLE_PHASE_FIGHTING && (_enemy->catch_radius() > 0.0f || _enemy->armor() <= 0.0f) && (int)(_t * 10.0f) % 2) return;
     float k = _chain_in();
     int ex = (int)_enemy->x;
+    if (_phase == BATTLE_PHASE_FIGHTING && _enemy->winding_up())   // about to come at the player: it shakes
+        ex += (int)(_fight_t * 40.0f) % 2 ? 2 : -2;
     int ey = (int)(-60.0f + (_enemy->y + 60.0f) * k);
     if (!_sheet_tried) {
         _sheet_tried = true;

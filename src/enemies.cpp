@@ -86,6 +86,15 @@ static int poisoned(BulletSpawn out[], int n) {
     return n;
 }
 
+// A TRAIL shot: left where its enemy ran, sitting `life` s and fading --
+// behind it, harmless once fading (Bes Rap's lunge, the cactus cat's charge).
+static BulletSpawn trail_shot(float ox, float oy, float r, float life) {
+    BulletSpawn b = mk(0.0f, 0.0f, r, 5.0f);
+    b.from = true; b.ox = ox; b.oy = oy;
+    b.life = life; b.fade_out = true; b.behind = true;
+    return b;
+}
+
 // A diamond outline for shape_shots: 16 spots, 4 corners and 3 along each
 // side, r tall and 0.7 r wide (the Grootslang's gems, the Nanabolele's scales).
 static const int GEM_SPOTS = 16;
@@ -169,6 +178,76 @@ struct Hopper {
     }
 };
 
+// A POUNCE onto the player, then the next one back up top, by turns -- the
+// ugjuknarpak's leap, Bes Kotak's sit. One idle loop long (1.3 s): it crouches
+// CROUCH_T (shaking, if it's the player it's after), leaps over LEAP_T, and
+// stays landed LAND_T. Where it lands follows the player through the crouch
+// and is fixed as it leaves the ground. Its owner keeps x, y and decides when
+// to start().
+struct Pounce {
+    enum State { STAND, CROUCH, LEAP, LAND };
+    static constexpr float POSE_T = 0.26f;
+    static constexpr float CROUCH_T = 2 * POSE_T, LEAP_T = 2 * POSE_T, LAND_T = POSE_T;
+    float side, top, bottom;     // where it may land: this far in from the side walls, between these heights
+    float reach;                 // the furthest it leaps at the player, px (0 = any distance)
+    State state = STAND;
+    float t = 0.0f, x0 = 0.0f, y0 = 0.0f, tx = 320.0f, ty = 130.0f;
+    bool  at_player = false;
+    Pounce(float side_, float top_, float bottom_, float reach_) : side(side_), top(top_), bottom(bottom_), reach(reach_) {}
+
+    bool standing()   const { return state == STAND; }
+    bool winding_up() const { return state == CROUCH && at_player; }
+    // Its sheet's pose: 0 crouched, 1 off the ground, 2 coming down, 3 landed; -1 standing.
+    int  frame()      const { return state == STAND ? -1 : state == CROUCH ? 0 : state == LEAP ? (t < POSE_T ? 1 : 2) : 3; }
+    void land_at(float lx, float ly) {
+        tx = fminf(fmaxf(lx, side), ARENA_W - side);
+        ty = fminf(fmaxf(ly, top), bottom);
+    }
+    void aim(float px, float py) {
+        float dx = px - x0, dy = py - y0, d = hypotf(dx, dy) + 1e-3f, k = reach > 0.0f ? fminf(reach, d) / d : 1.0f;
+        land_at(x0 + dx * k, y0 + dy * k);
+    }
+    void start(float x, float y, float px, float py) {
+        state = CROUCH; t = 0.0f; at_player = !at_player;
+        x0 = x; y0 = y;
+        if (at_player) { aim(px, py); return; }
+        float lx = x, ly = y;
+        for (int i = 0; i < 12; i++) {                          // back up top, somewhere else
+            lx = 90.0f + ernd() * (ARENA_W - 180.0f); ly = ARENA_TOP + 70.0f + ernd() * 50.0f;
+            if (hypotf(lx - x, ly - y) > 120.0f && hypotf(lx - px, ly - py) > 160.0f) break;
+        }
+        land_at(lx, ly);
+    }
+    // A step. True the moment it lands.
+    bool update(float dt, float* x, float* y, float px, float py) {
+        t += dt;
+        if (state == CROUCH) {
+            if (at_player) aim(px, py);
+            if (t >= CROUCH_T) { state = LEAP; t = 0.0f; }
+        } else if (state == LEAP) {
+            float k = fminf(t / LEAP_T, 1.0f), e = k * k * (3.0f - 2.0f * k);
+            *x = x0 + (tx - x0) * e; *y = y0 + (ty - y0) * e;
+            if (k >= 1.0f) { state = LAND; t = 0.0f; return true; }
+        } else if (state == LAND && t >= LAND_T - 0.04f) { state = STAND; t = 0.0f; }   // just before the next loop's frame 0
+        return false;
+    }
+    // What a landing throws: a ring of 32 from (ox, oy) with four gaps of
+    // three, turned at random. Nothing with the player within `clear` of it.
+    static int landing_ring(float ox, float oy, float px, float py, float clear, float speed, BulletSpawn out[], int max) {
+        const int RING = 32, GAPS = 4, GAP_W = 3;
+        float a0 = ernd() * TAU;
+        if (hypotf(px - ox, py - oy) < clear) return 0;
+        int n = 0;
+        for (int i = 0; i < RING && n < max; i++) {
+            if (i % (RING / GAPS) < GAP_W) continue;
+            BulletSpawn b = mk(a0 + i * (TAU / RING), speed, 3.0f, 5.0f);
+            b.from = true; b.ox = ox; b.oy = oy;
+            out[n++] = b;
+        }
+        return n;
+    }
+};
+
 // Winged, antlered hare.
 // Phase 1, Antler Fan: 2 or 3 lines of bullets at the player, the count
 //   picked at random each volley -- three put one straight at you, two
@@ -193,6 +272,7 @@ class Skvader : public Enemy {
     }
 public:
     Skvader() : Enemy(320, Hopper::HOME_Y, 180, {1.25f,0.75f,1.25f,0.75f,1.0f,1.25f,1.5f}) {}
+    bool        free_movement() const override { return ENRAGED; }   // its hops at full speed: held back, it slid on after landing
     const char* name()          const override { return "SKVADER"; }
     float       fire_interval() const override { return ENRAGED ? 0.11f : 0.55f; }
     bool        four_views()    const override { return true; }
@@ -250,6 +330,7 @@ class Wolpertinger : public Enemy {
     static constexpr float STEP = 0.26f;   // a pose, STEP_MS
 public:
     Wolpertinger() : Enemy(320, Hopper::HOME_Y, 280, {1.25f,0.75f,1.25f,0.75f,1.0f,1.25f,1.5f}) {}
+    bool        free_movement() const override { return ENRAGED; }   // its hops at full speed: held back, it slid on after landing
     const char* name()          const override { return "WOLPERTINGER"; }
     float       fire_interval() const override { return ENRAGED ? 0.11f : 0.55f; }
     bool        four_views()    const override { return true; }
@@ -378,6 +459,7 @@ class Qique : public Enemy {
     int cycle() const { return ENRAGED ? 6 : 4; }   // phase 2: 5 pecks + 1 flap
 public:
     Qique() : Enemy(320, 160, 360, {1.0f,1.0f,1.0f,1.25f,1.0f,1.25f,1.25f}) {}
+    bool        free_movement() const override { return ENRAGED; }   // its flights at full speed: held back, it slid on after landing
     const char* name()          const override { return "QIQUE"; }
     // Quick within a burst, a breath between bursts.
     float fire_interval() const override {
@@ -1245,6 +1327,8 @@ public:
 //             the player).
 //   And every time a run ends or its pace changes -- each leg's end, and
 //   the start of the phase -- that 360 ring bursts out as well (the user).
+//   Before each dash it stops WIND_T s, facing the player and shaking (the
+//   user, 2026-12-12: the tell every charge shares), and aims as that ends.
 // Made harder after the user's F4 run of 2026-10-31 (never hit, feel 1): hoofprints
 // more often and faster; eleven spots a throw, thrown quicker.
 // Again on 2026-11-01 (still never hit, rated 1, the player on the floor): every third
@@ -1253,9 +1337,10 @@ public:
 class QuestingBeast : public Enemy {
     static constexpr float HOME_X = 320.0f, HOME_Y = 140.0f;
     // Phase 2 (the user: "the galloping be the whole screen not just the top
-    // area"; then "when dashing it should go towards player"): leg after leg
-    // without stopping. A DASH (gallop) aims at where the player stands as it
-    // starts and charges past them, DASH_SIDE to one side, on DASH_OVER beyond
+    // area"; then "when dashing it should go towards player"): leg after leg,
+    // a short shaking stop before each DASH (gallop): it aims at where the
+    // player stands as it sets off and charges past them, DASH_SIDE to one
+    // side, on DASH_OVER beyond
     // -- it never touches (no contact damage). A WALK goes anywhere in the
     // arena, at least LEG_MIN, on a line kept CLEAR of the player. No print
     // is dropped within PRINT_CLEAR of them, so the barrage can't start
@@ -1265,6 +1350,8 @@ class QuestingBeast : public Enemy {
     float vx = GALLOP, vy = 0.0f;   // phase 2: its run, for the facing
     float tx = 520.0f, ty = HOME_Y; // phase 2: the end of this leg
     float px_ = 320.0f, py_ = 400.0f;
+    static constexpr float WIND_T = 0.35f;
+    float wind = 0.0f;              // phase 2: s left of the shaking stop before a dash
     // Phase 2's legs: each a gallop (the trail) or a walk (the volleys).
     static constexpr float WALK = 80.0f, SPOT_CLEAR = 120.0f;
     static constexpr float SPOT_EVERY = 1.3f;                            // walking: a volley this often
@@ -1285,17 +1372,18 @@ class QuestingBeast : public Enemy {
         float k = l2 > 0.0f ? fminf(fmaxf(((px_ - x) * dx + (py_ - y) * dy) / l2, 0.0f), 1.0f) : 0.0f;
         return hypotf(x + dx * k - px_, y + dy * k - py_);
     }
+    // At the player (the user): past them, a step to one side.
+    void aim_dash() {
+        float dx = px_ - x, dy = py_ - y, d = hypotf(dx, dy);
+        float ux = d > 1.0f ? dx / d : 0.0f, uy = d > 1.0f ? dy / d : 1.0f;
+        float side = ernd() < 0.5f ? -DASH_SIDE : DASH_SIDE;
+        tx = fminf(fmaxf(px_ + ux * DASH_OVER - uy * side, 60.0f), ARENA_W - 60.0f);
+        ty = fminf(fmaxf(py_ + uy * DASH_OVER + ux * side, ARENA_TOP + 50.0f), ARENA_H - 50.0f);
+    }
     void next_leg() {
         walking = ernd() < 0.5f;                       // at random, a slow walk
         spot_t = SPOT_EVERY - 0.5f; print_t = 0.0f;   // a walk's first volley half a second in
-        if (!walking) {                                // a DASH, at the player (the user): past them a step to one side
-            float dx = px_ - x, dy = py_ - y, d = hypotf(dx, dy);
-            float ux = d > 1.0f ? dx / d : 0.0f, uy = d > 1.0f ? dy / d : 1.0f;
-            float side = ernd() < 0.5f ? -DASH_SIDE : DASH_SIDE;
-            tx = fminf(fmaxf(px_ + ux * DASH_OVER - uy * side, 60.0f), ARENA_W - 60.0f);
-            ty = fminf(fmaxf(py_ + uy * DASH_OVER + ux * side, ARENA_TOP + 50.0f), ARENA_H - 50.0f);
-            return;
-        }
+        if (!walking) { wind = WIND_T; return; }       // a DASH: the stop first, aimed as it ends (aim_dash)
         float best = -1.0f, bx = HOME_X, by = HOME_Y;
         for (int k = 0; k < 16; k++) {                 // anywhere in the arena, far enough, clear of the player
             float cx = 90.0f + ernd() * (ARENA_W - 180.0f);
@@ -1358,6 +1446,8 @@ class QuestingBeast : public Enemy {
 public:
     QuestingBeast() : Enemy(HOME_X, HOME_Y, 560, {1.0f,1.0f,1.0f,1.25f,1.0f,1.25f,1.25f}) {}
     const char* name()          const override { return "QUESTING BEAST"; }
+    bool        free_movement() const override { return ENRAGED; }   // its dashes at full speed
+    bool        winding_up()    const override { return ENRAGED && wind > 0.0f; }
     // Phase 1 throws on the interval; phase 2 runs its own clocks (below).
     float       fire_interval() const override { return ENRAGED ? 0.05f : 1.05f; }
     // The flap sheet holds 8 poses a view: 0-3 the gallop (130 ms a pose),
@@ -1376,6 +1466,11 @@ public:
         if (atk_t >= 0.0f && (atk_t += dt) >= 0.26f) atk_t = -1.0f;
         if (!ENRAGED) return;                            // phase 1: it stands in the middle
         if (!running) { running = true; next_leg(); burst_due = true; }   // phase 2 begins: off it goes, with a burst
+        if (wind > 0.0f) {                               // stopped before a dash, shaking, facing them
+            vx = px - x; vy = py - y;
+            if ((wind -= dt) <= 0.0f) aim_dash();
+            return;
+        }
         run += dt;
         float speed = walking ? WALK : GALLOP;
         float dx = tx - x, dy = ty - y, d = hypotf(dx, dy), st = speed * dt;
@@ -1921,7 +2016,7 @@ private:
 //   (SWIRL; the user's call), so its whole pattern is one slow swirl.
 // Phase 2 (half HP, the user's design) -- it swims VERY FAST in straight
 //   dashes, slams into a wall, and every wall it hits bursts out a big ring
-//   of 22 (plus an egg); a breath, then it dashes off the wall at a new angle
+//   of 22 (plus an egg); a breath against the wall, shaking, then it dashes off the wall at a new angle
 //   across the arena. Its spores fruit twice.
 // Eased after the user's F4 run of 2026-10-31 (11.5 hits/min): the beard
 // flicks every 1.5 s, slower; thinner wall bursts.
@@ -1972,6 +2067,8 @@ class Lodsilungur : public Enemy {
 public:
     Lodsilungur() : Enemy(320, 140, 500, {1.25f,0.75f,1.25f,0.75f,1.0f,1.25f,1.5f}) {}
     const char* name()          const override { return "LODSILUNGUR"; }
+    bool        free_movement() const override { return ENRAGED; }   // its dashes at full speed
+    bool        winding_up()    const override { return ENRAGED && !dashing(); }   // against the wall, the next dash coming
     int         breath_frame()  const override { return 1; }       // the inhale
     float       fire_interval() const override { return 0.05f; }   // eggs, flicks and splashes on their own clocks
     bool dashing() const { return vx != 0.0f || vy != 0.0f; }
@@ -2165,44 +2262,87 @@ public:
     }
 };
 
-// The kamaitachi of Japan (A Book of Creatures): "something like a weasel
-// with razor-sharp sickle claws" that travels hidden in whirlwinds and cuts
-// whoever it passes -- told as three, one knocking you down, one cutting, one
-// salving the wound so it doesn't bleed. HARD tier, 720 HP, wind-white
-// bullets. MEDIUM sheet, larger since 2026-10-10 (45x47: its old 30x31
-// drawing enlarged half as big again, the user -- twice was too big;
-// art/enemies/16_kamaitachi_grow.py; every art px below is 1.5x what it
-// was): a white ermine with sickle forelimbs riding a tornado. Every shot leaves from the part of it that makes it (the user):
-// its whirlwind, its sickles. Every shot at about one pace, SPEED.
+// The kamaitachi of Japan (A Book of Creatures,
+// abookofcreatures.com/2016/04/25/kamaitachi), which "travels in
+// whirlwinds" -- the user's own version of it: a white KAWAII CAT in a
+// spinning WATER TORNADO, plain cat paws, no claws or sickles (the user,
+// 2026-12-13). HARD tier, 720 HP, wind-white bullets. Front only, but for the
+// dash and the spin (the user). Every shot leaves from the part of it that
+// makes it (the user): its paws, its tornado. Every shot at about one pace,
+// SPEED.
 // Its patterns are TORNADOES (the user): funnels drawn in shots.
-// Phase 1 -- riding the wind about the upper arena, darting spot to spot:
-//   Twisters -- every TWISTER_EVERY s its whirlwind casts off a TORNADO: a
-//               funnel of shots -- stacked rings, narrow at the foot, wide at
-//               the top -- every ring SPINNING so the whole funnel spins, and
-//               it FOLLOWS the player a couple of seconds, then goes straight.
-//   Sickles  -- as its head comes up (idle frame 2) it flings three SICKLES:
-//               crescent blades of shots spinning fast as they fly, one
-//               straight at the player and one either side.
+// IN SYNC (the user, 2026-12-12): one clock, POSE_T a pose, turns its poses
+// and lets its shots go.
+// Phase 1, over and over (5.46 s): attack, dart, attack, rush, dart.
+//   Attack -- one loop (5 poses, 1.3 s):
+//     Splash  -- paws up (pose 2) it flings three SPLASHES: crescents of shots
+//                spinning fast as they fly, one straight at the player and one
+//                off each paw, either side. Slip between them.
+//     Twister -- as its paws pat the water (pose 4) it casts off a TORNADO: a
+//                funnel of shots -- stacked rings, narrow at the foot, wide at
+//                the top -- every ring SPINNING so the whole funnel spins, and
+//                it FOLLOWS the player a couple of seconds, then goes straight.
+//                Lead it off, then sidestep.
+//   Dart   -- 3 poses: off on the wind to another spot up top, never past the
+//             player. No shots.
+//   Rush   -- 5 poses (the user, 2026-12-13): crouched and SHAKING for two
+//             (winding_up), then straight through where the player stood as the
+//             shake ended, in two, and one to brake. No shots. Step off the line.
 // Phase 2 (half HP) -- the HURRICANE (the user, from a reference): it rides
-//   to the middle of the screen and SPINS there, and out of the eye -- a clear
-//   gap round it, EYE_R wide -- pour two arrays of three shots, half a turn
-//   apart, the whole spray turning SPRAY_TURN every shot: the shots fly
-//   straight out, so the turning paints a hurricane of curling arms over the
-//   whole screen. And it DRAWS THE PLAYER IN: hold against the pull and weave
-//   between the arms. Not too hard (the user): a gentle pull.
+//   to the middle of the screen and SPINS there (4 poses, 1.04 s a turn), and
+//   out of the eye -- a clear gap round it, EYE_R wide -- pour four thick
+//   BANDS of shots, SPRAYS volleys a pose, the whole spray turning SPRAY_TURN
+//   every one: the shots fly straight out, so the turning curls them into a
+//   hurricane over the whole screen (denser, the user, 2026-12-13: "supposed
+//   to look like a hurricane"; was six loose arms, 92 shots a second, now
+//   246). And it DRAWS THE PLAYER IN: hold against the gentle pull (the user)
+//   and slip between the shots of each band as it goes by.
 class Kamaitachi : public Enemy {
-    static constexpr float SPEED = 110.0f, DART = 240.0f, PAUSE = 0.6f, TWISTER_EVERY = 1.1f;
+    static constexpr float SPEED = 110.0f, DART = 240.0f, RUSH = 620.0f, RIDE = 120.0f;   // RIDE: to the middle, slow enough to walk clear of
+    static constexpr float POSE_T = 0.26f, MOVE_T = 2.0f * POSE_T;      // a dart's, a rush's travel: two poses
+    static constexpr float PAST = 80.0f, SIDE = 60.0f;                  // a rush runs this far past the player; it keeps this far inside the arena
     static constexpr float TWISTER_FORM = 0.6f, TWISTER_SPIN = 2.5f, TWISTER_HOME = 2.0f;
     static constexpr float HURRICANE_PULL = 55.0f, EYE_R = 50.0f;   // PULL: felt, but focus (70) still walks out of it
-    static constexpr float SPRAY_EVERY = 1.0f / 15.0f, SPRAY_TURN = 0.7f;   // the reference's fire rate 4 frames, spin 10 deg a frame
+    static constexpr int   SPRAYS = 4;                              // volleys a pose of the spin
+    static constexpr int   ARMS = 20, BAND = 5;                     // every BAND-th arm left out: four thick bands, lanes between
+    static constexpr float SPRAY_TURN = 0.122f;                     // 7 deg a volley: how tightly the bands curl
+    static constexpr float CLEAR = 70.0f, NEAR = 45.0f;             // nothing leaves within CLEAR of the player; no spray within NEAR
     static constexpr float MID_X = 320.0f, MID_Y = (ARENA_TOP + ARENA_H) * 0.5f;
-    bool  hurricane = false, eye = false;   // spraying; it has reached the middle
-    float spray_t = 0.0f, spray_a = 0.0f;
-    static constexpr int   FUNNEL_N = 66;
-    float t = 0.0f, twister_t = 0.6f, rest = 0.0f, tx = 320.0f, ty = 140.0f;
+    static constexpr int   FUNNEL_N = 66, SPLASH = 2, CAST = 4;     // the attack's poses: splashes, then the tornado
+    enum Act { ATTACK, DARTS, RUSHES };
+    enum { P_CROUCH = 0, P_DASH = 2, P_SPIN = 5 };                  // the move sheet's poses
+    int   step = 0, pose = 0;
+    float pose_t = 0.0f, x0 = 320.0f, y0 = 140.0f, tx = 320.0f, ty = 140.0f;
+    bool  fresh = false, riding = false, eye = false;
+    float spin_t = 0.0f, spray_a = 0.0f;                            // the hurricane's one clock: its poses and its sprays
+    int   sprayed = 0;
 
-    void at(float fx, float fy, float* ox, float* oy) const {   // art px (45x47, drawn 2x about its middle) -> screen
-        *ox = x + (fx - 22.5f) * 2.0f; *oy = y + (fy - 23.5f) * 2.0f;
+    Act act() const { static const Act ORDER[5] = { ATTACK, DARTS, ATTACK, RUSHES, DARTS }; return ORDER[step]; }
+    int poses() const { return act() == DARTS ? 3 : 5; }
+    void at(float fx, float fy, float* ox, float* oy) const {   // its drawing's canvas px (build.py, drawn 2x) -> screen
+        *ox = x + (fx - 39.5f) * 2.0f; *oy = y + (fy - 44.5f) * 2.0f;
+    }
+    void head_for(float gx, float gy, float v) {                // no further than v gets it in MOVE_T
+        x0 = x; y0 = y;
+        float dx = gx - x, dy = gy - y, d = hypotf(dx, dy), k = d > v * MOVE_T ? v * MOVE_T / d : 1.0f;
+        tx = x + dx * k; ty = y + dy * k;
+    }
+    void dart(float px, float py) {                             // the spot up top whose way there keeps widest of the player
+        bool  back = y > ARENA_TOP + 210.0f;                    // down from a rush: back up at the rush's speed
+        float best = -1.0f, bx = x, by = y;
+        for (int k = 0; k < 14; k++) {
+            float gx = 80.0f + ernd() * (ARENA_W - 160.0f), gy = ARENA_TOP + 70.0f + ernd() * 120.0f;
+            float dx = gx - x, dy = gy - y, d2 = dx * dx + dy * dy;
+            if (d2 < 90.0f * 90.0f) continue;
+            float u = fminf(fmaxf(((px - x) * dx + (py - y) * dy) / d2, 0.0f), 1.0f);
+            float c = fminf(hypotf(px - x - dx * u, py - y - dy * u), 200.0f);
+            if (c > best) { best = c; bx = gx; by = gy; }
+        }
+        head_for(bx, by, back ? RUSH : DART);
+    }
+    void rush(float px, float py) {                             // through where the player stands now, and on
+        float dx = px - x, dy = py - y, d = fmaxf(hypotf(dx, dy), 1.0f), k = (d + PAST) / d;
+        head_for(fminf(fmaxf(x + dx * k, SIDE), ARENA_W - SIDE), fminf(fmaxf(y + dy * k, ARENA_TOP + SIDE), ARENA_H - SIDE), RUSH);
     }
     // A twister: six rings stacked foot to top, each a ring of shots turning
     // on its own squashed circle round a centre on the funnel's axis -- every
@@ -2227,92 +2367,91 @@ class Kamaitachi : public Enemy {
         }
         return n;
     }
+    int splashes(float px, float py, BulletSpawn out[]) const {
+        // Crescents of nine, spinning fast: one off its chest at the player, one off each paw to either side.
+        static float sx[9], sy[9];
+        for (int k = 0; k < 9; k++) { float a = -1.2f + k * 0.3f; sx[k] = cosf(a) * 14.0f; sy[k] = sinf(a) * 14.0f; }
+        float a = aim_at(x, y, px, py);
+        int n = 0;
+        for (int k = -1; k <= 1; k++) {
+            float ox, oy;
+            at(39.5f - k * 11.0f, k ? 28.0f : 40.0f, &ox, &oy);
+            if (hypotf(px - ox, py - oy) < CLEAR) continue;
+            n += shape_shots(ox, oy, a + k * 0.3f, SPEED * 1.2f, k ? 4.0f : -4.0f, 0.3f, sx, sy, 9, out + n);
+        }
+        return n;
+    }
 public:
     Kamaitachi() : Enemy(320, 140, 720, {1.25f,0.75f,1.25f,0.75f,1.0f,1.5f,1.5f}) {}
     const char* name()          const override { return "KAMAITACHI"; }
-    int         breath_frame()  const override { return 2; }       // the sickles flung
-    float       fire_interval() const override { return 0.02f; }   // the twisters on their own clock
-    float pull() const override { return hurricane ? HURRICANE_PULL : 0.0f; }
-    // In the eye it SPINS (the user): round its eight facings.
-    int move_facing() const override {
-        static const int ROUND[8] = { FACE_DOWN, FACE_DOWN_RIGHT, FACE_RIGHT, FACE_UP_RIGHT, FACE_UP, FACE_UP_LEFT, FACE_LEFT, FACE_DOWN_LEFT };
-        return eye ? ROUND[(int)(t * 10.0f) & 7] : -1;
+    float       fire_interval() const override { return 0.0f; }    // every shot waits on a pose
+    bool        free_movement() const override { return true; }    // the darts and the rush at full speed (the user)
+    bool        winding_up()    const override { return !ENRAGED && act() == RUSHES && pose < 2; }
+    float       pull()          const override { return eye ? HURRICANE_PULL : 0.0f; }
+    int move_facing() const override {                             // its dash leans the way it goes; all else is drawn from the front
+        return tx < x0 ? FACE_LEFT : FACE_RIGHT;
     }
     void update(float dt, float px, float py) override {
-        t += dt; twister_t += dt;
-        if (eye) spray_t += dt;
         if (ENRAGED) {                                           // to the middle, and stay
-            float dx = MID_X - x, dy = MID_Y - y, d = hypotf(dx, dy);
-            if (d > 2.0f) { float st = fminf(DART * dt, d); x += dx / d * st; y += dy / d * st; }
-            else { x = MID_X; y = MID_Y; eye = true; }
+            if (eye) { spin_t += dt; return; }
+            if (!riding) { riding = true; x0 = x; tx = MID_X; pose_t = 0.0f; }
+            pose_t += dt;
+            float dx = MID_X - x, dy = MID_Y - y, d = hypotf(dx, dy), st = RIDE * dt;
+            if (d > st) { x += dx / d * st; y += dy / d * st; }
+            else { x = MID_X; y = MID_Y; eye = true; }           // there it SPINS (the user)
             return;
         }
-        // Darting on the wind: spot to spot in the upper arena, a beat between.
-        float dx = tx - x, dy = ty - y, d = hypotf(dx, dy);
-        if (d > 3.0f) { float st = fminf(DART * dt, d); x += dx / d * st; y += dy / d * st; return; }
-        if ((rest += dt) >= PAUSE) {
-            rest = 0.0f;
-            for (int k = 0; k < 10; k++) {
-                tx = 80.0f + ernd() * (ARENA_W - 160.0f); ty = ARENA_TOP + 60.0f + ernd() * 150.0f;
-                if (hypotf(tx - px, ty - py) > 170.0f && hypotf(tx - x, ty - y) > 90.0f) break;
+        if ((pose_t += dt) >= POSE_T) {
+            pose_t -= POSE_T;
+            fresh = true;
+            if (++pose >= poses()) {
+                pose = 0;
+                step = (step + 1) % 5;
+                if (act() == DARTS) dart(px, py);
+                if (act() == RUSHES) { x0 = x; tx = px; }        // facing them as it crouches
             }
+            else if (act() == RUSHES && pose == 2) rush(px, py);  // the shake ends: off it goes
         }
+        int from = act() == DARTS ? 0 : 2;
+        if (act() != ATTACK && pose >= from) {
+            float u = fminf(((pose - from) * POSE_T + pose_t) / MOVE_T, 1.0f);
+            x = x0 + (tx - x0) * u; y = y0 + (ty - y0) * u;
+        }
+    }
+    bool alt_pose()   const override { return ENRAGED || act() != ATTACK; }
+    int  anim_frame() const override {
+        if (eye) return P_SPIN + (int)(spin_t / POSE_T) % 4;
+        if (ENRAGED) return P_DASH + (int)(pose_t / POSE_T) % 2;
+        return act() == ATTACK ? pose : act() == DARTS ? P_DASH + pose : P_CROUCH + pose;
     }
     int fire(float px, float py, BulletSpawn out[], int max) override {
         if (ENRAGED) {
-            if (!eye) return 0;
-            hurricane = true;
-            // The spray: two arrays of three (a quarter turn across each), half a
-            // turn apart, out of the eye's rim, the whole spray turning a step a
-            // shot -- straight-flying shots that curl into the hurricane's arms.
+            // The spray: four bands of four arms out of the eye's rim, turning a
+            // step a volley -- straight-flying shots that curl into the hurricane.
             int n = 0;
-            while (spray_t >= SPRAY_EVERY && n + 6 <= max) {
-                spray_t -= SPRAY_EVERY;
+            while (eye && sprayed < (int)(spin_t * SPRAYS / POSE_T) && n + ARMS <= max) {
+                sprayed++;
                 spray_a += SPRAY_TURN;
-                for (int arr = 0; arr < 2; arr++)
-                    for (int k = -1; k <= 1; k++) {
-                        float a = spray_a + arr * PI + k * (PI / 4);
-                        BulletSpawn b = mk(a, SPEED, 3.0f, 5.0f);
-                        b.from = true; b.ox = x + cosf(a) * EYE_R; b.oy = y + sinf(a) * EYE_R;
-                        out[n++] = b;
-                    }
+                for (int k = 0; k < ARMS; k++) {
+                    if (k % BAND == BAND - 1) continue;          // a lane
+                    float a = spray_a + k * (TAU / ARMS);
+                    BulletSpawn b = mk(a, SPEED, 3.0f, 5.0f);
+                    b.from = true; b.ox = x + cosf(a) * EYE_R; b.oy = y + sinf(a) * EYE_R;
+                    if (hypotf(px - b.ox, py - b.oy) < NEAR) { b.ox = x; b.oy = y; }   // the rim's on the player: from its middle
+                    if (hypotf(px - b.ox, py - b.oy) >= NEAR) out[n++] = b;
+                }
             }
             return n;
         }
-        float every = ENRAGED ? TWISTER_EVERY * 0.8f : TWISTER_EVERY;
-        if (twister_t < every) return 0;
-        twister_t = 0.0f;
-        // A twister off its whirlwind: the funnel, upright, marching at the
-        // player, leaning slowly as it goes.
+        if (!fresh) return 0;
+        fresh = false;
+        if (act() != ATTACK) return 0;
+        if (pose == SPLASH) return splashes(px, py, out);
+        if (pose != CAST || max < FUNNEL_N) return 0;
         float wx, wy;
-        at(22.5f, 40.5f, &wx, &wy);
-        float a = aim_at(wx, wy, px, py);
-        int m = ENRAGED ? 3 : 1, n = 0;
-        for (int k = 0; k < m && n + FUNNEL_N <= max; k++) {
-            float ak = a + (k - (m - 1) * 0.5f) * 0.6f;
-            n += twister(wx, wy, ak, (k & 1) ? -TWISTER_SPIN : TWISTER_SPIN, out + n, max - n);
-        }
-        return n;
-    }
-    int breathe(float px, float py, BulletSpawn out[], int max) override {
-        if (ENRAGED) return 0;                                   // the hurricane is the whole of phase 2
-        // The sickles: crescent blades of nine, spinning fast, flung from its
-        // forelimbs -- one at the player, the rest either side.
-        static float sx[9], sy[9];
-        static bool built = false;
-        if (!built) {
-            built = true;
-            for (int k = 0; k < 9; k++) { float a = -1.2f + k * 0.3f; sx[k] = cosf(a) * 14.0f; sy[k] = sinf(a) * 14.0f; }
-        }
-        float cx, cy;
-        at(22.5f, 18.0f, &cx, &cy);                              // its sickle forelimbs
-        float a = aim_at(cx, cy, px, py);
-        int m = ENRAGED ? 5 : 3, n = 0;
-        for (int k = 0; k < m && n + 9 <= max; k++) {
-            float ak = a + (k - (m - 1) * 0.5f) * 0.3f;
-            n += shape_shots(cx, cy, ak, SPEED * 1.2f, (k & 1) ? -4.0f : 4.0f, 0.3f, sx, sy, 9, out + n);
-        }
-        return n;
+        at(39.5f, 62.0f, &wx, &wy);                              // its whirlwind's foot
+        if (hypotf(px - wx, py - wy) < CLEAR + 30.0f) return 0;
+        return twister(wx, wy, aim_at(wx, wy, px, py), TWISTER_SPIN, out, max);
     }
 };
 
@@ -2454,212 +2593,305 @@ public:
     }
 };
 
-// The vatnaormur, Iceland's lake serpent (A Book of Creatures): the
-// Lagarfljot worm began as a little heath-worm a girl laid on a gold ring in
-// a box, hoping the gold would grow; the worm grew instead, so she threw it,
-// ring and all, into the lake, where it grew into a monster, its spiked humps
-// rising from the water. Two Finnish sorcerers bound it head and tail to the
-// lake bottom. HARD tier, 740 HP, lake-blue bullets. BIG sheet (98x65, five
-// frames: 0 rest, 1 mouth agape, 2 closing, 3-4 body heaved, settling). It never leaves its
-// lake, always facing front. Every shot leaves from the part of it that makes it (the user): its
-// mouth, its humps. Every shot at one pace, SPEED.
-// Phase 1:
-//   Ripples -- every RIPPLE_EVERY s a ring spreads from each side of its body,
-//              the two rings crossing into a moire.
-//   Ring    -- as its head rears, mouth agape (idle frame 1), it spits the GOLD RING
-//              it grew on: a ring of shots opening out of its mouth, spinning,
-//              HOMING on the player for RING_HOME s.
-// Phase 2 (half HP) -- bound head and tail, it thrashes: a third hump ripples
-//   between the coils (not the tail's, the user), the rings curl as they spread; no
-//   more gold rings (the user).
+// The vatnaormur, Iceland's lake serpent (A Book of Creatures,
+// abookofcreatures.com/2020/12/21/vatnaormur): a girl's little snake grew
+// along with the gold ring it was kept with, until she threw both into the
+// lake, where it grew "humps or spikes on its back". When it "arches its back
+// over the water" it is "an ill omen", and it "would also spew venom onto the
+// land". HARD tier, 740 HP, lake-blue bullets. 66x52 drawn 2x, always facing
+// front (the user): a sleepy slug-faced serpent on two eye stalks, spiky dark
+// body spread either side. It never leaves its place. Every shot leaves from
+// the part of it that makes it (the user): its mouth, its body. Every shot at
+// one pace, SPEED.
+// IN SYNC (the user, 2026-12-12): one clock, POSE_T a pose, turns its poses
+// and lets its shots go. A loop is 4 poses, 1.04 s.
+// Phase 1 -- the same loop over and over:
+//   Ripples -- its body heaving up (pose 1): a ring spreads from each side of
+//              it, the two crossing into a moire. Find the gaps where they cross.
+//   Ring    -- mouth agape (pose 3), it spits the GOLD RING it grew with: a ring
+//              of shots opening out of its mouth, spinning, HOMING on the
+//              player for RING_HOME s. Lead it off, then sidestep.
+// Phase 2 (half HP) -- bound head and tail, it thrashes; no more gold rings
+//   (the user). THRASHES loops of ripples from three places (the third between
+//   its sides, not the tail's, the user), the rings curling as they spread; then
+//   Spew    -- a loop with its mouth agape, its head swinging right across the
+//              player (the user, 2026-12-13: added): a fan a pose, each turned on
+//              from the last, the other way round every time. Slip through a
+//              fan, then back behind the sweep. Plain shots, no poison (the user).
 class Vatnaormur : public Enemy {
-    static constexpr float SPEED = 85.0f, RIPPLE_EVERY = 0.9f, RING_R = 34.0f,   // SPEED: the user, a little slower (was 100)
+    static constexpr float SPEED = 85.0f, RING_R = 34.0f,   // SPEED: the user, a little slower (was 100)
                            RING_HOME = 1.5f;   // the user: shorter (was 2.5)
-    static constexpr int   RIPPLE_N = 32, RING_N = 16;
-    float ripple_t = 0.0f;
-    int   ripples = 0;
+    static constexpr float POSE_T = 0.26f;
+    static constexpr int   RIPPLE_N = 36, RING_N = 16;      // RIPPLE_N: 36 at 1.04 s (was 32 at 0.9 s, off its poses)
+    static constexpr int   HEAVE = 1, AGAPE = 3, THRASHES = 2;
+    static constexpr int   SPEW_N = 9;
+    static constexpr float SPEW_GAP = 0.075f, SPEW_STEP = 0.6f, CLEAR = 60.0f;   // between a fan's shots; from fan to fan
+    float pose_t = 0.0f, spew_a = 0.0f;
+    int   pose = 0, loops = 0, ripples = 0, side = 1;       // side: 1 = the spew swings left to right on the screen
+    bool  fresh = false, spewing = false, second = false;
 
-    int   idle_f = 0;                                           // the idle's frame now (on_idle_frame)
-
-    void at(float fx, float fy, float* ox, float* oy) const {   // art px (98x65, drawn 2x about its middle) -> screen
-        *ox = x + (fx - 49.0f) * 2.0f; *oy = y + (fy - 32.5f) * 2.0f;
+    void at(float fx, float fy, float* ox, float* oy) const {   // its sheet's art px (66x52, drawn 2x about its middle) -> screen
+        *ox = x + (fx - 33.0f) * 2.0f; *oy = y + (fy - 26.0f) * 2.0f;
     }
-    void mouth(float* ox, float* oy) const { at(48.5f, 33.0f, ox, oy); }   // it always faces front (the user)
-public:
-    Vatnaormur() : Enemy(320, 140, 740, {1.0f,0.75f,1.0f,1.25f,1.25f,1.5f,1.25f}) {}
-    const char* name()          const override { return "VATNAORMUR"; }
-    int         breath_frame()  const override { return 1; }       // the head reared, mouth agape
-    int         on_idle_frame(int f, float, float, BulletSpawn[], int) override { idle_f = f; return 0; }
-    // What it draws matches what it fires: mouth agape as the gold ring leaves, body heaving as a ripple leaves,
-    // resting otherwise. Phase 2 has no ring: the mouth stays shut and each ripple is a longer thrash.
-    int         anim_frame()    const override {
-        if (!ENRAGED && (idle_f == 1 || idle_f == 2)) return idle_f;
-        return ripple_t < 0.26f ? 3 : ripple_t < 0.52f ? 4 : 0;   // the heave as a ripple leaves, 260 ms a pose
-    }
-    int         move_facing()   const override { return FACE_DOWN; }
-    float       fire_interval() const override { return 0.02f; }   // the ripples on their own clock
-    void update(float dt, float, float) override { ripple_t += dt; }
-    int fire(float, float, BulletSpawn out[], int max) override {
-        int n = 0;
-        static const float HX[3] = { 24.0f, 73.0f, 48.5f };   // its body's two sides, then the middle
-        int humps = ENRAGED ? 3 : 2;
-        if (ripple_t >= RIPPLE_EVERY && n + humps * RIPPLE_N <= max) {
-            // Ripples: a ring from each hump, every other volley half a step
-            // round so the gaps don't line up twice.
-            ripple_t = 0.0f;
-            float off = (ripples++ & 1) * 0.5f;
-            for (int h = 0; h < humps; h++) {
-                float hx, hy;
-                at(HX[h], h == 2 ? 56.0f : 52.0f, &hx, &hy);
-                for (int k = 0; k < RIPPLE_N; k++) {
-                    BulletSpawn b = mk((k + off) * (TAU / RIPPLE_N), SPEED, 2.5f, 5.0f);
-                    b.from = true; b.ox = hx; b.oy = hy;
-                    if (ENRAGED) b.orbit_w = (h & 1) ? 0.25f : -0.25f;   // thrashing: the rings curl, the two ways
-                    out[n++] = b;
-                }
-            }
-        }
-        return n;
-    }
-    int breathe(float px, float py, BulletSpawn out[], int max) override {
-        // The gold ring (phase 1 only): opening out of its mouth, spinning,
-        // homing on the player for RING_HOME s.
-        if (ENRAGED || max < RING_N) return 0;
+    int swing() const { return side > 0 ? pose : 3 - pose; }    // where its head is: 0 left ... 3 right
+    int ring_out(float px, float py, BulletSpawn out[]) const {
+        // The gold ring: opening out of its mouth, spinning, homing for RING_HOME s.
         static float sx[RING_N], sy[RING_N];
-        static bool built = false;
-        if (!built) {
-            built = true;
-            for (int k = 0; k < RING_N; k++) { sx[k] = cosf(k * (TAU / RING_N)) * RING_R; sy[k] = sinf(k * (TAU / RING_N)) * RING_R; }
-        }
+        for (int k = 0; k < RING_N; k++) { sx[k] = cosf(k * (TAU / RING_N)) * RING_R; sy[k] = sinf(k * (TAU / RING_N)) * RING_R; }
         float mx, my;
-        mouth(&mx, &my);
+        at(33.0f, 22.0f, &mx, &my);
+        if (hypotf(px - mx, py - my) < CLEAR) return 0;
         int n = shape_shots(mx, my, aim_at(mx, my, px, py), SPEED, 1.5f, 0.5f, sx, sy, RING_N, out);
         for (int k = 0; k < n; k++) { out[k].homing = true; out[k].homing_timer = RING_HOME; }
         return n;
     }
-};
-
-// The skeljaskrimsli, Iceland's shell monster (A Book of Creatures): a
-// humped beast the size of a bull calf or a huge horse that comes up out of
-// the sea, broad-necked, impressive jaws, a glow from its mouth, short strong
-// legs, a tail with a lump at the end, and a coat of shells that rattle and
-// shine as it moves. HARD tier, 760 HP, shell-pearl bullets. BIG sheet
-// (86x43, five idle frames: the hump rises, the mouth glow pulses at frame 2,
-// a glint sweeps the shells). It stands its ground, always facing front (the user).
-// TODO art (the user): its tail should swing behind its head, slamming the
-// ground on the opposite side each swing.
-// Every shot leaves from the part of it that makes it (the user): its
-// shells, its mouth. Every shot at one pace, SPEED.
-// Phase 1 (to 66% HP, the user) -- a BUILDUP to phase 2:
-//   Shells -- off its hump all the while, two spirals of shells turning
-//             opposite ways -- mirror images, as a shell is -- weaving a
-//             lattice over the arena: one arm each at first, quickening as
-//             it is hurt, a second arm each from halfway through.
-//   Glow   -- as the mouth glow pulses (idle frame 2), two rows of light
-//             fanned at the player, widening as it is hurt.
-// Phase 2 (66% HP) -- rattling: the spirals at full pace, and every
-//   RATTLE_EVERY s its whole coat shakes loose a ring of shells, half of them
-//   curling each way. Kept open (the user: less clustered).
-class Skeljaskrimsli : public Enemy {
-    static constexpr float SPEED = 90.0f, SHELL_EVERY = 0.08f, SHELL_SLOW = 0.13f, SHELL_TURN = 0.17f, RATTLE_EVERY = 1.9f;
-    static constexpr int   RATTLE_N = 20;
-    float shell_t = 0.0f, shell_a = 0.0f, rattle_t = 0.0f;
-
-    void at(float fx, float fy, float* ox, float* oy) const {   // art px (86x43, drawn 2x about its middle) -> screen
-        *ox = x + (fx - 43.0f) * 2.0f; *oy = y + (fy - 21.5f) * 2.0f;
-    }
-    void mouth(float* ox, float* oy) const { at(42.5f, 27.0f, ox, oy); }   // its glowing mouth; it always faces front (the user)
-    // How far phase 1 has built toward phase 2: 0 at full HP, 1 at 66%.
-    float build() const { return fminf((1.0f - (float)hp / max_hp) / (1.0f - phase2_at()), 1.0f); }
-public:
-    Skeljaskrimsli() : Enemy(320, 150, 760, {0.4f,1.75f,0.4f,1.5f,1.25f,0.6f,0.6f}) {}
-    const char* name()          const override { return "SKELJASKRIMSLI"; }
-    int         breath_frame()  const override { return 2; }       // the mouth glow at its brightest
-    float       phase2_at()     const override { return 0.66f; }
-    int         move_facing()   const override { return FACE_DOWN; }
-    float       fire_interval() const override { return 0.02f; }   // the shells on their own clocks
-    void update(float dt, float, float) override { shell_t += dt; rattle_t += dt; }
-    int fire(float, float, BulletSpawn out[], int max) override {
-        int n = 0;
-        float hx, hy;
-        at(43.0f, 16.0f, &hx, &hy);                              // its hump
-        int arms = build() >= 0.5f ? 2 : 1;
-        float every = SHELL_SLOW + (SHELL_EVERY - SHELL_SLOW) * build();
-        while (shell_t >= every && n + 2 * arms <= max) {
-            // The shells: two spirals off the hump, mirror images.
-            shell_t -= every;
-            shell_a += SHELL_TURN;
-            for (int k = 0; k < arms; k++)
-                for (int m = 0; m < 2; m++) {
-                    float a = shell_a + k * (TAU / arms) + PI / 2;
-                    BulletSpawn b = mk(m ? PI - a : a, SPEED, 2.5f, 5.0f);   // the mirror image about straight down
-                    b.from = true; b.ox = hx; b.oy = hy;
-                    out[n++] = b;
-                }
-        }
-        if (ENRAGED && rattle_t >= RATTLE_EVERY && n + RATTLE_N <= max) {
-            // The rattle: a ring of shells off its coat, half curling each way.
-            rattle_t = 0.0f;
-            float turn = ernd() * TAU;
-            for (int k = 0; k < RATTLE_N; k++) {
-                float a = turn + k * (TAU / RATTLE_N);
-                BulletSpawn b = mk(a, SPEED * 0.85f, 2.5f, 5.0f);
-                b.from = true; b.ox = hx + cosf(a) * 30.0f; b.oy = hy + sinf(a) * 18.0f;
-                b.orbit_w = (k & 1) ? 0.35f : -0.35f;
+    int ripple(BulletSpawn out[]) {
+        // A ring from each part of its body, every other volley half a step
+        // round so the gaps don't line up twice.
+        static const float HX[3] = { 14.0f, 52.0f, 33.0f }, HY[3] = { 42.0f, 42.0f, 47.0f };   // its two sides, then the middle
+        int   humps = ENRAGED ? 3 : 2, n = 0;
+        float off = (ripples++ & 1) * 0.5f;
+        for (int h = 0; h < humps; h++) {
+            float hx, hy;
+            at(HX[h], HY[h], &hx, &hy);
+            for (int k = 0; k < RIPPLE_N; k++) {
+                BulletSpawn b = mk((k + off) * (TAU / RIPPLE_N), SPEED, 2.5f, 5.0f);
+                b.from = true; b.ox = hx; b.oy = hy;
+                if (ENRAGED) b.orbit_w = (h & 1) ? 0.25f : -0.25f;   // thrashing: the rings curl, the two ways
                 out[n++] = b;
             }
         }
         return n;
     }
-    int breathe(float px, float py, BulletSpawn out[], int max) override {
-        // The glow: two rows of light from its mouth, fanned at the player,
-        // the second row in the first's gaps.
+    int spew(float px, float py, BulletSpawn out[]) {
+        // A fan from its mouth as its head swings, the four of them turning
+        // right across where the player stood as the swing began.
+        static const float MX[4] = { 20.5f, 28.5f, 37.0f, 45.0f };
         float mx, my;
-        mouth(&mx, &my);
+        if (pose == 0) spew_a = aim_at(x, y, px, py);
+        at(MX[swing()], 22.0f, &mx, &my);
+        if (hypotf(px - mx, py - my) < CLEAR) return 0;
+        float a = spew_a - (swing() - 1.5f) * SPEW_STEP;         // head to the left, spewing left: down the screen, that's a wider angle
+        for (int k = 0; k < SPEW_N; k++) {
+            out[k] = mk(a + (k - (SPEW_N - 1) * 0.5f) * SPEW_GAP, SPEED, 3.5f, 6.0f);
+            out[k].from = true; out[k].ox = mx; out[k].oy = my;
+        }
+        return SPEW_N;
+    }
+public:
+    Vatnaormur() : Enemy(320, 140, 740, {1.0f,0.75f,1.0f,1.25f,1.25f,1.5f,1.25f}) {}
+    const char* name()          const override { return "VATNAORMUR"; }
+    int         move_facing()   const override { return FACE_DOWN; }
+    float       fire_interval() const override { return 0.0f; }    // every shot waits on a pose
+    // The sheet: 0-3 rest, heaved, head drawn down, agape; 4-7 the spew, its head left to right.
+    // Phase 2 has no ring: it thrashes with its mouth shut.
+    int anim_frame() const override {
+        static const int THRASH[4] = { 0, 1, 0, 2 };
+        return spewing ? 4 + swing() : second ? THRASH[pose] : pose;
+    }
+    void update(float dt, float, float) override {
+        if ((pose_t += dt) < POSE_T) return;
+        pose_t -= POSE_T;
+        fresh = true;
+        if (++pose < 4) return;
+        pose = 0;
+        if (!second) { second = ENRAGED; loops = 0; return; }      // the change waits for the loop's end
+        if (spewing) { spewing = false; side = -side; loops = 0; }
+        else if (++loops >= THRASHES) spewing = true;
+    }
+    int fire(float px, float py, BulletSpawn out[], int max) override {
+        if (!fresh || max < 3 * RIPPLE_N) return 0;
+        fresh = false;
+        if (spewing) return spew(px, py, out);
+        if (pose == HEAVE) return ripple(out);
+        return pose == AGAPE && !second && !ENRAGED ? ring_out(px, py, out) : 0;
+    }
+};
+
+// The skeljaskrimsli, Iceland's shell monster (A Book of Creatures,
+// abookofcreatures.com/2019/04/12/skeljaskrimsli): "bulky and powerfully
+// built", "a phosphorescent glow coming from the mouth", and a "thick
+// reflective coat of shells" that "rattle and scrape against each other". HARD tier, 760 HP, shell-pearl
+// bullets. 67x61 drawn 2x, always facing front (the user): a hulk under grey
+// stone plates, its head all green-lit mouth -- just a SPIKY MONSTER, no tail
+// (the user, 2026-12-13). It stands its ground. Every shot leaves from the part
+// of it that makes it (the user): its shells, its mouth. Every shot at one
+// pace, SPEED.
+// IN SYNC (the user, 2026-12-12): one clock, POSE_T a pose, turns its poses
+// and lets its shots go.
+// Phase 1 (to 66% HP, the user) -- a BUILDUP to phase 2:
+//   Shells -- off its hump all the while, two spirals of shells turning
+//             opposite ways -- mirror images, as a shell is -- weaving a
+//             lattice over the arena: two volleys a pose, three from a quarter
+//             of the way, a second arm each from halfway.
+//   Glow   -- as its mouth gapes alight (pose 3 of the 5, every 1.3 s), two rows
+//             of light fanned at the player, widening as it is hurt.
+// Phase 2 (66% HP) -- the spirals at full pace, the glow, and
+//   Rattle -- as its plates bristle (pose 1, every 1.3 s), its whole coat shakes
+//             loose a ring of shells, half of them curling each way. Through
+//             its gaps before the glow comes. Kept open (the user: less clustered).
+// Shots start ON THE DRAWING (the user, 2026-12-13), the pattern unchanged: a
+//   shell keeps to the path it would have had from the middle of the hump, but
+//   is let go only as that path reaches the edge of its plates (coat) or comes
+//   out from under its jaw (shows), held back in wait[] till then; the glow's second row leaves the mouth ROW_T after the first
+//   instead of starting behind it.
+class Skeljaskrimsli : public Enemy {
+    static constexpr float SPEED = 90.0f, SHELL_TURN = 0.17f, POSE_T = 0.26f;
+    static constexpr int   RATTLE_N = 20, BRISTLE = 1, GAPE = 3;
+    static constexpr float CLEAR = 60.0f, NEAR = 45.0f;        // no glow leaves within CLEAR of the player, no shell within NEAR
+    float pose_t = 0.0f, shell_a = 0.0f;
+    int   pose = 0, shells = 0;                                // shells: volleys gone this pose
+    bool  fresh = false;
+    static constexpr float ROW_T = 14.0f / SPEED;              // the glow's rows 14 px apart
+    static constexpr int   WAIT_N = 96;
+    struct Shell { float a, t; } wait[WAIT_N];                 // shells on their way out to its plates: heading, s still to go
+    int   waiting = 0, row2 = 0;                               // row2: shots in the glow's second row to come, 0 = none
+    float row2_t = 0.0f, row2_a = 0.0f;
+
+    void at(float fx, float fy, float* ox, float* oy) const {   // its drawing's canvas px (build.py, drawn 2x) -> screen
+        *ox = x + (fx - 47.5f) * 2.0f; *oy = y + (fy - 61.5f) * 2.0f;
+    }
+    // How far phase 1 has built toward phase 2: 0 at full HP, 1 at 66%.
+    float build() const { return fminf((1.0f - (float)hp / max_hp) / (1.0f - phase2_at()), 1.0f); }
+    // How far from the hump's middle its plates end along heading `a`, px: out
+    // wide to either side, its back above; below, the big head plate's lip on our
+    // left, its shoulder plates on our right.
+    static float coat(float a) {
+        float c = cosf(a), s = sinf(a), rx = 54.0f, ry = s < 0.0f ? 24.0f : 6.0f + 9.0f * (1.0f + c);
+        return 1.0f / sqrtf(c * c / (rx * rx) + s * s / (ry * ry));
+    }
+    // ...and how far till a shell shows: a path that crosses its face goes
+    // behind its head, and out from under the jaw.
+    static float shows(float a) {
+        const float HX = -22.0f, HY = 28.0f, RX = 24.0f, RY = 30.0f;   // its head about the mouth, from the hump's middle
+        float ux = cosf(a) / RX, uy = sinf(a) / RY, ex = HX / RX, ey = HY / RY;
+        float A = ux * ux + uy * uy, B = ux * ex + uy * ey, D = B * B - A * (ex * ex + ey * ey - 1.0f);
+        return D > 0.0f && B > 0.0f ? fmaxf((B + sqrtf(D)) / A, coat(a)) : coat(a);
+    }
+    int glow_row(int shots, float a, BulletSpawn out[]) const {
+        float mx, my;
+        at(36.0f, 66.0f, &mx, &my);
+        for (int k = 0; k < shots; k++) {
+            out[k] = mk(a + (k - (shots - 1) * 0.5f) * 0.14f, SPEED, 2.5f, 5.0f);
+            out[k].from = true; out[k].ox = mx; out[k].oy = my;
+        }
+        return shots;
+    }
+    int glow(float px, float py, BulletSpawn out[]) {
+        // Two rows of light from its mouth, fanned at the player, the second
+        // row in the first's gaps.
+        float mx, my;
+        at(36.0f, 66.0f, &mx, &my);
+        if (hypotf(px - mx, py - my) < CLEAR) return 0;
         float a = aim_at(mx, my, px, py);
-        int fan = 7 + (int)(4.0f * build() + 0.5f), n = 0;   // 7, widening to 11
-        for (int r = 0; r < 2; r++)
-            for (int k = 0; k < fan - r && n < max; k++) {
-                BulletSpawn b = mk(a + (k - (fan - 1 - r) * 0.5f) * 0.14f, SPEED, 2.5f, 5.0f);
-                b.from = true; b.ox = mx - cosf(a) * r * 14.0f; b.oy = my - sinf(a) * r * 14.0f;
-                out[n++] = b;
-            }
+        int fan = 7 + (int)(4.0f * build() + 0.5f);          // 7, widening to 11
+        row2 = fan - 1; row2_t = ROW_T; row2_a = a;
+        return glow_row(fan, a, out);
+    }
+    int rattle(float px, float py, BulletSpawn out[]) const {
+        // A ring of shells off its whole coat, half curling each way.
+        float hx, hy, turn = ernd() * TAU;
+        at(47.0f, 52.0f, &hx, &hy);
+        int n = 0;
+        for (int k = 0; k < RATTLE_N; k++) {
+            float a = turn + k * (TAU / RATTLE_N);
+            BulletSpawn b = mk(a, SPEED * 0.85f, 2.5f, 5.0f);
+            b.from = true; b.ox = hx + cosf(a) * coat(a); b.oy = hy + sinf(a) * coat(a);
+            b.orbit_w = (k & 1) ? 0.35f : -0.35f;
+            if (hypotf(px - b.ox, py - b.oy) >= NEAR) out[n++] = b;
+        }
+        return n;
+    }
+public:
+    Skeljaskrimsli() : Enemy(320, 150, 760, {0.4f,1.75f,0.4f,1.5f,1.25f,0.6f,0.6f}) {}
+    const char* name()          const override { return "SKELJASKRIMSLI"; }
+    float       phase2_at()     const override { return 0.66f; }
+    int         move_facing()   const override { return FACE_DOWN; }
+    float       fire_interval() const override { return 0.0f; }    // every shot waits on the pose clock
+    int         anim_frame()    const override { return pose; }
+    void update(float dt, float, float) override {
+        for (int k = 0; k < waiting; k++) wait[k].t -= dt;
+        row2_t -= dt;
+        if ((pose_t += dt) < POSE_T) return;
+        pose_t -= POSE_T;
+        fresh = true; shells = 0;
+        pose = (pose + 1) % 5;
+    }
+    int fire(float px, float py, BulletSpawn out[], int max) override {
+        int n = 0, arms = build() >= 0.5f ? 2 : 1, volleys = build() >= 0.25f ? 3 : 2;
+        float hx, hy;
+        at(47.0f, 52.0f, &hx, &hy);                              // its hump
+        if (max < 192) return 0;
+        while (shells < volleys && pose_t >= shells * POSE_T / volleys) {
+            // The shells: two spirals off the hump, mirror images.
+            shells++;
+            shell_a += SHELL_TURN;
+            for (int k = 0; k < arms; k++)
+                for (int m = 0; m < 2; m++) {
+                    float a = shell_a + k * (TAU / arms) + PI / 2;
+                    float h = m ? PI - a : a;                // the mirror image about straight down
+                    if (waiting < WAIT_N) wait[waiting++] = { h, shows(h) / SPEED };
+                }
+        }
+        for (int k = 0; k < waiting; ) {                         // out at the edge of its plates: let go
+            if (wait[k].t > 0.0f) { k++; continue; }
+            float h = wait[k].a, d = shows(h) - wait[k].t * SPEED;
+            BulletSpawn b = mk(h, SPEED, 2.5f, 5.0f);
+            b.from = true; b.ox = hx + cosf(h) * d; b.oy = hy + sinf(h) * d;
+            if (hypotf(px - b.ox, py - b.oy) >= NEAR) out[n++] = b;
+            wait[k] = wait[--waiting];
+        }
+        if (row2 && row2_t <= 0.0f) { n += glow_row(row2, row2_a, out + n); row2 = 0; }
+        if (!fresh) return n;
+        fresh = false;
+        if (pose == GAPE) n += glow(px, py, out + n);
+        if (pose == BRISTLE && ENRAGED) n += rattle(px, py, out + n);
         return n;
     }
 };
 
 // The sermilik ("ice-clad") of Aasiaat, Greenland (A Book of Creatures): an
 // enormous and highly dangerous polar bear whose very long fur is completely
-// covered with ice, its four paws like lumps of ice. HARD tier, 780 HP,
-// ice-blue bullets. BIG sheet (108x59, five idle frames: the back rises, the
-// head dips, frosty breath puffs from its mouth at frame 2). It stands its
-// ground, always facing front (like the last two, the user's wish). Every
-// shot leaves from the part of it that makes it (the user): its frosty
-// breath, its frozen fur. Every shot at one pace, SPEED.
+// covered with ice; "Four lumps of ice at the surface are in fact the four
+// paws of a sermilik lying in wait". HARD tier, 780 HP, ice-blue bullets. It
+// stands its ground, always facing front (the user). Every shot leaves from
+// the part of it that makes it (the user), all but the snow on one clock of
+// POSE_T a pose (2026-12-13): two breath loops (poses 0-4 twice, MOUTH WIDE
+// on 2), then a paw swipe (10-13, SWIPED across on 12), 3.64 s in all. Every
+// shot at one pace, SPEED, but the lumps as they slide.
 // Phase 1:
 //   Icicles -- its frozen fur sheds all the while: from each flank of the
 //              hem a fan of three streams of icicles (dashes of three shots,
 //              gaps between to slip through) swinging slowly side to side, the
 //              two flanks mirror images, sweeping the arena like sprinklers.
-//   Breath  -- as the breath puffs (idle frame 2), SNOWFLAKES: six-armed
+//              One dash every second pose.
+//   Breath  -- as its mouth opens wide, once a loop, SNOWFLAKES: six-armed
 //              flakes of shots opening out of its mouth, spinning, drifting
 //              out every way round (the user), one at the player.
 //   Drifts  -- snow in the top corners (the user: they were too easy), blown
 //              out sideways along the top -- left on the left, right on the
 //              right -- and off the walls before it reaches the rest.
+//   Lumps   -- the swipe slides FOUR LUMPS OF ICE, its four paws, to a stop in
+//              a square about the player; LUMP_WAIT s on each bursts into six
+//              icicles: get out from between them.
 // Phase 2 (66% HP, the user) -- the BLIZZARD, so nowhere in the arena is
 //   safe (the user): the icicles stop, and snow drives in over the whole
 //   arena from the sky -- rows of flakes across its full width every
 //   BLIZ_EVERY s, each row shifted along, on a wind that swings slowly from
 //   one side to the other -- a moving lattice to weave through; ten flakes
-//   on each breath. (The one pattern not from its body: a storm.)
+//   on each breath; the lumps still come, so the lattice must be crossed in a
+//   hurry. (The one pattern not from its body: a storm.)
 class Sermilik : public Enemy {
-    static constexpr float SPEED = 90.0f, ICE_EVERY = 0.09f, FLAKE_R = 16.0f;
+    static constexpr float SPEED = 90.0f, POSE_T = 0.26f, ICE_EVERY = 0.09f, FLAKE_R = 16.0f;
     static constexpr float DRIFT_EVERY = 0.3f, DRIFT_W = 280.0f, DRIFT_SLANT = 0.75f;   // SLANT: the user, lower (was 0.6)   // DRIFT_W: how far in from each wall it snows
     static constexpr float BLIZ_EVERY = 0.35f, BLIZ_STEP = 44.0f, WIND_SWING = 0.55f, WIND_PACE = 0.35f;
     static constexpr int   FLAKE_N = 13;                       // six arms of two, and the heart
-    float t = 0.0f, ice_t = 0.0f, bliz_t = 0.0f, drift_t = 0.0f;
-    int   ice_k = 0, bliz_k = 0, drift_k = 0;
+    static constexpr int   POSES = 14, PAW = 10, GAPE = 2, SWIPE = 12;
+    static constexpr float LUMP_SIDE = 64.0f, LUMP_SLIDE = 1.3f, LUMP_WAIT = 1.0f, LUMP_R = 8.0f;   // half the square's side; s sliding, s lying
+    static constexpr float CLEAR = 60.0f, NEAR = 45.0f;        // no flakes or lumps leave within CLEAR of the player, no lump slides within NEAR
+    float t = 0.0f, pose_t = 0.0f, bliz_t = 0.0f, drift_t = 0.0f;
+    int   pose = 0, ice_k = 0, bliz_k = 0, drift_k = 0;        // ice_k: icicles gone this pose
+    bool  fresh = false;
 
     // A row of snow along the top of the arena from x0 to x1, BLIZ_STEP apart,
     // shifted a golden step along from the last row, flying at `wind`.
@@ -2673,18 +2905,81 @@ class Sermilik : public Enemy {
         }
         return n;
     }
-    void at(float fx, float fy, float* ox, float* oy) const {   // art px (108x59, drawn 2x about its middle) -> screen
-        *ox = x + (fx - 54.0f) * 2.0f; *oy = y + (fy - 29.5f) * 2.0f;
+    void at(float fx, float fy, float* ox, float* oy) const {   // its drawing's canvas px (build.py, drawn 2x) -> screen
+        *ox = x + (fx - 48.0f) * 2.0f; *oy = y + (fy - 54.5f) * 2.0f;
+    }
+    int lumps(float px, float py, BulletSpawn out[]) const {
+        // The square is turned to its paw, so the far two slide by on either
+        // side of the player, never over them.
+        float lx, ly;
+        at(37.0f, 70.0f, &lx, &ly);
+        if (hypotf(px - lx, py - ly) < CLEAR) return 0;
+        float a = aim_at(lx, ly, px, py), c = cosf(a), s = sinf(a);
+        int n = 0;
+        for (int k = 0; k < 4; k++) {
+            float u = (k & 1) ? LUMP_SIDE : -LUMP_SIDE, v = (k & 2) ? LUMP_SIDE : -LUMP_SIDE;
+            float ex = fminf(fmaxf(px + u * c - v * s, 16.0f), ARENA_W - 16.0f) - lx;
+            float ey = fminf(fmaxf(py + u * s + v * c, ARENA_TOP + 16.0f), ARENA_H - 16.0f) - ly;
+            float d = hypotf(ex, ey), along = fminf(fmaxf(((px - lx) * ex + (py - ly) * ey) / (d * d), 0.0f), 1.0f);
+            if (hypotf(px - lx - ex * along, py - ly - ey * along) < NEAR) continue;   // a wall has pushed it onto them
+            float v0 = 2.0f * d / LUMP_SLIDE;
+            BulletSpawn b = mk(atan2f(ey, ex), v0, LUMP_R, 5.0f);
+            b.from = true; b.ox = lx; b.oy = ly;
+            b.accel = -v0 / LUMP_SLIDE; b.min_speed = 0.5f;      // to a stop there
+            b.shed_first = LUMP_SLIDE + LUMP_WAIT; b.shed_every = 1.0f; b.shed_times = 1; b.shed_dies = true;
+            b.shed_n = 6; b.shed_spread = TAU * 5.0f / 6.0f; b.shed_speed = SPEED;
+            out[n++] = b;
+        }
+        return n;
+    }
+    int flakes(float px, float py, BulletSpawn out[], int max) const {
+        // The breath: snowflakes opening out of its mouth, spinning, drifting
+        // out every way (the user), one at the player.
+        static float sx[FLAKE_N], sy[FLAKE_N];
+        static bool built = false;
+        if (!built) {
+            built = true;
+            sx[0] = sy[0] = 0.0f;
+            for (int k = 0; k < 6; k++)
+                for (int r = 0; r < 2; r++) {
+                    float a = k * (TAU / 6);
+                    sx[1 + k * 2 + r] = cosf(a) * FLAKE_R * (r + 1) * 0.5f;
+                    sy[1 + k * 2 + r] = sinf(a) * FLAKE_R * (r + 1) * 0.5f;
+                }
+        }
+        float mx, my;
+        at(41.5f, 50.0f, &mx, &my);                              // its open mouth
+        if (hypotf(px - mx, py - my) < CLEAR) return 0;
+        float a = aim_at(mx, my, px, py);
+        int m = ENRAGED ? 10 : 7, n = 0;
+        for (int k = 0; k < m && n + FLAKE_N <= max; k++)                 // every way round, one at the player
+            n += shape_shots(mx, my, a + k * (TAU / m), SPEED, (k & 1) ? -2.0f : 2.0f, 0.4f, sx, sy, FLAKE_N, out + n);
+        return n;
     }
 public:
-    Sermilik() : Enemy(320, 140, 780, {0.75f,1.5f,0.75f,1.5f,1.25f,1.0f,1.0f}) {}
+    Sermilik() : Enemy(320, 130, 780, {0.75f,1.5f,0.75f,1.5f,1.25f,1.0f,1.0f}) {}
     const char* name()          const override { return "SERMILIK"; }
     int         move_facing()   const override { return FACE_DOWN; }
     float       phase2_at()     const override { return 0.66f; }
-    float       fire_interval() const override { return 0.02f; }   // the icicles on their own clock
-    void update(float dt, float, float) override { t += dt; ice_t += dt; drift_t += dt; if (ENRAGED) bliz_t += dt; }
-    int fire(float, float, BulletSpawn out[], int max) override {
+    float       fire_interval() const override { return 0.0f; }    // the snow on its own timers, the rest on the pose clock
+    int         anim_frame()    const override { return pose >= PAW ? pose - PAW : pose % 5; }
+    bool        alt_pose()      const override { return pose >= PAW; }
+    void update(float dt, float, float) override {
+        t += dt; drift_t += dt;
+        if (ENRAGED) bliz_t += dt;
+        if ((pose_t += dt) < POSE_T) return;
+        pose_t -= POSE_T;
+        fresh = true; ice_k = 0;
+        pose = (pose + 1) % POSES;
+    }
+    int fire(float px, float py, BulletSpawn out[], int max) override {
         int n = 0;
+        if (max < 256) return 0;
+        if (fresh) {
+            fresh = false;
+            if (pose < PAW && pose % 5 == GAPE) n += flakes(px, py, out, max);
+            if (pose == SWIPE) n += lumps(px, py, out + n);
+        }
         if (ENRAGED) {
             // The blizzard: a row of snow across the whole sky (wide enough
             // that the slant still covers the arena), shifted along each row,
@@ -2708,14 +3003,14 @@ public:
             n += 2 * r;
         }
         float swing = 0.6f, pace = 0.9f;
-        while (ice_t >= ICE_EVERY && n + 6 <= max) {
-            // The icicles: a fan of three off each flank, swinging, mirrored.
-            ice_t -= ICE_EVERY;
-            if (ice_k++ % 6 >= 3) continue;                       // in icicles of three: a stream's gaps to slip through
-            float w = swing * sinf((t - ice_t) * pace);
+        while (pose % 2 == 0 && ice_k < 3 && pose_t >= ice_k * ICE_EVERY && n + 6 <= max) {
+            // The icicles: a fan of three off each flank, swinging, mirrored,
+            // in dashes of three: a stream's gaps to slip through.
+            ice_k++;
+            float w = swing * sinf(t * pace);
             for (int side = 0; side < 2; side++) {
                 float hx, hy;
-                at(side ? 72.0f : 36.0f, 54.0f, &hx, &hy);
+                at(side ? 76.0f : 20.0f, 68.0f, &hx, &hy);       // the hem of its icy fur
                 float mid = PI / 2 + (side ? -0.45f - w : 0.45f + w);   // each fan leans out its own side
                 for (int k = -1; k <= 1; k++) {
                     BulletSpawn b = mk(mid + k * 0.35f, SPEED, 2.5f, 5.0f);
@@ -2724,29 +3019,6 @@ public:
                 }
             }
         }
-        return n;
-    }
-    int breathe(float px, float py, BulletSpawn out[], int max) override {
-        // The breath: snowflakes opening out of its mouth, spinning, drifting
-        // out every way (the user), one at the player.
-        static float sx[FLAKE_N], sy[FLAKE_N];
-        static bool built = false;
-        if (!built) {
-            built = true;
-            sx[0] = sy[0] = 0.0f;
-            for (int k = 0; k < 6; k++)
-                for (int r = 0; r < 2; r++) {
-                    float a = k * (TAU / 6);
-                    sx[1 + k * 2 + r] = cosf(a) * FLAKE_R * (r + 1) * 0.5f;
-                    sy[1 + k * 2 + r] = sinf(a) * FLAKE_R * (r + 1) * 0.5f;
-                }
-        }
-        float mx, my;
-        at(48.5f, 41.0f, &mx, &my);                              // its mouth, where the breath puffs
-        float a = aim_at(mx, my, px, py);
-        int m = ENRAGED ? 10 : 7, n = 0;
-        for (int k = 0; k < m && n + FLAKE_N <= max; k++)                 // every way round, one at the player
-            n += shape_shots(mx, my, a + k * (TAU / m), SPEED, (k & 1) ? -2.0f : 2.0f, 0.4f, sx, sy, FLAKE_N, out + n);
         return n;
     }
 };
@@ -2929,7 +3201,7 @@ public:
 // Phase 2 (half HP) -- THE CHARGE (the user, 2026-11-18: "the cat charges at
 //   the player. no line signalling. similar to other chasers it shakes
 //   before sprinting"), as Makalala's dive and Moskitto's grab:
-//   Shake  -- a 2 px buzz in place for SHAKE_T s, winding up (slash f0): the tell.
+//   Shake  -- shaking in place for SHAKE_T s (winding_up), drawn back (slash f0): the tell.
 //   Charge -- blades out (slash f1), a DASH IN A STRAIGHT LINE (the user,
 //             2026-11-18: "dash in a straight line and much faster"): its
 //             heading locked on the player as the shake ends, CHARGE_V, until
@@ -2964,7 +3236,7 @@ class CactusCat : public Enemy {
     static constexpr float P2_LAUNCH = (P2_RINGS - 1) * RING_GAP + FORM_T + P2_HOLD;   // both rings leave together
     enum { C_SHAKE, C_CHARGE, C_SLASH, C_REST };
     int   cs = -1;
-    float ct = 0.0f, sx0 = 0.0f, cdx = 0.0f, cdy = 1.0f, cgone = 0.0f;   // the charge's locked heading, px run
+    float ct = 0.0f, cdx = 0.0f, cdy = 1.0f, cgone = 0.0f;   // the charge's locked heading, px run
     float trail_t = 0.0f;
     int   p2_next = P2_RINGS;                // phase 2's next ring to form (P2_RINGS: none)
 
@@ -3011,16 +3283,16 @@ public:
     CactusCat() : Enemy(320, 140, 620, {1.0f,1.0f,1.0f,1.25f,1.0f,1.25f,1.25f}) {}
     const char* name()          const override { return "CACTUS CAT"; }
     bool        free_movement() const override { return ENRAGED; }   // phase 2's charge at full speed
+    bool        winding_up()    const override { return ENRAGED && cs == C_SHAKE; }
     float       fire_interval() const override { return 0.02f; }
     float       flap_phase()    const override { float f = slash_frame(); return f < 0.0f ? -1.0f : (f + 0.5f) / 4.0f; }
     void update(float dt, float px, float py) override {
         if (!ENRAGED) { rt += dt; spine_t += dt; return; }     // drunk, swaying where it stands
-        if (cs < 0) { cs = C_SHAKE; ct = 0.0f; sx0 = x; }        // phase 2 begins
+        if (cs < 0) { cs = C_SHAKE; ct = 0.0f; }                 // phase 2 begins
         ct += dt;
-        if (cs == C_SHAKE) {                                     // the tell: a 2 px buzz
-            x = sx0 + ((int)(ct * 40.0f) % 2 ? 2.0f : -2.0f);
+        if (cs == C_SHAKE) {                                     // the tell
             if (ct >= SHAKE_T) {                                 // off: the heading locked on them now
-                x = sx0; cs = C_CHARGE; ct = 0.0f; cgone = 0.0f;
+                cs = C_CHARGE; ct = 0.0f; cgone = 0.0f;
                 float gx = px - x, gy = py - y, gd = hypotf(gx, gy);
                 if (gd > 1.0f) { cdx = gx / gd; cdy = gy / gd; }
             }
@@ -3039,7 +3311,7 @@ public:
             }
         } else {
             if (hypotf(px - x, py - y) >= P2_CLEAR) spine_t += dt;   // the spines hold while they're right by it
-            if (ct >= REST) { cs = C_SHAKE; ct = 0.0f; sx0 = x; }
+            if (ct >= REST) { cs = C_SHAKE; ct = 0.0f; }
         }
     }
     int on_idle_frame(int f, float, float, BulletSpawn[], int) override {
@@ -3058,10 +3330,7 @@ public:
         }
         while (trail_t >= TRAIL_EVERY && n < max) {              // the trail: a spine left at its feet, sitting, then fading (as Bes Rap's)
             trail_t -= TRAIL_EVERY;
-            BulletSpawn b = mk(0.0f, 0.0f, 3.0f, 5.0f);
-            b.from = true; b.ox = x; b.oy = y + 36.0f;
-            b.life = TRAIL_LIFE; b.fade_out = true; b.behind = true;
-            out[n++] = b;
+            out[n++] = trail_shot(x, y + 36.0f, 3.0f, TRAIL_LIFE);
         }
         while (cs == C_REST && p2_next < P2_RINGS && ct >= p2_next * RING_GAP) {   // planted: two rings, formed, held, then at them
             int r = p2_next++;
@@ -3940,8 +4209,8 @@ public:
 // enormous serpent with an elephant's head, made in the first days when the
 // gods were still learning; it lurks in a bottomless cave said to be full of
 // diamonds, and lures elephants -- and people -- to their deaths. HARD tier,
-// 800 HP, diamond-white bullets. BIG sheet (98x65, five idle frames: the trunk
-// sways, the ears fan, the rattle shakes). Coiled in its mound, always facing
+// 800 HP, diamond-white bullets. 67x59 sheets, five poses of 260 ms: a rest
+// loop, and a trunk loop shown only while it shoots diamonds. Coiled in its mound, always facing
 // front. Every shot leaves from the part of it that makes it (the user): its
 // tusks, its trunk, its rattle. Every shot at one pace, SPEED.
 // Phase 1:
@@ -3964,14 +4233,14 @@ class Grootslang : public Enemy {
     static constexpr int   GEM_N = 16;                         // a diamond: 4 corners, 3 shots along each side
     float t = 0.0f, tusk_t = 0.0f, rattle_t = 0.0f, rattle_a = 0.0f;
     int   tusk_k = 0, gem_left = 0, swings = 0;
-    // Where the drawn tips are on each idle frame (art/enemies/27_grootslang_design.py): it sinks as it breathes,
-    // the trunk's end sways, the rattle shakes. Art px.
-    static constexpr float SINK[5] = { 0, 1, 2, 1, 0 }, SWAY[5] = { 0, 2, 1, -1, -2 }, SHAKE[5] = { 0, 1, -1, 1, -1 };
+    // How far its drawn tips move on each idle frame (art/enemies/anim/27_grootslang/build.py): its head sinks as it
+    // breathes -- TSINK in the trunk loop -- and the rattle shakes. Art px.
+    static constexpr float SINK[5] = { 0, 1, 2, 1, 0 }, TSINK[5] = { 0, 0, 1, 0, 1 }, SHAKE[5] = { 0, 1, -1, 1, -1 };
     int   cur = 0;                                             // the idle frame showing
     float gem_t = 0.0f;
 
-    void at(float fx, float fy, float* ox, float* oy) const {   // art px (98x65, drawn 2x about its middle) -> screen
-        *ox = x + (fx - 49.0f) * 2.0f; *oy = y + (fy - 32.5f) * 2.0f;
+    void at(float fx, float fy, float* ox, float* oy) const {   // art px (67x59, drawn 2x about its middle) -> screen
+        *ox = x + (fx - 33.5f) * 2.0f; *oy = y + (fy - 29.5f) * 2.0f;
     }
 public:
     Grootslang() : Enemy(320, 150, 800, {0.75f,1.5f,0.75f,1.5f,1.25f,1.0f,1.0f}) {}
@@ -3979,6 +4248,8 @@ public:
     int         move_facing()   const override { return FACE_DOWN; }
     float       fire_interval() const override { return 0.02f; }   // the tusks and the rattle on their own clocks
     int on_idle_frame(int frame, float, float, BulletSpawn[], int) override { cur = frame; return 0; }
+    // The trunk loop: up on the frame before a burst (breathe, frame 2), down on the frame 0 after it.
+    bool alt_pose() const override { return cur == 1 ? !(swings & 1) : (swings & 1); }
     void update(float dt, float, float) override { t += dt; tusk_t += dt; gem_t += dt; if (ENRAGED) rattle_t += dt; }
     int fire(float px, float py, BulletSpawn out[], int max) override {
         int n = 0;
@@ -3989,7 +4260,7 @@ public:
             float w = SWEEP * sinf((t - tusk_t) * SWEEP_PACE);
             for (int side = 0; side < 2; side++) {
                 float tx, ty;
-                at(side ? 60.5f : 37.5f, 34.5f + SINK[cur], &tx, &ty);   // the middle of each tusk's tip pixel
+                at(side ? 35.5f : 22.5f, 31.5f + (alt_pose() ? TSINK : SINK)[cur], &tx, &ty);   // the middle of each tusk's tip pixel
                 float a = PI / 2 + (side ? -0.6f - w : 0.6f + w);  // leaning out its own side...
                 BulletSpawn b = mk(a, SPEED, 2.5f, 5.0f);
                 b.from = true; b.ox = tx; b.oy = ty;
@@ -4007,14 +4278,15 @@ public:
             gem_t = 0.0f;
             int side = (gem_left-- & 1) ? -1 : 1;
             float mx, my;
-            at(49.0f + SWAY[cur], 47.5f + SINK[cur], &mx, &my);   // the trunk's tip
+            if (cur) at(28.5f, 32.5f, &mx, &my);                   // the trunk's tip, curled up
+            else     at(33.5f, 47.5f, &mx, &my);                   // ...and coming down (the burst's last)
             int m = shape_shots(mx, my, aim_at(mx, my, px, py) + side * GEM_WIDE, SPEED, side * 1.0f, 0.45f, sx, sy, GEM_N, out + n);
             for (int q = n; q < n + m; q++) { out[q].homing = true; out[q].homing_timer = GEM_BEND; }   // the whole diamond bends toward them (a formation homing)
             n += m;
         }
         if (ENRAGED) {
             float rx, ry;
-            at(81.0f + SHAKE[cur], 8.5f + SINK[cur], &rx, &ry);   // the rattle's tip
+            at(58.5f + SHAKE[cur], 0.5f, &rx, &ry);   // the rattle's tip
             while (rattle_t >= RATTLE_EVERY && n + 3 <= max) {
                 // The rattle: a three-armed spiral buzzing off its tail.
                 rattle_t -= RATTLE_EVERY;
@@ -4641,36 +4913,55 @@ public:
 };
 
 // The Tse'nagahi ("Traveling Rock") of Navajo lore (A Book of Creatures):
-// one of the monsters the Hero Twins slew -- a rock that rolled after
-// travelers to crush them. HARD tier, 800 HP, sandstone bullets. MEDIUM sheet
-// (46x43: frame 1 rolled forward, frame 2 back), a faceted mass of banded red
-// sandstone carved with petroglyphs -- spiral eyes, a zigzag mouth, a sun on
-// its back. No legs: it ROLLS. Every shot leaves from the part of it that
-// makes it (the user): its grinding body, its carved eyes, its sun. Every
-// shot at one pace, SPEED. Nothing is thrown within CLEAR of the player.
+// one of the monsters the Hero Twins slew -- a rock that overtook travelers
+// "only to turn around and roll over them", and that the hero chased,
+// knocking pieces off it. HARD tier, 800 HP, sandstone bullets. 46x43 sheet,
+// 8 views, rocking forward and back (the user's pick), a faceted mass of banded red sandstone
+// carved with petroglyphs -- spiral eyes, a zigzag mouth, a sun on its back.
+// No legs: it ROLLS. Every shot leaves from the part of it that makes it
+// (the user), on one clock of POSE_T a pose (2026-12-13), at one pace, SPEED.
+// Nothing is thrown within CLEAR of the player.
 // Phase 1 -- it sits still where it is (the user: no shaking), spewing
-//   everywhere:
+//   everywhere, as it rocks: 8 poses, two rocks to and fro (2.08 s):
 //   Grit    -- a five-armed spiral of grit off its edge all the while, in
-//              dashes, turning.
-//   Glyphs  -- every GLYPH_EVERY s its spiral eyes fling their petroglyphs:
-//              SPIRALS of shots opening out of it every way round (one at the
+//              dashes, turning: GRIT_N beats a pose.
+//   Glyphs  -- rocked FORWARD (pose 1), its eyes fling their petroglyphs: SPIRALS of
+//              shots opening out of them every way round (one at the
 //              player), spinning as they fly.
-//   Crash   -- halfway between, it judders down: a ring of chips off its base.
-// Phase 2 (half HP) -- it breaks loose and ROLLS after you: a run THROUGH
-//   where you stood and on past (it crushes on touch), then it settles a
-//   beat, and rolls again (kept gentle, the user); grit pairs off both flanks as it grinds along, and
-//   each landing throws the chips, a spiral from each eye at you, and a ring
-//   of rays off the sun on its back.
+//   Chips   -- rocked forward again (pose 5): a ring of chips off its base.
+// Phase 2 (half HP) -- it breaks loose and ROLLS after you (kept gentle, the
+//   user). It shakes (winding_up), runs
+//   THROUGH where you stood and on past, sits TURN poses, then turns round
+//   and rolls back over where you are now; then it rests REST poses.
+//   Grit    -- pairs off both flanks as it grinds along.
+//   Pieces  -- every second pose of a run one breaks off a side and lies in
+//              its trail (8 at most); as it lands they all fly at you.
+//   Landing -- pitched forward: chips off its base, a spiral from each eye at
+//              you, and a ring of the sun's rays.
 class TsenaGahi : public Enemy {
-    static constexpr float SPEED = 90.0f, ROLL = 190.0f, SETTLE = 1.2f, GRIT_EVERY = 0.1f,   // phase 2 eased (the user: too hard; was 240, 0.8, 0.07)
+    static constexpr float SPEED = 90.0f, ROLL = 190.0f, POSE_T = 0.26f,   // phase 2 eased (the user: too hard; ROLL was 240)
                            CLEAR = 60.0f, GLYPH_CLEAR = 150.0f, OVERSHOOT = 160.0f;
-    static constexpr float SPIN_EVERY = 0.06f, SPIN_TURN = 0.21f, GLYPH_EVERY = 1.8f;
+    static constexpr float SPIN_TURN = 0.21f;
     static constexpr int   GLYPH_N = 20, SUN_N = 16, CHIP_N = 22, LAND_CHIP_N = 16;
-    enum State { SITTING, SETTLED, ROLLING };
+    static constexpr int   SIT = 8, GLYPHS = 1, CHIPS = 5, TURN = 3, REST = 5, SHAKE = 2;   // SHAKE: poses shaking before a run from rest (1 before the run back)
+    static constexpr int   GRIT_N = 4, RUT_N = 5, PIECES = 8;  // beats of grit a pose sitting; pairs per two poses rolling
+    enum State { SITTING, STOPPED, ROLLING };
     State state = SITTING;
-    float rest = 0.0f, tx = 320.0f, ty = 160.0f, rx = 0.0f, ry = 1.0f, grit_t = 0.0f, spin_a = 0.0f, glyph_t = 0.0f;
-    int   spin_k = 0;
-    bool  landed = false, crashed = false;                     // just settled / juddered: fire() throws
+    float pose_t = 0.0f, tx = 320.0f, ty = 160.0f, rx = 0.0f, ry = 1.0f, spin_a = 0.0f, run_t = 0.0f, run_for = 0.0f;
+    int   pose = 0, beats = 0, spin_k = 0, stop_n = REST, ruts = 0, pieces = 0, view = FACE_DOWN;
+    bool  fresh = false, landed = false, back = false;         // back: the next run is the one back
+
+    void at(float fx, float fy, float* ox, float* oy) const {   // its drawing's px (46x43, drawn 2x) -> screen
+        *ox = x + (fx - 23.0f) * 2.0f; *oy = y + (fy - 21.5f) * 2.0f;
+    }
+    // Its eyes as it pitches forward (frame 1), in the view it shows: the two,
+    // the one seen from a side, or from behind the sun carved there.
+    void eye(int e, float* ox, float* oy) const {
+        static const float EX[8][2] = { {16.5f,29.5f}, {23.5f,32.5f}, {35,35}, {16.5f,16.5f}, {23,23}, {29.5f,29.5f}, {11,11}, {13.5f,22.5f} };
+        static const float EY[8][2] = { {18.5f,18.5f}, {16.5f,18.5f}, {20.5f,20.5f}, {18.5f,18.5f}, {19.5f,19.5f}, {18.5f,18.5f}, {20.5f,20.5f}, {18.5f,16.5f} };
+        int d = face8(view), k = e > 0;
+        at(EX[d][k], EY[d][k], ox, oy);
+    }
 
     // A petroglyph spiral opening out of (ox, oy) along a, spinning `spin`.
     static int glyph(float ox, float oy, float a, float spin, BulletSpawn out[]) {
@@ -4696,72 +4987,90 @@ class TsenaGahi : public Enemy {
         }
         return m;
     }
+    void set_off(float px, float py) {
+        // Through where the player stands and on past.
+        state = ROLLING; pose = 0; pose_t = 0.0f; run_t = 0.0f; ruts = pieces = 0;
+        float d = hypotf(px - x, py - y);
+        if (d < 1.0f) { rx = 0.0f; ry = 1.0f; } else { rx = (px - x) / d; ry = (py - y) / d; }
+        tx = fminf(fmaxf(px + rx * OVERSHOOT, 60.0f), ARENA_W - 60.0f);       // inside the walls
+        ty = fminf(fmaxf(py + ry * OVERSHOOT, ARENA_TOP + 60.0f), ARENA_H - 60.0f);
+        float e = hypotf(tx - x, ty - y);
+        if (e > 1.0f) { rx = (tx - x) / e; ry = (ty - y) / e; }
+        run_for = e / ROLL;
+        view = facing_toward(rx, ry);
+        back = !back;
+    }
 public:
     TsenaGahi() : Enemy(320, 160, 800, {0.4f,1.75f,0.4f,1.5f,1.25f,0.6f,0.6f}) {}
     const char* name()           const override { return "TSE'NAGAHI"; }
-    float       fire_interval()  const override { return 0.02f; }   // everything on its own clock
-    int         move_facing()    const override { return state == ROLLING ? facing_toward(rx, ry) : state == SITTING ? FACE_DOWN : -1; }
+    float       fire_interval()  const override { return 0.0f; }    // everything on the pose clock
+    int         move_facing()    const override { return view; }
+    int         anim_frame()     const override {
+        static const int ROCK[4] = { 0, 1, 0, 2 };
+        return ROCK[(state == STOPPED ? pose + 1 : pose) % 4];            // it lands pitched forward
+    }
+    bool        winding_up()     const override { return state == STOPPED && pose >= stop_n - (back ? 1 : SHAKE); }
+    bool        free_movement()  const override { return ENRAGED; }   // its rolls at their own pace: held back, it slid instead of rolling
     void update(float dt, float px, float py) override {
-        if (state == SITTING) {
-            grit_t += dt;
-            float was = glyph_t;
-            glyph_t += dt;
-            if (was < GLYPH_EVERY * 0.5f && glyph_t >= GLYPH_EVERY * 0.5f) crashed = true;
-            if (ENRAGED) { state = SETTLED; rest = SETTLE; }       // it breaks loose
-            return;
-        }
-        if (state == SETTLED) {
-            if ((rest += dt) >= SETTLE) {
-                // Off again, through where the player stands and on past.
-                rest = 0.0f; state = ROLLING; grit_t = 0.0f;
-                float d = hypotf(px - x, py - y);
-                if (d < 1.0f) { rx = 0.0f; ry = 1.0f; } else { rx = (px - x) / d; ry = (py - y) / d; }
-                tx = fminf(fmaxf(px + rx * OVERSHOOT, 60.0f), ARENA_W - 60.0f);       // inside the walls
-                ty = fminf(fmaxf(py + ry * OVERSHOOT, ARENA_TOP + 60.0f), ARENA_H - 60.0f);
-                float e = hypotf(tx - x, ty - y);
-                if (e > 1.0f) { rx = (tx - x) / e; ry = (ty - y) / e; }
+        if (state == ROLLING) {
+            run_t += dt;
+            float d = hypotf(tx - x, ty - y), st = ROLL * dt;
+            if (d <= st) {
+                x = tx; y = ty;
+                state = STOPPED; stop_n = back ? TURN : REST;
+                pose = 0; pose_t = 0.0f; landed = true;
+                view = facing_toward(px - x, py - y);
+                return;
             }
-            return;
+            x += rx * st; y += ry * st;
         }
-        grit_t += dt;
-        float d = hypotf(tx - x, ty - y), st = ROLL * dt;
-        if (d <= st) { x = tx; y = ty; state = SETTLED; landed = true; return; }
-        x += rx * st; y += ry * st;
+        if ((pose_t += dt) < POSE_T) return;
+        pose_t -= POSE_T;
+        pose++; fresh = true; beats = 0;
+        if (state == SITTING) {
+            if (ENRAGED) { state = STOPPED; stop_n = REST; pose = 1; }   // it breaks loose
+            else pose %= SIT;
+        } else if (state == STOPPED) {
+            if (pose >= stop_n) set_off(px, py);
+            else view = facing_toward(px - x, py - y);
+        }
     }
     int fire(float px, float py, BulletSpawn out[], int max) override {
         int n = 0;
-        bool near = hypotf(x - px, y - py) < GLYPH_CLEAR;
+        if (max < 160) return 0;
+        bool near = hypotf(x - px, y - py) < GLYPH_CLEAR, now = fresh;
+        fresh = false;
         if (state == SITTING) {
-            while (grit_t >= SPIN_EVERY && n + 5 <= max) {
+            while (beats < GRIT_N && pose_t >= beats * POSE_T / GRIT_N) {
                 // The grit: a five-armed spiral off its edge, in dashes.
-                grit_t -= SPIN_EVERY;
+                beats++;
                 spin_a += SPIN_TURN;
                 if (spin_k++ % 5 >= 3) continue;
                 for (int k = 0; k < 5; k++) {
                     float a = spin_a + k * (TAU / 5);
                     BulletSpawn b = mk(a, SPEED, 2.5f, 5.0f);
-                    b.from = true; b.ox = x + cosf(a) * 32.0f; b.oy = y + sinf(a) * 28.0f;
+                    b.from = true; b.ox = x + cosf(a) * 34.0f; b.oy = y + sinf(a) * 30.0f;
                     out[n++] = b;
                 }
             }
-            if (crashed) { crashed = false; if (n + CHIP_N <= max) n += ring(x, y + 30.0f, 30.0f, 10.0f, CHIP_N, out + n); }
-            if (glyph_t >= GLYPH_EVERY) {
+            if (now && pose == CHIPS) n += ring(x, y + 29.0f, 24.0f, 6.0f, CHIP_N, out + n);
+            if (now && pose == GLYPHS && !near) {
                 // The glyphs: spirals out of its eyes every way round, one at the player.
-                glyph_t = 0.0f;
-                if (!near) {
-                    float a = aim_at(x, y, px, py);
-                    for (int k = 0; k < 5 && n + GLYPH_N <= max; k++)
-                        n += glyph(x, y - 6.0f, a + k * (TAU / 5), (k & 1) ? -1.6f : 1.6f, out + n);
+                float a = aim_at(x, y, px, py);
+                for (int k = 0; k < 5; k++) {
+                    float ex, ey;
+                    eye((k & 1) ? -1 : 1, &ex, &ey);
+                    n += glyph(ex, ey, a + k * (TAU / 5), (k & 1) ? -1.6f : 1.6f, out + n);
                 }
             }
             return n;
         }
-        while (state == ROLLING && grit_t >= GRIT_EVERY && n + 4 <= max) {
+        while (state == ROLLING && run_t >= ruts * 2.0f * POSE_T / RUT_N) {
             // The rubble: a pair of grit off both flanks, square to its run.
-            grit_t -= GRIT_EVERY;
+            ruts++;
             for (int side = -1; side <= 1; side += 2) {
                 float a = atan2f(ry, rx) + side * (PI / 2 + 0.35f);  // a little back: ruts trailing behind
-                float ox = x + cosf(a) * 36.0f, oy = y + sinf(a) * 36.0f;   // off its flank
+                float ox = x + cosf(a) * 34.0f, oy = y + sinf(a) * 30.0f;   // off its flank
                 if (hypotf(ox - px, oy - py) < CLEAR) continue;       // never point-blank
                 for (int k = -1; k <= 1; k += 2) {
                     BulletSpawn b = mk(a + k * 0.18f, SPEED, 2.5f, 5.0f);
@@ -4770,17 +5079,30 @@ public:
                 }
             }
         }
+        if (state == ROLLING && now && pose % 2 == 1 && pieces < PIECES && run_for - run_t > POSE_T) {
+            // A piece: off one side, then the other; it lies there till the rock lands.
+            float a = atan2f(ry, rx) + ((pieces & 1) ? 1.0f : -1.0f) * (PI / 2 + 0.35f);
+            float ox = x + cosf(a) * 34.0f, oy = y + sinf(a) * 30.0f;
+            pieces++;
+            if (hypotf(ox - px, oy - py) >= CLEAR) {
+                BulletSpawn b = mk(a, 0.0f, 5.0f, 5.0f);
+                b.from = true; b.ox = ox; b.oy = oy;
+                b.delay = run_for - run_t; b.launch_speed = SPEED;
+                out[n++] = b;
+            }
+        }
         if (landed) {
             landed = false;
             if (hypotf(x - px, y - py) < CLEAR + 40.0f) return n;  // landed by the player (a wall stopped it short): it holds
-            if (n + LAND_CHIP_N <= max) n += ring(x, y + 30.0f, 30.0f, 10.0f, LAND_CHIP_N, out + n);   // the crash: chips off its base
+            n += ring(x, y + 29.0f, 26.0f, 6.0f, LAND_CHIP_N, out + n);   // the crash: chips off its base
             if (near) return n;                                   // too near: the spirals would open on top of them
-            float a = aim_at(x, y, px, py), ux = cosf(a), uy = sinf(a);
-            for (int e = -1; e <= 1 && n + GLYPH_N <= max; e += 2) {
-                float ex = x + ux * 10.0f - uy * e * 14.0f, ey = y + uy * 10.0f + ux * e * 14.0f;   // its eyes: on the face toward you
+            for (int e = -1; e <= 1; e += 2) {
+                float ex, ey;
+                eye(e, &ex, &ey);
                 n += glyph(ex, ey, aim_at(ex, ey, px, py) + e * 0.35f, e * 1.6f, out + n);
             }
-            if (n + SUN_N <= max) n += ring(x, y - 8.0f, 20.0f, 20.0f, SUN_N, out + n);   // the sun on its back: rays
+            n += face8(view) == 4 ? ring(x, y - 4.0f, 9.0f, 9.0f, SUN_N, out + n)    // the sun on its back: rays
+                                  : ring(x, y + 5.0f, 34.0f, 26.0f, SUN_N, out + n);  // ...from behind it
         }
         return n;
     }
@@ -5095,63 +5417,84 @@ public:
 // chameleon on long kneeless legs "like bamboo stalks without nodes", with
 // twelve long, sharp, forked, sickle-like tongues that lick its prey's flesh
 // away; it lures people with a shrill "wa-o, wa-o". HARD tier, 820 HP,
-// tongue-red bullets. MEDIUM sheet (62x47, 10 idle frames: on frame 3 the
-// tongues are fanned widest, on frame 8 they flick again). Phase 1 it turns
-// to face the player; phase 2 it shows its front, so the beams' root keeps
-// still. Every shot leaves from the part of it that makes it (the user): its
-// mouth, its tongues. Every shot at one pace, SPEED.
+// tongue-red bullets. 64x67 sheets, front only (art/enemies/anim/39_ajaju),
+// on one clock of POSE_T a pose (2026-12-13): two idle loops (5 poses: the
+// tongues FLUNG on 2, the mouth WIDE on 4), then a lick (3 poses, SHOT OUT on
+// the second), 3.38 s in all, both phases. Every shot leaves from its mouth
+// (the user). Every shot at one pace, SPEED, but the lick.
 // Phase 1 -- high on its stilts at the top, staying put:
-//   Tongues -- as they fan out (idle frame 3), TWELVE forked SICKLES of shots
+//   Tongues -- as they are flung (pose 2), TWELVE forked SICKLES of shots
 //              lash out of its mouth every way round (one at the player),
 //              each curved and forked at the tip, writhing (turning) as they
 //              fly, every other one the other way.
-//   Wa-o    -- as they flick (idle frame 8), two shrill rings out of its mouth,
+//   Wa-o    -- its mouth wide (pose 4), two shrill rings out of its mouth,
 //              "wa" and then "o", half a step apart, quavering as they spread.
-// Phase 2 (half HP) -- it stalks to the middle of the arena and its tongues
+//   Lick    -- LICKS long tongues, forked at the tip, shoot out at the player
+//              and past, and snap back into its mouth (boomerangs): step
+//              aside, and stay there till they are in.
+// Phase 2 (half HP) -- it stalks, stiff on its stilts, to the middle of the arena and its tongues
 //   become LASERS (the user): six beams out of its mouth, forming harmless
 //   with the player in a gap, then hot, SWEEPING round together -- one way,
 //   slowing, and back -- to be walked through, staying in a gap; the beams
 //   go in three pairs that scissor open and shut, so every other gap GROWS
 //   AND SHRINKS (the user); their middle is one glowing ball, seamless (the
-//   user); and it keeps calling its rings.
+//   user); it keeps calling its rings, and licks ONE tongue down the
+//   player's own gap.
 // Made harder after the user's F4 run of 2026-10-31 (rated 1, HARD): every
 // shot at 105, calls of 36.
 class Ajaju : public Enemy {
     static constexpr float SPEED = 105.0f, WRITHE = 0.7f;
-    static constexpr float MID_X = 320.0f, MID_Y = (ARENA_TOP + ARENA_H) * 0.5f, STALK = 200.0f;
+    static constexpr float MID_X = 320.0f, MID_Y = (ARENA_TOP + ARENA_H) * 0.5f, STALK = 100.0f;   // STALK: four poses of its walk
     static constexpr float FORM = 1.2f, SWING = 1.8f, SWING_PACE = 0.22f;   // the beams sweep SWING rad either way of where they formed
     static constexpr float SCISSOR = 0.28f, SCISSOR_PACE = 0.5f, BALL = 14.0f;   // at 0.33 / 0.9 a closing gap outran the bot   // each pair opens and shuts SCISSOR rad either way
     static constexpr int   TONGUES = 12, TONGUE_N = 8, CALL_N = 36, BEAMS = 6;
+    static constexpr float POSE_T = 0.26f, LICK_T = 1.04f, LICK_PAST = 70.0f, LICK_MIN = 200.0f, LICK_MAX = 430.0f, LICK_FAN = 0.5f, CLEAR = 60.0f;   // LICK_T: s out, and s back
+    static constexpr int   CYCLE = 13, LICK = 10, FLUNG = 2, CALL = 4, OUT = 11, LICK_N = 11, WALK = 3;   // WALK: its walk's first pose in the lick sheet
+    float pose_t = 0.0f;
+    int   pose = 0;
+    bool  fresh = false;
     int   call_k = 0;
     bool  centred = false;
     float beam_t = 0.0f, beam_a0 = 0.0f;
 
-    // Its mouth as drawn, facing `f`: the middle of the mouth line from the
-    // front (and that spot on its head from behind), the tip of its snout
-    // from the side. Art px (62x47, drawn 2x about its middle).
-    void mouth(int f, float* ox, float* oy) const {
-        static const float MX[8] = { 31.5f, 31.5f, 52, 52, 31.5f, 10, 10, 30.5f };
-        *ox = x + (MX[face8(f)] - 31.0f) * 2.0f; *oy = y + (16.5f - 23.5f) * 2.0f;
+    void mouth(float* ox, float* oy) const {                   // its drawing's px (64x67, drawn 2x) -> screen: one spot in every pose, so the beams' root keeps still
+        *ox = x + (28.5f - 32.0f) * 2.0f; *oy = y + (22.0f - 33.5f) * 2.0f;
+    }
+    // A tongue: LICK_N shots in a line and a fork, each let go to reach its
+    // own place along it, so it shoots out whole and is reeled in whole.
+    static int tongue(float mx, float my, float a, float reach, BulletSpawn out[]) {
+        for (int k = 0; k < LICK_N + 2; k++) {
+            float d = k < LICK_N ? reach * (k + 1) / LICK_N : reach * 1.06f;
+            float off = k < LICK_N ? 0.0f : (k == LICK_N ? -10.0f : 10.0f) / reach;
+            BulletSpawn b = mk(a + off, 2.0f * d / LICK_T, 2.5f, 5.0f);
+            b.from = true; b.ox = mx; b.oy = my;
+            b.accel = -2.0f * d / (LICK_T * LICK_T); b.life = 2.0f * LICK_T;
+            out[k] = b;
+        }
+        return LICK_N + 2;
     }
     float beam_a(int k) const {
         float t = fmaxf(beam_t - FORM, 0.0f), open = SCISSOR * sinf(t * SCISSOR_PACE);   // the pairs scissoring
         return beam_a0 + SWING * sinf(t * SWING_PACE) + k * (TAU / BEAMS) + ((k & 1) ? open : -open);
     }
 public:
-    Ajaju() : Enemy(320, 150, 820, {1.0f,0.75f,1.0f,1.25f,1.25f,1.5f,1.25f}) {}
+    Ajaju() : Enemy(320, 145, 820, {1.0f,0.75f,1.0f,1.25f,1.25f,1.5f,1.25f}) {}
     const char* name()          const override { return "AJAJU"; }
-    int         move_facing()   const override { return ENRAGED ? FACE_DOWN : -1; }   // phase 1 the player; phase 2 its front (it walks straight down, and the beams' root must not jump)
-    float       fire_interval() const override { return 99.0f; }   // all on its idle frames
-    int fire(float, float, BulletSpawn[], int) override { return 0; }
+    int         move_facing()   const override { return FACE_DOWN; }
+    float       fire_interval() const override { return 0.0f; }    // all on the pose clock
+    bool        stalking()      const { return ENRAGED && !centred; }
+    bool        alt_pose()      const override { return stalking() || pose >= LICK; }
+    int         anim_frame()    const override { return stalking() ? WALK + pose % 4 : pose >= LICK ? pose - LICK : pose % 5; }
     void update(float dt, float px, float py) override {
+        if ((pose_t += dt) >= POSE_T) { pose_t -= POSE_T; pose = (pose + 1) % CYCLE; fresh = true; }
         if (!ENRAGED) return;
         if (!centred) {
             // Stalking to the middle.
             float dx = MID_X - x, dy = MID_Y - y, d = hypotf(dx, dy), st = STALK * dt;
             if (d > st) { x += dx / d * st; y += dy / d * st; return; }
-            x = MID_X; y = MID_Y; centred = true; beam_t = 0.0f;
+            x = MID_X; y = MID_Y; centred = true; beam_t = 0.0f; pose = 0; pose_t = 0.0f; fresh = false;
             float mx, my;
-            mouth(FACE_DOWN, &mx, &my);
+            mouth(&mx, &my);
             beam_a0 = aim_at(mx, my, px, py) + PI / BEAMS;        // the player in the middle of a gap
             return;
         }
@@ -5161,7 +5504,7 @@ public:
         if (!centred || max < BEAMS + 1) return 0;
         // The tongue lasers: growing out harmless, then hot and sweeping.
         float mx, my;
-        mouth(FACE_DOWN, &mx, &my);
+        mouth(&mx, &my);
         float k = fminf(beam_t / FORM, 1.0f);
         k = 1.0f - (1.0f - k) * (1.0f - k);
         for (int b = 0; b < BEAMS; b++) {
@@ -5176,13 +5519,20 @@ public:
         out[BEAMS] = ball;
         return BEAMS + 1;
     }
-    int on_idle_frame(int frame, float px, float py, BulletSpawn out[], int max) override {
-        if (ENRAGED && !centred) return 0;                        // on the move
+    int fire(float px, float py, BulletSpawn out[], int max) override {
+        if (!fresh || max < 160) return 0;
+        fresh = false;
+        if (stalking()) return 0;                                 // on the move
         int n = 0;
         float mx, my;
-        mouth(ENRAGED ? FACE_DOWN : facing_toward(px - x, py - y), &mx, &my);
-        if (frame == 2 && !ENRAGED) {                             // (the 5-frame sheet: old 3)
-            my -= 2.0f;                                           // its head a row up with its breath on this frame
+        mouth(&mx, &my);
+        if (pose == OUT) {
+            // The lick: out past where the player stands, and back in.
+            float d = hypotf(px - mx, py - my), a = aim_at(mx, my, px, py), reach = fminf(fmaxf(d + LICK_PAST, LICK_MIN), LICK_MAX);
+            if (d < CLEAR) return 0;
+            int m = ENRAGED ? 1 : 3;
+            for (int k = 0; k < m; k++) n += tongue(mx, my, a + (k - (m - 1) * 0.5f) * LICK_FAN, reach, out + n);
+        } else if (pose < LICK && pose % 5 == FLUNG && !ENRAGED) {
             // The tongues: twelve forked sickles -- a curved run of six, then
             // the fork's two prongs -- lashing out every way, writhing.
             static float sx[TONGUE_N], sy[TONGUE_N];
@@ -5199,7 +5549,7 @@ public:
             float a = aim_at(mx, my, px, py);
             for (int k = 0; k < TONGUES && n + TONGUE_N <= max; k++)
                 n += shape_shots(mx, my, a + k * (TAU / TONGUES), SPEED, (k & 1) ? -WRITHE : WRITHE, 0.4f, sx, sy, TONGUE_N, out + n);
-        } else if (frame == 4) {                                  // (old 8)
+        } else if (pose < LICK && pose % 5 == CALL && hypotf(px - mx, py - my) >= CLEAR) {   // never on top of them
             // Wa-o: two quavering rings, half a step apart (among the
             // lasers, one).
             int rings = ENRAGED ? 1 : 2;
@@ -5260,121 +5610,146 @@ public:
 
 // The nykur of Iceland (A Book of Creatures): the water horse, a fine
 // dapple-grey horse waiting by lakes and the sea, tempting people to ride it,
-// then galloping into the water and drowning them; it gives itself away by
-// its hooves, which face backwards. HARD tier, 840 HP, lake-grey bullets.
-// MEDIUM sheet (58x51: frame 1 it tosses its head, the wet mane swinging out,
-// frame 2 it lowers its head, beckoning). Every shot leaves from the part of
+// held to its back "as if held fast by glue", then galloping into the water
+// and drowning them; it gives itself away by its hooves, which face backwards. HARD tier, 840 HP, lake-grey bullets.
+// Side on (art/enemies/anim/42_nykur), on one clock of POSE_T a pose
+// (2026-12-14): the run 4 poses a stride, the wall 4 poses. Every shot leaves from the part of
 // it that makes it (the user): its backward hooves, its mane, its muzzle.
 // Every shot at one pace, SPEED, and every one rolls along in WAVES like
 // water (the user): its heading swinging WAVE either side, smoothly.
 // Phase 1 -- it GALLOPS from wall to wall across the top, a beat at each end:
 //   Hooves  -- its backward hooves kick water out behind it as it runs: a
 //              pair back and down off each hoof -- sheets of spray
-//              trailing across the arena.
-//   Mane    -- as it tosses its head (idle frame 1) its wet mane flings a
-//              fan of drops at the player.
-//   Beckon  -- only when it stands at a wall (the user): as it pulls up, a
-//              ripple out of its muzzle -- a ring.
+//              trailing across the arena: KICKS a pose.
+//   Mane    -- as it tosses its head (pose 3 of a stride, and the last at
+//              the wall) its wet mane flings a fan of drops at the player.
+//   Beckon  -- only when it stands at a wall (the user): as it neighs
+//              (pose 2 there), a ripple out of its muzzle -- a ring.
 // Phase 2 (half HP) -- the drowning: it DRAGS you toward it (a pull, the
 //   rider it carries off) and gallops faster, three off each hoof, and each
-//   beckon is two rings, half a step apart. (Kept gentle: the user.)
+//   beckon is two rings, half a step apart. At the
+//   wall its mane flings GLUE instead of drops: caught, you crawl while it
+//   drags you. One short burst a stop, and
+//   never within GLUE_GAP s of the last, so that has always worn off. (Kept gentle: the user.)
+static int glue_spit(float mx, float my, float px, float py, int m, BulletSpawn out[], int max);   // below, Bes Rap's
 class Nykur : public Enemy {
-    static constexpr float SPEED = 85.0f, RUN = 200.0f, RUN2 = 250.0f, TURN = 1.0f, RUN_Y = 140.0f, KICK_EVERY = 0.14f, DRAG = 28.0f;   // eased (the user)
+    static constexpr float SPEED = 85.0f, RUN = 200.0f, RUN2 = 250.0f, RUN_Y = 140.0f, POSE_T = 0.26f, DRAG = 28.0f;   // eased (the user)
     static constexpr float WAVE = 0.45f, WAVE_W = 3.0f;
     static BulletSpawn water(float a) { BulletSpawn b = mk(a, SPEED, 2.5f, 5.0f); b.wave = WAVE; b.wave_w = WAVE_W; return b; }
-    static constexpr int   RIPPLE_N = 20;
+    static constexpr int   RIPPLE_N = 20, KICKS = 2, TOSS = 2, NEIGH = 1, SWING = 3, GLUE_N = 9;   // TOSS: the run's pose; NEIGH, SWING: the wall's
+    static constexpr float GLUE_LIFE = 2.6f, GLUE_GAP = 4.2f, CLEAR = 70.0f, NEAR = 45.0f;   // no drops, ring or glue within CLEAR of the player, no spray within NEAR
     int   dir = 1, beckons = 0;
-    float rest = 0.0f, kick_t = 0.0f;
-    bool  pulled_up = false;                                   // just reached a wall: fire() beckons
+    float pose_t = 0.0f;
+    int   pose = 0, kicks = 0;
+    float glue_wait = 0.0f;                                    // s until it may fling glue again
+    bool  walled = false, fresh = false;                       // walled: stopped at a wall
 
-    // Art px (58x51, drawn 2x about its middle) of its right-facing view ->
-    // screen, mirrored when it runs left.
+    // Its drawing's canvas px (build.py, drawn 2x), facing right -> screen,
+    // mirrored when it runs left.
     void at(float fx, float fy, float* ox, float* oy) const {
-        if (dir < 0) fx = 57.0f - fx;
-        *ox = x + (fx - 29.0f) * 2.0f; *oy = y + (fy - 25.5f) * 2.0f;
+        *ox = x + (fx - 40.0f) * 2.0f * dir; *oy = y + (fy - 40.5f) * 2.0f;
+    }
+    int drops(float mx, float my, float px, float py, BulletSpawn out[]) const {
+        float a = aim_at(mx, my, px, py);
+        for (int k = 0; k < 9; k++) {
+            out[k] = water(a + (k - 4) * 0.16f);
+            out[k].from = true; out[k].ox = mx; out[k].oy = my;
+        }
+        return 9;
     }
 public:
     Nykur() : Enemy(90, RUN_Y, 840, {1.0f,1.0f,1.0f,1.25f,1.0f,1.25f,1.25f}) {}
     const char* name()          const override { return "NYKUR"; }
-    float       fire_interval() const override { return 0.02f; }   // the kicks on their own clock
+    float       fire_interval() const override { return 0.0f; }    // all on the pose clock
+    int         anim_frame()    const override { return walled ? 4 + pose : pose; }
     float       pull()          const override { return ENRAGED ? DRAG : 0.0f; }
     int         move_facing()   const override { return dir > 0 ? FACE_RIGHT : FACE_LEFT; }   // side on, running
     void update(float dt, float, float) override {
-        if (rest > 0.0f) { rest -= dt; return; }                 // a beat at the wall
-        kick_t += dt;
+        if (glue_wait > 0.0f) glue_wait -= dt;
+        if ((pose_t += dt) >= POSE_T) {
+            pose_t -= POSE_T;
+            pose++; fresh = true; kicks = 0;
+            if (pose == 4) { pose = 0; if (walled) { walled = false; return; } }   // off again
+        }
+        if (walled) return;                                      // a beat at the wall
         float edge = dir > 0 ? ARENA_W - 90.0f : 90.0f, st = (ENRAGED ? RUN2 : RUN) * dt;
-        if (fabsf(edge - x) <= st) { x = edge; dir = -dir; rest = TURN; kick_t = 0.0f; pulled_up = true; return; }   // turned back to the arena
+        if (fabsf(edge - x) <= st) { x = edge; dir = -dir; walled = true; pose = 0; pose_t = 0.0f; fresh = false; return; }   // turned back to the arena
         x += dir * st;
     }
-    int fire(float, float, BulletSpawn out[], int max) override {
+    int fire(float px, float py, BulletSpawn out[], int max) override {
         int n = 0;
-        int fan = ENRAGED ? 3 : 2;
-        while (rest <= 0.0f && kick_t >= KICK_EVERY && n + 2 * fan <= max) {
-            // The hooves: a fan kicked back and down off each.
-            kick_t -= KICK_EVERY;
-            static const float HX[2] = { 17.0f, 34.0f };
-            for (int h = 0; h < 2; h++) {
-                float hx, hy;
-                at(HX[h], 45.0f, &hx, &hy);
-                for (int k = 0; k < fan; k++) {
-                    float down = 0.35f + k * (0.8f / (fan - 1));  // from nearly flat behind to steeply down
-                    float a = dir > 0 ? PI - down : down;           // behind it: the way it came
-                    BulletSpawn b = water(a);
-                    b.from = true; b.ox = hx; b.oy = hy;
-                    out[n++] = b;
+        if (max < 64) return 0;
+        bool now = fresh;
+        fresh = false;
+        float mx, my;
+        if (!walled) {
+            int fan = ENRAGED ? 3 : 2;
+            while (kicks < KICKS && pose_t >= kicks * POSE_T / KICKS) {
+                // The hooves: a fan kicked back and down off each.
+                kicks++;
+                static const float HX[4][2] = { {37, 50}, {35, 46}, {32, 42}, {31, 54} }, HY[4][2] = { {66, 67}, {72, 72}, {72, 68}, {68, 72} };   // as drawn, per pose
+                for (int h = 0; h < 2; h++) {
+                    float hx, hy;
+                    at(HX[pose][h], HY[pose][h], &hx, &hy);
+                    if (hypotf(px - hx, py - hy) < NEAR) continue;
+                    for (int k = 0; k < fan; k++) {
+                        float down = 0.35f + k * (0.8f / (fan - 1));  // from nearly flat behind to steeply down
+                        float a = dir > 0 ? PI - down : down;           // behind it: the way it came
+                        BulletSpawn b = water(a);
+                        b.from = true; b.ox = hx; b.oy = hy;
+                        out[n++] = b;
+                    }
                 }
             }
+            at(31.0f, 23.0f, &mx, &my);                              // its mane, streaming
+            if (now && pose == TOSS && hypotf(px - mx, py - my) >= CLEAR) n += drops(mx, my, px, py, out + n);
+            return n;
         }
-        if (pulled_up) {
+        if (now && pose == NEIGH) {
             // The beckon: a ripple out of its muzzle (phase 2, two).
-            pulled_up = false;
-            float mx, my;
-            at(46.0f, 21.0f, &mx, &my);
+            at(50.0f, 15.0f, &mx, &my);
+            if (hypotf(px - mx, py - my) < CLEAR) return n;
             float turn = (beckons++ & 1) * 0.5f;
             for (int r = 0; r < (ENRAGED ? 2 : 1); r++)
-                for (int k = 0; k < RIPPLE_N && n < max; k++) {
+                for (int k = 0; k < RIPPLE_N; k++) {
                     BulletSpawn b = water((k + turn + r * 0.5f) * (TAU / RIPPLE_N));
                     if (r) { b.vx *= 0.8f; b.vy *= 0.8f; b.wave = -WAVE; }   // the second ring slower, rolling the other way
                     b.from = true; b.ox = mx; b.oy = my;
                     out[n++] = b;
                 }
         }
-        return n;
-    }
-    int on_idle_frame(int frame, float px, float py, BulletSpawn out[], int max) override {
-        int n = 0;
-        if (frame == 1) {
-            // The mane: a fan of drops flung at the player.
-            float mx, my;
-            at(37.0f, 13.0f, &mx, &my);
-            float a = aim_at(mx, my, px, py);
-            for (int k = 0; k < 9 && n < max; k++) {
-                BulletSpawn b = water(a + (k - 4) * 0.16f);
-                b.from = true; b.ox = mx; b.oy = my;
-                out[n++] = b;
-            }
+        if (now && pose == SWING) {
+            // The mane swung at the wall: drops, or the glue.
+            at(31.0f, 25.0f, &mx, &my);
+            if (hypotf(px - mx, py - my) < CLEAR) return n;
+            if (!ENRAGED || glue_wait > 0.0f) return n + drops(mx, my, px, py, out + n);
+            glue_wait = GLUE_GAP;
+            int g = glue_spit(mx, my, px, py, GLUE_N, out + n, GLUE_N);
+            for (int k = n; k < n + g; k++) { out[k].life = GLUE_LIFE; out[k].fade_out = true; }   // worn off within GLUE_GAP: its life and the 1.5 s it sticks
+            n += g;
         }
         return n;
     }
 };
 
-// The sazae-oni of Japan (A Book of Creatures): a turban snail that, having
-// lived a very long time, becomes an oni -- in Toriyama Sekien's picture a
-// monstrous face leering out of a great spiral shell; in one tale it rode
-// the sea as a drowning woman, was hauled aboard by pirates, and ate them.
-// HARD tier, 860 HP, mother-of-pearl bullets. MEDIUM sheet (54x51: frame 1
-// it leans out grinning wide, frame 2 it shrinks back into the shell).
+// The sazae-oni of Japan (A Book of Creatures): Toriyama Sekien's
+// "Horned Turban Shell Demon", a creature "emerging from a large horned
+// turban shell"; the page gives it no attacks, so these are the game's own.
+// HARD tier, 860 HP, mother-of-pearl bullets. Front only
+// (art/enemies/anim/43_sazae_oni), one loop of 5 poses on a clock of POSE_T
+// (2026-12-14): rest, SPINES BRISTLED, drawing a breath, JAWS WIDE, SHRUNK
+// into its shell; each attack once a loop, 1.3 s, on its own pose.
 // Sitting in its shell, always facing front. Every shot leaves from the part
 // of it that makes it (the user): its shell's spines, its fanged mouth. Every
 // shot at one pace, SPEED.
 // Phase 1:
-//   Spines -- every SPINE_EVERY s the spines round its whorls fire: eight
-//             SPIKES, dashes of three, the shell turned a step each time --
-//             a turning star of spikes.
-//   Bite   -- as it leans out grinning (idle frame 1): JAWS -- two arcs of
+//   Spines -- as they bristle (pose 1) the spines round its whorls fire:
+//             sixteen SPIKES, dashes of three, the shell turned a step each
+//             time -- a turning star of spikes.
+//   Bite   -- its jaws wide (pose 3): JAWS -- two arcs of
 //             shots out of its mouth, above and below the player's line,
 //             curling in to close on it like teeth.
-//   Shell  -- as it shrinks back (idle frame 2), a ring off its shell.
+//   Shell  -- as it shrinks back (pose 4), a ring off its shell.
 // Phase 2 (half HP) -- the GREAT SHELL (the user): its whorls are drawn in
 //   shots over the whole arena, a massive spiral silhouette round it that
 //   SPINS, the arms sliding slowly outward as it turns -- keep between them.
@@ -5382,38 +5757,43 @@ public:
 //   WHORL_RATE shots a second, so its edge comes on slowly enough to see and
 //   step clear of (the user: time to react); none is put down within
 //   SHELL_HOLE of the player; it stays to the end. And it SUCKS the player
-//   in (the user) while the first phase's patterns go on, lighter: fewer
-//   spikes, slower, one bite, a thinner ring.
+//   in (the user) while the first phase's patterns go on, lighter: half
+//   the spikes, a thinner ring.
 class SazaeOni : public Enemy {
-    static constexpr float SPEED = 90.0f, SPINE_EVERY = 0.5f, SPINE_STEP = 0.2f, JAW_CURL = 0.25f;   // the jaws meet ~160-270 px out
-    static constexpr int   SHELL_N = 22;
+    static constexpr float SPEED = 90.0f, POSE_T = 0.26f, NEAR = 45.0f, SPINE_STEP = 0.2f, JAW_CURL = 0.25f;   // NEAR: no shot starts within this of the player   // the jaws meet ~160-270 px out
+    static constexpr int   SHELL_N = 22, SPIKES = 16, BRISTLE = 1, JAWS = 3, SHRINK = 4;
     // The great shell: an Archimedean spiral r = WHORL_R0 + WHORL_C * th out
     // to WHORL_MAX (the arena's far corners), a shot every WHORL_STEP px
     // along it, turning WHORL_W rad/s (its arms slide out WHORL_C*WHORL_W px/s).
     static constexpr float WHORL_R0 = 34.0f, WHORL_C = 15.0f, WHORL_MAX = 480.0f, WHORL_STEP = 15.0f, WHORL_W = 0.3f;
     static constexpr float SHELL_HOLE = 50.0f, WHORL_RATE = 40.0f, SUCK = 30.0f;
     static constexpr int   WHORL_CAP = 640;
-    float spine_t = 0.0f, spine_a = 0.0f;
-    int   spines = 0;
+    float pose_t = 0.0f, spine_a = 0.0f;
+    int   pose = 0;
+    bool  fresh = false;
     float wx[WHORL_CAP], wy[WHORL_CAP];                         // the great shell's spots, relative to its middle
     int   whorl_n = -1, whorl_done = 0;                          // -1: not built
     float whorl_t = 0.0f;                                        // since it began to be laid down
 
-    void at(float fx, float fy, float* ox, float* oy) const {   // art px (54x51, drawn 2x about its middle) -> screen
-        *ox = x + (fx - 27.0f) * 2.0f; *oy = y + (fy - 25.5f) * 2.0f;
+    void at(float fx, float fy, float* ox, float* oy) const {   // its drawing's canvas px (build.py, drawn 2x) -> screen
+        *ox = x + (fx - 39.5f) * 2.0f; *oy = y + (fy - 39.5f) * 2.0f;
     }
 public:
-    SazaeOni() : Enemy(320, 150, 860, {0.4f,1.75f,0.4f,1.5f,1.25f,0.6f,0.6f}) {}
+    SazaeOni() : Enemy(320, 138, 860, {0.4f,1.75f,0.4f,1.5f,1.25f,0.6f,0.6f}) {}
     const char* name()          const override { return "SAZAE-ONI"; }
     int         move_facing()   const override { return FACE_DOWN; }
-    float       fire_interval() const override { return 0.02f; }   // the spines on their own clock
+    float       fire_interval() const override { return 0.0f; }    // all on the pose clock
+    int         anim_frame()    const override { return pose; }
     float       pull()          const override { return whorl_n >= 0 ? SUCK : 0.0f; }
-    void update(float dt, float, float) override { spine_t += dt; if (whorl_n >= 0) whorl_t += dt; }
+    void update(float dt, float, float) override {
+        if ((pose_t += dt) >= POSE_T) { pose_t -= POSE_T; pose = (pose + 1) % 5; fresh = true; }
+        if (whorl_n >= 0) whorl_t += dt;
+    }
     int fire(float px, float py, BulletSpawn out[], int max) override {
         int n = 0;
         if (ENRAGED) {
             float cx, cy;
-            at(27.5f, 30.0f, &cx, &cy);                          // the shell's middle
+            at(39.5f, 51.0f, &cx, &cy);                          // the shell's middle
             if (whorl_n < 0) {
                 // Build the spiral: step along it WHORL_STEP px at a time.
                 whorl_n = 0;
@@ -5438,54 +5818,47 @@ public:
                 out[n++] = b;
             }
         }
-        int m = ENRAGED ? 5 : 8;                                    // lighter among the whorls
-        if (spine_t >= (ENRAGED ? SPINE_EVERY * 1.6f : SPINE_EVERY) && n + 3 * m <= max) {
-            // The spines: spikes -- dashes of three -- off the whorls, the
-            // shell a step round each time (phase 2, back and forth).
-            spine_t = 0.0f;
+        if (!fresh || n + 3 * SPIKES > max) return n;
+        fresh = false;
+        float cx, cy;
+        at(39.5f, 51.0f, &cx, &cy);
+        if (pose == BRISTLE) {
+            // The spines: spikes -- dashes of three -- off the shell's edge,
+            // a step round each time.
+            int m = ENRAGED ? SPIKES / 2 : SPIKES;                  // lighter among the whorls
             spine_a += SPINE_STEP;
-            spines++;
-            float cx, cy;
-            at(27.5f, 34.0f, &cx, &cy);                          // the broad lower whorls
             for (int k = 0; k < m; k++) {
                 float a = spine_a + k * (TAU / m);
+                if (hypotf(cx + cosf(a) * 58.0f - px, cy + sinf(a) * 50.0f - py) < NEAR) continue;
                 for (int d = 0; d < 3; d++) {
                     BulletSpawn b = mk(a, SPEED, 2.5f, 5.0f);
-                    b.from = true; b.ox = cx + cosf(a) * (24.0f - d * 7.0f); b.oy = cy + sinf(a) * (16.0f - d * 5.0f);
+                    b.from = true; b.ox = cx + cosf(a) * (58.0f - d * 7.0f); b.oy = cy + sinf(a) * (50.0f - d * 7.0f);
                     out[n++] = b;
                 }
             }
-        }
-        return n;
-    }
-    int on_idle_frame(int frame, float px, float py, BulletSpawn out[], int max) override {
-        int n = 0;
-        if (frame == 1) {
+        } else if (pose == JAWS) {
             // The bite: jaws -- two arcs from its mouth, above and below the
             // player's line, curling in to close on it.
             float mx, my;
-            at(26.0f, 35.0f, &mx, &my);
+            at(39.5f, 59.0f, &mx, &my);
+            if (hypotf(px - mx, py - my) < NEAR) return n;
             float a = aim_at(mx, my, px, py);
-            int bites = 1;
-            for (int b = 0; b < bites; b++) {
-                float ab = a + (b - (bites - 1) * 0.5f) * 1.1f;
-                for (int jaw = -1; jaw <= 1; jaw += 2)
-                    for (int k = 0; k < 7 && n < max; k++) {
-                        BulletSpawn s = mk(ab + jaw * (0.45f + k * 0.05f), SPEED, 2.5f, 5.0f);   // the jaw's teeth, a row
-                        s.from = true; s.ox = mx; s.oy = my;
-                        s.orbit_w = -jaw * JAW_CURL;                    // curling in toward the line
-                        out[n++] = s;
-                    }
-            }
-        } else if (frame == 2 && max >= SHELL_N) {
-            // Shrinking back: a ring off its shell.
-            float cx, cy, turn = ernd() * TAU;
-            at(27.5f, 30.0f, &cx, &cy);
+            for (int jaw = -1; jaw <= 1; jaw += 2)
+                for (int k = 0; k < 7; k++) {
+                    BulletSpawn b = mk(a + jaw * (0.45f + k * 0.05f), SPEED, 2.5f, 5.0f);   // the jaw's teeth, a row
+                    b.from = true; b.ox = mx; b.oy = my;
+                    b.orbit_w = -jaw * JAW_CURL;                    // curling in toward the line
+                    out[n++] = b;
+                }
+        } else if (pose == SHRINK) {
+            // Shrinking back: a ring off its shell's edge.
+            float turn = ernd() * TAU;
             int ring = ENRAGED ? SHELL_N / 2 : SHELL_N;
             for (int k = 0; k < ring; k++) {
                 float a = turn + k * (TAU / ring);
                 BulletSpawn b = mk(a, SPEED, 2.5f, 5.0f);
-                b.from = true; b.ox = cx + cosf(a) * 24.0f; b.oy = cy + sinf(a) * 28.0f;
+                b.from = true; b.ox = cx + cosf(a) * 48.0f; b.oy = cy + sinf(a) * 46.0f;
+                if (hypotf(b.ox - px, b.oy - py) < NEAR) continue;
                 out[n++] = b;
             }
         }
@@ -7621,7 +7994,7 @@ public:
 //              wings, AWAY from the player; they ricochet off the walls and
 //              come back.
 // Phase 2 (half HP) -- "pick lumberjacks off logs" (the user's design):
-//   every 4 s it stops and buzzes in place (the warning, 0.6 s), swoops in
+//   every 4 s it stops and shakes in place (the warning, 0.6 s), swoops in
 //   fast to GRAB_NEAR px off the player, then CHASES them, flying straight at
 //   them for GRAB_T s at GRAB_SPEED -- faster than walking (160) or crouching
 //   (70), slower than a sprint (250): only sprinting gets away. Touching it
@@ -7646,6 +8019,7 @@ public:
     Moskitto() : Enemy(320, 125, 380, {1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f}) {}
     const char* name()           const override { return "MOSKITTO"; }
     bool        free_movement()  const override { return grabbing(); }   // the chase runs at its own pace (the user)
+    bool        winding_up()     const override { return state == WIND; }
     float       fire_interval()  const override { return 99.0f; }   // everything leaves on its frames
     bool        grabbing()       const { return state == SWOOP || state == CHASE; }
     // Lunging, its grab sheet (56_moskitto_grab): the wingbeat with legs snapping
@@ -7660,12 +8034,10 @@ public:
             hover_point(x, y);
             if (ENRAGED && (since_dive += dt) >= DIVE_EVERY) {
                 since_dive = 0.0f; state = WIND; t = 0.0f;
-                x0 = x; y0 = y;
             }
             break;
-        case WIND:                                               // buzzing in place: a 2px shiver
-            x = x0 + ((int)(t * 40.0f) % 2 ? 2.0f : -2.0f);
-            if (t >= WIND_T) { x = x0; t = 0.0f; state = SWOOP; }
+        case WIND:                                               // stopped, shaking (winding_up)
+            if (t >= WIND_T) { t = 0.0f; state = SWOOP; }
             break;
         case SWOOP:                                              // in fast, to just off the player
         case CHASE: {                                            // then straight at them
@@ -7715,8 +8087,8 @@ public:
 // design: "in its ball and just rolling around fast"):
 //   Stand -- uncurled; on its hunch frame (idle frame 1: bands bunched, head
 //            drawn in) it sheds a ring of shell plates.
-//   Roll  -- curls up and rolls off fast toward the player, glancing off the
-//            walls like a ball, leaving a STRAIGHT LINE of plates along its
+//   Roll  -- curls up, shaking (its guard-in, 0.52 s), and rolls off fast
+//            toward the player, glancing off the walls like a ball, leaving a STRAIGHT LINE of plates along its
 //            path that then breaks up -- each plate sits a moment, then
 //            drifts off in a random direction, so the line dissolves behind
 //            it into scatter (the user's design). Rolling into the player
@@ -7748,6 +8120,7 @@ public:
     Ayotochtli() : Enemy(320, 140, 320, {1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f}) {}
     const char* name()           const override { return "AYOTOCHTLI"; }
     bool        free_movement()  const override { return true; }   // its own slow rolls are the openings
+    bool        winding_up()     const override { return !rolling && t >= stand_t() - 2.0f * STEP; }   // guard in
     int         breath_frame()   const override { return 1; }      // hunched into its shell
     float       fire_interval()  const override { return 0.05f; }  // the wake and the bursts
     bool        four_views()     const override { return true; }
@@ -8262,6 +8635,7 @@ class Dingbat : public Enemy {
     float perch_t() const { return ENRAGED ? 1.1f : 1.6f; }
 public:
     Dingbat() : Enemy(320, 120, 420, {1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f}) {}
+    bool        free_movement() const override { return true; }   // its glides at full speed: held back, it slid on through its perch
     const char* name()          const override { return "DINGBAT"; }
     float       fire_interval() const override { return 0.05f; }   // reflections and glide drops, as they come
     // The pose shows the moment it perches (the tell); the catch opens
@@ -9089,11 +9463,13 @@ public:
 //             there flickering, then dart at the player one by one.
 // Phase 2 (half HP) -- the shooting star: every few seconds it streaks
 //   across the arena in a straight line, dropping embers all along its path
-//   (still unseen unless you're near -- its prints show the way); sparks and
+//   (it stops and shakes STREAK_WIND s first, aiming as it goes;
+//   still unseen unless you're near -- its prints show the way); sparks and
 //   wisps both come thicker.
 class Liderc : public Enemy {
     static constexpr float NEAR = 70.0f, FAR = 180.0f;    // fully seen within NEAR, gone past FAR (the user pulled it in from 110/300)
     float wander_t = 0.0f, wisp_t = 0.0f, star_t = 0.0f, ember_t = 0.0f;
+    static constexpr float STREAK_EVERY = 3.5f, STREAK_WIND = 0.35f;   // s between streaks; the last of it held still, shaking
     float tx = 320.0f, ty = 140.0f;
     bool  streaking = false;
     float sx0 = 0, sy0 = 0, sx1 = 0, sy1 = 0, st = 0.0f;
@@ -9121,6 +9497,8 @@ class Liderc : public Enemy {
 public:
     Liderc() : Enemy(320, 140, 550, {1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f}) {}
     const char* name()          const override { return "LIDERC"; }
+    bool        free_movement() const override { return ENRAGED; }   // its streaks at full speed
+    bool        winding_up()    const override { return ENRAGED && !streaking && star_t >= STREAK_EVERY - STREAK_WIND; }
     int         breath_frame()  const override { return 2; }       // flames flaring
     float       flap_phase()    const override { return streaking ? 0.5f : -1.0f; }   // the streak pose while it shoots across
     float       fire_interval() const override { return 0.05f; }   // wisps and embers on their own clocks
@@ -9148,6 +9526,17 @@ public:
             if (k >= 1.0f) { streaking = false; star_t = 0.0f; }
             return;
         }
+        if (ENRAGED && (star_t += dt) >= STREAK_EVERY) {
+            // A shooting star: from where it is, straight across past the
+            // player's side of the arena to the far side.
+            streaking = true; st = 0.0f; ember_t = 0.0f;
+            sx0 = x; sy0 = y;
+            float a = aim_at(x, y, px, py) + (ernd() * 2.0f - 1.0f) * 0.6f;
+            sx1 = fminf(fmaxf(x + cosf(a) * 420.0f, 60.0f), ARENA_W - 60.0f);
+            sy1 = fminf(fmaxf(y + sinf(a) * 420.0f, ARENA_TOP + 50.0f), 300.0f);
+            return;
+        }
+        if (winding_up()) return;                                // still, shaking: the streak is coming
         // Drifting from spot to spot, slow and wavering.
         wander_t += dt;
         float dx = tx - x, dy = ty - y, d = hypotf(dx, dy);
@@ -9158,15 +9547,6 @@ public:
         } else {
             x += dx / d * 55.0f * dt + 12.0f * sinf(wisp_t * 3.0f) * dt;
             y += dy / d * 55.0f * dt;
-        }
-        if (ENRAGED && (star_t += dt) >= 3.5f) {
-            // A shooting star: from where it is, straight across past the
-            // player's side of the arena to the far side.
-            streaking = true; st = 0.0f; ember_t = 0.0f;
-            sx0 = x; sy0 = y;
-            float a = aim_at(x, y, px, py) + (ernd() * 2.0f - 1.0f) * 0.6f;
-            sx1 = fminf(fmaxf(x + cosf(a) * 420.0f, 60.0f), ARENA_W - 60.0f);
-            sy1 = fminf(fmaxf(y + sinf(a) * 420.0f, ARENA_TOP + 50.0f), 300.0f);
         }
     }
     int fire(float px, float py, BulletSpawn out[], int) override {
@@ -9231,8 +9611,9 @@ public:
 //                cross for HINT_T s first (the user: a hint before they
 //                appear), then a big blob lands there and just SITS a few
 //                seconds -- don't step in them.
-// Phase 2 (half HP) -- it LUNGES (the user, 2026-11-09): a pause, then a
-//   quick dash to where the player was as it set off (never off screen, its
+// Phase 2 (half HP) -- it LUNGES (the user, 2026-11-09): a pause, shaking
+//   through its last SHAKE_T s, then a quick dash to where the player
+//   was as it set off (never off screen, its
 //   body hurting all the way); landing, it spits the glue cone (25) and
 //   marks a ring of 8 X's 70 px round the player plus one on them, landing
 //   as droppings. Each lunge leaves a TRAIL of shots on its track that sit
@@ -9263,7 +9644,8 @@ class BesRap : public Enemy {
     // Phase 2's lunge cycle (the user): a pause, then a quick dash to where
     // the player was when it set off; landing, the glue cone and a ring of
     // X's round the player (and one on them).
-    static constexpr float LUNGE_SPEED = 560.0f, LUNGE_PAUSE = 1.3f, RING_R = 70.0f;
+    static constexpr float LUNGE_SPEED = 560.0f, LUNGE_PAUSE = 1.3f, SHAKE_T = 0.6f, RING_R = 70.0f;
+    static constexpr float CLEAR = 80.0f;                       // no spit with the player this near its mouth
     static constexpr float TRAIL_LIFE = 1.4f;                   // a trail shot sits this long, fading at the end
     static constexpr int   RING_N = 8;
     float lunge_wait = 0.6f, ltx = 0.0f, lty = 0.0f;
@@ -9279,6 +9661,7 @@ class BesRap : public Enemy {
     // (-4, -7); landing a lunge (phase 2) it's the resting teeth row, art px
     // (20, 14): (-1, -15).
     int spit(float px, float py, float ox, float oy, BulletSpawn out[]) const {
+        if (hypotf(px - x - ox, py - y - oy) < CLEAR) return 0;   // never point-blank
         int m = ENRAGED ? 25 : 19;
         return glue_spit(x + ox, y + oy, px, py, m, out, m);
     }
@@ -9287,6 +9670,7 @@ public:
     const char* name()          const override { return "BES RAP"; }
     int         breath_frame()  const override { return 2; }       // head lunges, jaw drops
     bool        free_movement() const override { return ENRAGED; }  // phase 2's lunges: the user's dash
+    bool        winding_up()    const override { return ENRAGED && !lunging && lunge_wait <= SHAKE_T; }
     float       flap_phase()    const override { return lunging ? 0.0f : -1.0f; }   // the lunge pose, held through the dash
     float       fire_interval() const override { return 0.05f; }   // droppings on their own clock; a trail shot each tick of a lunge (~28 px apart)
     int telegraphs(TeleLine out[], int max) const override {
@@ -9366,10 +9750,7 @@ public:
             spots[i] = spots[--nspot];
         }
         if (lunging) {                                           // the trail: a shot left at its feet, sitting, then fading
-            BulletSpawn b = mk(0.0f, 0.0f, 4.0f, 5.0f);
-            b.from = true; b.ox = x; b.oy = y + 30.0f;
-            b.life = TRAIL_LIFE; b.fade_out = true; b.behind = true;
-            out[n++] = b;
+            out[n++] = trail_shot(x, y + 30.0f, 4.0f, TRAIL_LIFE);
         }
         return n;
     }
@@ -9403,7 +9784,7 @@ public:
 // Phase 2 (half HP) -- it flies: hovering in the upper arena, drifting at the
 //   player at DRIFT_V (never nearer than DRIFT_NEAR, never below DRIFT_LOW),
 //   and screams from its beak every RING_EVERY s (a ring of 20 at 95). Every
-//   HOVER_REST s the CLUB DIVE (the user, 2026-11-09): it shivers DIVE_WIND s
+//   HOVER_REST s the CLUB DIVE (the user, 2026-11-09): it shakes DIVE_WIND s
 //   (the warning), swoops at DIVE_V to CHASE_NEAR px off them, then CHASES
 //   straight at them for CHASE_T s at CHASE_V -- faster than walking (160),
 //   slower than a sprint (250): only sprinting gets away; its body (the
@@ -9432,11 +9813,11 @@ class Makalala : public Enemy {
     float rattle_clock = 0.0f;
     float ro[4] = {}, ra[2] = {};            // the two streams' origins and aims, fixed at landing
     float hx = HOVER_X, hy = HOVER_Y;        // phase 2: where it hovers, drifting
-    // Phase 2's dive: D_NONE hovering, D_WIND shivering, D_DIVE swooping in,
+    // Phase 2's dive: D_NONE hovering, D_WIND shaking, D_DIVE swooping in,
     // D_CHASE after them (rattling), D_BACK up.
     enum { D_NONE, D_WIND, D_DIVE, D_CHASE, D_BACK };
     int   dive = D_NONE;
-    float dive_t = 0.0f, wx0 = 0.0f, flick_clock = 0.0f, cdx = 0.0f, cdy = 1.0f;
+    float dive_t = 0.0f, flick_clock = 0.0f, cdx = 0.0f, cdy = 1.0f;
     int   flick_due = 0;
     bool  hovering = false;
     float rest = 0.0f;                       // hovering this long
@@ -9467,6 +9848,7 @@ public:
     int         move_facing()    const override { return ENRAGED ? fly_face : -1; }   // planted: toward the player
     bool        four_views()     const override { return true; }
     bool        free_movement()  const override { return ENRAGED; }   // phase 2's dive: the user's
+    bool        winding_up()     const override { return ENRAGED && dive == D_WIND; }
     float       fire_interval()  const override { return 0.05f; }   // everything on its own clocks
     // Phase 2 is FLOWN, a wingbeat per 1.04 s (4 poses at 260 ms).
     float flap_phase() const override { return ENRAGED ? fmodf(bob / 1.04f, 1.0f) : -1.0f; }
@@ -9508,9 +9890,8 @@ public:
                 if (gd <= st) { x = tx; y = ty; return true; }
                 x += gx / gd * st; y += gy / gd * st; return false;
             };
-            if (dive == D_WIND) {                                // shivering in place: a 2 px buzz
-                x = wx0 + ((int)(dive_t * 40.0f) % 2 ? 2.0f : -2.0f);
-                if (dive_t >= DIVE_WIND) { x = wx0; dive = D_DIVE; dive_t = 0.0f; }
+            if (dive == D_WIND) {                                // shaking in place (winding_up)
+                if (dive_t >= DIVE_WIND) { dive = D_DIVE; dive_t = 0.0f; }
             } else if (dive == D_DIVE || dive == D_CHASE) {      // in fast to just off them, then straight at them
                 float gx = px - x, gy = py - y, gd = hypotf(gx, gy);
                 if (dive == D_DIVE && gd <= CHASE_NEAR) { dive = D_CHASE; dive_t = 0.0f; flick_clock = 0.0f; }
@@ -9529,9 +9910,9 @@ public:
         }
         x = hx; y = hy + 4.0f * sinf(bob * 3.0f);
         ring_t += dt;
-        if ((rest += dt) >= HOVER_REST) {                        // rested: it shivers, and comes after them
+        if ((rest += dt) >= HOVER_REST) {                        // rested: it shakes, and comes after them
             rest = 0.0f;
-            dive = D_WIND; dive_t = 0.0f; wx0 = x;
+            dive = D_WIND; dive_t = 0.0f;
         }
     }
     int fire(float px, float py, BulletSpawn out[], int max) override {
@@ -10762,9 +11143,10 @@ public:
 //   Bite   -- jaws widest (frame 2): BITE_DIRS scratches all round. Find the gap.
 //   Tail   -- settling (frame 4): a whip of shots off its tail's tip, swept
 //             across the player and curving. Step round it.
-//   Pounce -- every POUNCE_LOOPS loops, one loop long: it crouches, then leaps at where the player
-//             stood (the next one back up top), landing with a ring of shots
-//             with GAPS gaps. Its crouch is the warning, leaning left or right
+//   Pounce -- every POUNCE_LOOPS loops, one loop long: it crouches, shaking, then leaps at where
+//             the player stands as it leaves the ground (the next one back
+//             up top, no shake), landing with a ring of shots with four
+//             gaps (Pounce). Its crouch is the warning, leaning left or right
 //             the way it will jump (the user: sprite poses, no jump lines).
 //             Move off, then slip through a gap.
 // Phase 2 (half HP): scratches CURVE, the left paw's one way and the right
@@ -10774,46 +11156,25 @@ class Ugjuknarpak : public Enemy {
     static constexpr float SPEED = 118.0f;
     static constexpr int   SWIPE_N = 3, BITE_DIRS = 10;
     static constexpr float SWIPE_FAN = 0.3f, CURVE = 0.45f;   // rad between a swipe's scratches; phase 2's curve, rad/s
-    static constexpr float POSE_T = 0.26f;
-    static constexpr float CROUCH_T = 2 * POSE_T, LEAP_T = 2 * POSE_T, LAND_T = POSE_T;   // one idle loop in all
-    static constexpr float LEAP_MAX = 260.0f, LOW_Y = 290.0f;
     static constexpr float LEAN_MIN = 40.0f;                  // a jump this far sideways leans that way
-    static constexpr int   RING = 32, GAPS = 4, GAP_W = 3;
     static constexpr int   WHIP_N = 14;
     static constexpr float WHIP_EVERY = 0.035f, WHIP_SWEEP = 0.8f, WHIP_CURVE = 0.5f;
     static constexpr float CLEAR = 80.0f;                     // no shot starts this near the player
-    enum State { STAND, CROUCH, LEAP, LAND };
-    State state = STAND;
-    float t = 0.0f, x0 = 0.0f, y0 = 0.0f, tx = 320.0f, ty = 130.0f;
+    Pounce pounce{ 80.0f, ARENA_TOP + 70.0f, 290.0f, 260.0f };   // lands 80 px in, no lower than 290; leaps 260 px at most
     int   loops = 0, whip_left = 0, whip_side = 1;
-    bool  at_player = false, landed = false;
+    bool  landed = false, second = false;
     float whip_t = 0.0f, whip_a = 0.0f;
 
     void at(float fx, float fy, float* ox, float* oy) const {   // art px (64x65, drawn 2x about its middle) -> screen
         *ox = x + (fx - 32.0f) * 2.0f; *oy = y + (fy - 32.5f) * 2.0f;
     }
-    void tail(float* ox, float* oy) const { at(state == LAND ? 13.0f : 5.0f, state == LAND ? 44.0f : 47.0f, ox, oy); }
+    void tail(float* ox, float* oy) const { at(pounce.state == Pounce::LAND ? 13.0f : 5.0f, pounce.state == Pounce::LAND ? 44.0f : 47.0f, ox, oy); }
     int pounce_loops() const { return ENRAGED ? 1 : 2; }       // loops stood between pounces
     void start_whip(float px, float py) {
         float ox, oy;
         tail(&ox, &oy);
         whip_left = WHIP_N; whip_t = 0.0f; whip_side = -whip_side;
         whip_a = aim_at(ox, oy, px, py);                       // latched: the sweep passes over where they stood
-    }
-    void start_pounce(float px, float py) {
-        state = CROUCH; t = 0.0f; loops = 0; at_player = !at_player;
-        x0 = x; y0 = y;
-        if (at_player) {
-            float dx = px - x, dy = py - y, d = hypotf(dx, dy) + 1e-3f, k = fminf(LEAP_MAX, d) / d;
-            tx = x + dx * k; ty = y + dy * k;
-        } else {
-            for (int i = 0; i < 12; i++) {                     // back up top, somewhere else
-                tx = 90.0f + ernd() * (ARENA_W - 180.0f); ty = ARENA_TOP + 70.0f + ernd() * 50.0f;
-                if (hypotf(tx - x, ty - y) > 120.0f && hypotf(tx - px, ty - py) > 160.0f) break;
-            }
-        }
-        tx = fminf(fmaxf(tx, 80.0f), ARENA_W - 80.0f);
-        ty = fminf(fmaxf(ty, ARENA_TOP + 70.0f), LOW_Y);
     }
 public:
     Ugjuknarpak() : Enemy(320, 130, 650, {1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f}) {}
@@ -10823,35 +11184,23 @@ public:
     bool        free_movement() const override { return true; }    // its pounces at full speed
     // The pounce sheet's side: its crouch leans the way it will jump.
     int         move_facing()   const override {
-        return state == STAND || fabsf(tx - x0) < LEAN_MIN ? FACE_DOWN : tx > x0 ? FACE_RIGHT : FACE_LEFT;
+        return pounce.standing() || fabsf(pounce.tx - pounce.x0) < LEAN_MIN ? FACE_DOWN : pounce.tx > pounce.x0 ? FACE_RIGHT : FACE_LEFT;
     }
-    bool        alt_pose()      const override { return state != STAND; }
-    int         anim_frame()    const override {
-        return state == STAND ? -1 : state == CROUCH ? 0 : state == LEAP ? (t < POSE_T ? 1 : 2) : 3;
-    }
+    bool        winding_up()    const override { return pounce.winding_up(); }
+    bool        alt_pose()      const override { return !pounce.standing(); }
+    int         anim_frame()    const override { return pounce.frame(); }
     void update(float dt, float px, float py) override {
-        t += dt; whip_t += dt;
-        if (state == CROUCH && t >= CROUCH_T) { state = LEAP; t = 0.0f; }
-        else if (state == LEAP) {
-            float k = fminf(t / LEAP_T, 1.0f), e = k * k * (3.0f - 2.0f * k);
-            x = x0 + (tx - x0) * e; y = y0 + (ty - y0) * e;
-            if (k >= 1.0f) { state = LAND; t = 0.0f; landed = true; if (ENRAGED) start_whip(px, py); }
-        }
-        else if (state == LAND && t >= LAND_T - 0.04f) { state = STAND; t = 0.0f; }   // just before the next loop's frame 0
+        whip_t += dt;
+        if (ENRAGED && !second) { second = true; loops = 0; }       // a whole loop stood before its first pounce there
+        if (pounce.update(dt, &x, &y, px, py)) { landed = true; if (ENRAGED) start_whip(px, py); }
     }
     int fire(float px, float py, BulletSpawn out[], int max) override {
         int n = 0;
         if (landed) {                                          // the ring, from its feet, gaps turned at random
             landed = false;
-            float ox, oy, a0 = ernd() * TAU;
+            float ox, oy;
             at(32.0f, 60.0f, &ox, &oy);
-            if (hypotf(px - ox, py - oy) >= CLEAR)
-                for (int i = 0; i < RING && n < max; i++) {
-                    if (i % (RING / GAPS) < GAP_W) continue;
-                    BulletSpawn b = mk(a0 + i * (TAU / RING), SPEED, 3.0f, 5.0f);
-                    b.from = true; b.ox = ox; b.oy = oy;
-                    out[n++] = b;
-                }
+            n += Pounce::landing_ring(ox, oy, px, py, CLEAR, SPEED, out, max);
         }
         while (whip_left > 0 && whip_t >= WHIP_EVERY && n < max) {
             whip_t -= WHIP_EVERY;
@@ -10867,8 +11216,8 @@ public:
         return n;
     }
     int on_idle_frame(int frame, float px, float py, BulletSpawn out[], int max) override {
-        if (state != STAND) return 0;
-        if (frame == 0 && loops >= pounce_loops()) { start_pounce(px, py); return 0; }
+        if (!pounce.standing()) return 0;
+        if (frame == 0 && loops >= pounce_loops()) { loops = 0; pounce.start(x, y, px, py); return 0; }
         if (frame == 4) { loops++; if (!ENRAGED) start_whip(px, py); return 0; }
         if (frame != 1 && frame != 3) return 0;
         // A paw up: a fan of scratches raked at the player.
@@ -10882,7 +11231,7 @@ public:
     }
     int breathe(float px, float py, BulletSpawn out[], int max) override {
         // The bite: scratches burst from its jaws all round, set between the swipe's.
-        if (state != STAND) return 0;
+        if (!pounce.standing()) return 0;
         float ox, oy;
         at(31.0f, 26.0f, &ox, &oy);
         if (hypotf(px - ox, py - oy) < CLEAR) return 0;
@@ -10894,47 +11243,81 @@ public:
     }
 };
 
-// Bes kotak, the Jah Hut "box spirit" (A Book of Creatures): a river spirit
-// of the muddy hollows that weighs divers down into the mud until they
-// drown. UPPER tier, 660 HP, lid-gold bullets. BIG sheet: a BLOCKY floating
-// wooden box with a lid, glowing square eyes and block arms (frame 2 the
-// lid lifts off, the mouth slot gapes). It never moves. Every shot leaves
-// from the part of it that makes it (the user): out of the open box, or
-// dropped from its bottom. BOXES all the way: its shots fly in square
-// formations. Every shot goes at about one pace, SPEED.
-// Phase 1:
-//   Lid    -- as the lid lifts (idle frame 2): BOX_N spinning BOXES burst out
-//             of the open box all round -- each a hollow square of 12 shots,
-//             opening out of a single point as it flies, turning as it goes
-//             -- one of them straight at the player.
-//   Sink   -- every SINK_EVERY s it drops a heavy BLOCK from its bottom: a
-//             solid 3x3 square, turning slowly, that HOMES on the player for
-//             HOME_T s (the user) -- the weight that drags divers down.
-// Phase 2 (half HP): twelve boxes, every other one turning the other way;
-//   two blocks at a time, either side of the player.
+// Bes kotak, the Jah Hut "box spirit" (A Book of Creatures,
+// abookofcreatures.com/2020/11/23/bes-kotak): "box-like in appearance", "a
+// river spirit that lives in the muddy hollows of rivers". When someone dives
+// in after fish it "presses or sits on that person, causing them to become
+// heavy, sink into the mud, and drown". UPPER tier, 660 HP, eye-gold bullets.
+// 56x53 drawn 2x, front only (the user, 2026-12-12): a floating wooden box
+// with a lid, glowing eyes and stubby hands. Every shot leaves from the part
+// of it that makes it (the user). The sit and the mud's weight are the
+// page's; the boxes, the blocks and throwing the mud are made up.
+// BOXES all the way: its gold shots fly in square formations, all at SPEED.
+// Phase 1 -- it floats in place (one idle loop is 1.3 s):
+//   Lid    -- as the lid lifts (frame 2): BOXES1 hollow spinning squares of 12
+//             burst out of the open box all round, one straight at the player.
+//             Slip between them.
+//   Sink   -- as the lid slams shut (frame 3) it knocks a heavy BLOCK out of
+//             its bottom: a solid 3x3 that HOMES for HOME_T s (the user).
+//             Sidestep it late.
+//   Mud    -- mouth gaping (frame 4): the glue cone (glue_spit; the user,
+//             2026-12-12: both phases) -- a hit is a crawl, and the next block
+//             is already coming.
+// Phase 2 (half HP) -- it SITS ON YOU (the user, 2026-12-12), over and over:
+//   STANDS loops of twelve boxes, every other one turning the other way, and
+//     blocks in pairs, with mud in the first loop only;
+//   Sit    -- one loop long: it heaves up, SHAKING (the warning; the user), then
+//             glides to where the player stands as it sets off, and drops: a
+//             ring with four gaps (Pounce). The next sit goes back up top, no
+//             shake. No other shots
+//             leave while it's up. Move off, then through a gap.
+// IN SYNC (the user, 2026-12-12): every volley leaves on its pose, one a loop,
+//   in both phases -- nothing here fires on a clock of its own.
+// Fairness: phase 2's mud is gone in MUD_LIFE s, so its glue has worn off
+//   before the box comes over.
 class BesKotak : public Enemy {
     static constexpr float SPEED = 100.0f, FORM_T = 0.6f, BOX_H = 18.0f, HOME_T = 4.0f;   // HOME_T: the user wanted the homing longer (was 2)
-    float sink_t = 0.0f;
+    static constexpr int   BOXES1 = 8, BOXES2 = 12;
+    static constexpr int   MUD_N = 15, MUD_RGB = 0x967448;    // its own light brown, apart from the gold shots
+    static constexpr float MUD_LIFE = 1.6f;
+    static constexpr int   STANDS = 3;                        // idle loops between sits
+    static constexpr float CLEAR = 80.0f, NEAR = 45.0f;       // no mud or ring starts within CLEAR of the player; no box or block within NEAR
+    static constexpr float SIDE = 60.0f;                      // it keeps this far inside the arena
+    Pounce sit{ SIDE, ARENA_TOP + SIDE, ARENA_H - SIDE, 0.0f };   // anywhere in the arena, from anywhere
+    int   loops = 0;
+    bool  landed = false, second = false;
 
-    float sink_every() const { return ENRAGED ? 1.1f : 1.4f; }
-    void at(float fx, float fy, float* ox, float* oy) const {   // art px (98x65, drawn 2x about its middle) -> screen
-        *ox = x + (fx - 49.0f) * 2.0f; *oy = y + (fy - 32.5f) * 2.0f;
+    void at(float fx, float fy, float* ox, float* oy) const {   // art px (56x53, drawn 2x about its middle) -> screen
+        *ox = x + (fx - 28.0f) * 2.0f; *oy = y + (fy - 26.5f) * 2.0f;
     }
 public:
     BesKotak() : Enemy(320, 130, 660, {1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f}) {}
     const char* name()          const override { return "BES KOTAK"; }
     int         breath_frame()  const override { return 2; }       // the lid lifting off
-    float       fire_interval() const override { return 0.05f; }   // the blocks on their own clock
-    void update(float dt, float, float) override { sink_t += dt; }
+    float       fire_interval() const override { return 0.02f; }   // the ring, the moment it lands
+    bool        free_movement() const override { return true; }    // the sit at full speed (the user)
+    bool        alt_pose()      const override { return !sit.standing(); }
+    bool        winding_up()    const override { return sit.winding_up(); }
+    int         anim_frame()    const override { return sit.frame(); }   // the sit sheet: arms up, lifted, dropping, landed
+    void update(float dt, float px, float py) override {
+        if (ENRAGED && !second) { second = true; loops = 0; }       // the whole run of loops before its first sit
+        if (sit.update(dt, &x, &y, px, py)) landed = true;
+    }
     int fire(float px, float py, BulletSpawn out[], int max) override {
-        if (sink_t < sink_every() || max < 18) return 0;
-        sink_t = 0.0f;
+        if (!landed) return 0;                                      // the ring, gaps turned at random
+        landed = false;
+        float ox, oy;
+        at(28.0f, 52.0f, &ox, &oy);                                 // its bottom
+        return Pounce::landing_ring(ox, oy, px, py, CLEAR, SPEED, out, max);
+    }
+    int sink(float px, float py, BulletSpawn out[], int max) const {
         // A heavy block from its bottom: a solid 3x3, turning slowly, at the player.
         static float bx[9], by[9];
         for (int k = 0; k < 9; k++) { bx[k] = (k % 3 - 1) * 11.0f; by[k] = (k / 3 - 1) * 11.0f; }
         bx[4] = 0.01f;                                              // the middle one: just off centre, so it has a heading
         float ox, oy;
-        at(49.0f, 46.0f, &ox, &oy);
+        at(28.0f, 52.0f, &ox, &oy);
+        if (max < 18 || hypotf(px - ox, py - oy) < NEAR) return 0;
         float a = aim_at(ox, oy, px, py);
         int n = 0;
         if (!ENRAGED) n += shape_shots(ox, oy, a, SPEED, 0.6f, FORM_T, bx, by, 9, out);
@@ -10942,8 +11325,26 @@ public:
         for (int k = 0; k < n; k++) { out[k].homing = true; out[k].homing_timer = HOME_T; }   // it HOMES (the user), for a while
         return n;
     }
+    int on_idle_frame(int frame, float px, float py, BulletSpawn out[], int max) override {
+        if (!sit.standing()) return 0;
+        if (frame == 0 && ENRAGED && loops >= STANDS) { loops = 0; sit.start(x, y, px, py); return 0; }
+        if (frame == 3) return sink(px, py, out, max);             // the lid slammed shut
+        if (frame != 4) return 0;
+        bool mud = !ENRAGED || loops == 0;
+        loops++;
+        float ox, oy;
+        at(28.0f, 41.0f, &ox, &oy);                                 // its mouth
+        if (!mud || hypotf(px - ox, py - oy) < CLEAR) return 0;
+        int n = glue_spit(ox, oy, px, py, MUD_N, out, max);
+        for (int k = 0; k < n; k++) {
+            out[k].color = MUD_RGB;
+            if (ENRAGED) { out[k].life = MUD_LIFE; out[k].fade_out = true; }
+        }
+        return n;
+    }
     int breathe(float px, float py, BulletSpawn out[], int max) override {
         // The lid: hollow spinning boxes burst out of the open box all round.
+        if (!sit.standing()) return 0;
         static float qx[12], qy[12];
         static const float T[4] = { -1.0f, -1.0f / 3.0f, 1.0f / 3.0f, 1.0f };
         for (int k = 0; k < 3; k++) {                               // round the square: top, right, bottom, left
@@ -10953,110 +11354,126 @@ public:
             qx[9 + k] = -BOX_H;            qy[9 + k] = -T[k] * BOX_H;
         }
         float ox, oy;
-        at(49.0f, 19.0f, &ox, &oy);
+        at(28.0f, 23.0f, &ox, &oy);                                  // the gap under the lid
+        if (hypotf(px - ox, py - oy) < NEAR) return 0;
         float a = aim_at(ox, oy, px, py);
-        int n = 0, boxes = ENRAGED ? 12 : 8;
+        int n = 0, boxes = ENRAGED ? BOXES2 : BOXES1;
         for (int k = 0; k < boxes && n + 12 <= max; k++)
             n += shape_shots(ox, oy, a + k * (TAU / boxes), SPEED, (ENRAGED && (k & 1)) ? -1.0f : 1.0f, FORM_T, qx, qy, 12, out + n);
         return n;
     }
 };
 
-// The ieltxu of Gernika's caves and wells (A Book of Creatures): a Basque
-// trickster spirit that leads travellers astray at night, seen as a bird
-// shooting flames from its mouth -- in the dark, only its fire. UPPER tier,
-// 680 HP, flame-orange bullets. MEDIUM sheet: a near-black night bird; ALT
-// sheet 81_ieltxu_fire, the same bird LIT, breathing fire (0 drawing breath,
-// 1 the jet from its beak, 2 trailing off).
+// The ieltxu of Gernika's caves and wells (A Book of Creatures,
+// abookofcreatures.com/2020/05/18/ieltxu): a Basque spirit, "a bird shooting
+// flames from its mouth"; "at night only its burning fire is seen". Its
+// appearances are "sudden and terrifying", but it is "merely mischievous": it
+// "enjoys leading people astray", then returns them "to where they started".
+// UPPER tier, 680 HP, flame-orange bullets. 53x35 drawn 2x, front only, its
+// sheet always LIT: 0-4 the breath, 5-6 the heat. The lights' darts, the heat and the crossing are made up.
 // The user's design: it's DARK -- unseen (the player's shots go where they
 // face) -- and only LIGHTS UP when it breathes fire, or when the player comes
 // close... and close is exactly where not to be (the user: it's meant NOT
-// to be approached): within NEAR px its heat bursts out round it, ring
-// after ring, fast. It flits about at random round a spot that drifts on
+// to be approached). It flits about at random round a spot that drifts on
 // its own -- but it breathes fire from that spot.
 // Every shot leaves from the part of it that makes it (the user): its beak,
-// its burning body.
-// Phase 1:
-//   Fire  -- every BREATH_EVERY s it lights up, draws breath (DRAW_T s, the
-//            warning) and SPEWS fireballs from its beak at where the player
-//            was for JET_T s -- tons, spraying wide: the part to dodge
-//            (the user).
-//   Heat  -- while the player is within NEAR px it's lit and bursts rings of
-//            20 embers round itself every HEAT_EVERY s -- keep away.
-// Phase 2 (half HP): it spews thicker and wider, and breathes more often.
+// its burning wingtips, its body.
+// IN SYNC (the user, 2026-12-12): one clock, POSE_T a pose, turns its poses
+// and lets its shots go. A wingbeat is 4 poses (1.04 s), a breath 5 (1.3 s).
+// Phase 1 -- BEATS1 wingbeats in the dark, then a breath (4.42 s in all):
+//   Lights -- FALSE LIGHTS (the user, 2026-12-12): as its wings come down
+//             (beat pose 2) LIGHTS feathers fall burning from each wing, hang,
+//             then dart at the player one after another. They show the way it
+//             flew. Sidestep them late.
+//   Fire   -- it lights up and draws breath (poses 0 and 1, the warning), then
+//             SPEWS fireballs from its beak (2 and 3) at where the player was
+//             as it lit: tons, spraying wide, the part to dodge (the user).
+//   Heat   -- while the player is within NEAR px it's lit, and each time its
+//             wings are thrown open (every 2nd pose, 0.52 s) two rings of 20
+//             embers burst off it. Keep away.
+// Phase 2 (half HP) -- the chase (the user, 2026-12-12): BEATS2 wingbeats
+//   across to the OTHER SIDE of the arena, its lights left hanging all along the
+//   way; as the fire leaves its beak they all dart at once. Lights from one
+//   side and fire from the other, the fire thicker and wider.
 class Ieltxu : public Enemy {
-    static constexpr float NEAR = 150.0f, HEAT_EVERY = 0.22f, SPEED = 110.0f;   // don't come close: dense heat, fast
-    static constexpr float DRAW_T = 0.35f, JET_T = 0.6f, TRAIL_T = 0.3f, SPEW_EVERY = 0.03f;
+    static constexpr float NEAR = 150.0f, SPEED = 110.0f;    // don't come close: dense heat, fast
+    static constexpr float POSE_T = 0.26f, SPEW_EVERY = 0.03f;
+    static constexpr int   BEAT_POSES = 4, BREATH_POSES = 5, BEATS1 = 3, BEATS2 = 2;
+    static constexpr int   DOWN = 2, JET = 2, JET_END = 4;   // the beat's wings-down pose; the breath's poses with its beak wide
+    static constexpr int   LIGHTS = 3;                       // a wing
+    static constexpr float HANG_T = 0.9f, LIGHT_STEP = 0.12f, LIGHT_SPEED = 150.0f, LIGHT_FAN = 0.16f;
+    static constexpr float CLEAR = 70.0f;                    // no light falls this near the player
     static constexpr float RING_R = 95.0f;   // it flits about within this of its drifting spot
-    static constexpr float DART_T = 0.45f, DART_SPEED = 170.0f;   // flitting about round its spot
+    static constexpr float DART_T = 0.45f;   // flitting about round its spot
+    static constexpr float SIDE_X = 150.0f;  // phase 2's two spots, this far in from each side
     float rcx = 320.0f, rcy = 150.0f, rtx = 320.0f, rty = 150.0f;   // its spot, drifting to (rtx, rty)
     float tx = 320.0f, ty = 150.0f;          // where the bird is darting to, round its spot
-    float breath_t = 0.0f, breath = -1.0f, spew_t = 0.0f, aim = 0.0f, bx = 0.0f, by = 0.0f;
-    float heat_t = 0.0f, dart_t = 0.0f;
-    bool  near = false;
-    int   breath_face = FACE_DOWN;
+    float pose_t = 0.0f, spew_t = 0.0f, aim = 0.0f, dart_t = 0.0f;
+    int   pose = 0, beat = 0;
+    bool  breathing = false, near = false, drop = false, flare = false;
 
-    float breath_every() const { return ENRAGED ? 2.2f : 3.0f; }
-    void at(float fx, float fy, float* ox, float* oy) const {   // art px (64x49, drawn 2x about its middle) -> screen
-        *ox = x + (fx - 32.0f) * 2.0f; *oy = y + (fy - 24.5f) * 2.0f;
+    int  beats() const { return ENRAGED ? BEATS2 : BEATS1; }
+    void at(float fx, float fy, float* ox, float* oy) const {   // art px (53x35, drawn 2x about its middle) -> screen
+        *ox = x + (fx - 26.5f) * 2.0f; *oy = y + (fy - 17.5f) * 2.0f;
     }
-    // Its beak, where the fire sheet's jet leaves it, facing `f`.
-    void beak(int f, float* ox, float* oy) const {
-        static const float FX[8] = { 40, 38, 36, 36, 34, 27, 27, 25 }, FY[8] = { 18, 17, 17, 15, 12, 15, 17, 17 };
-        int d = f == FACE_DOWN ? 0 : f == FACE_DOWN_RIGHT ? 1 : f == FACE_RIGHT ? 2 : f == FACE_UP_RIGHT ? 3
-              : f == FACE_UP ? 4 : f == FACE_UP_LEFT ? 5 : f == FACE_LEFT ? 6 : 7;
-        at(FX[d], FY[d], ox, oy);
+    void beak(float* ox, float* oy) const { at(26.5f, 10.0f, ox, oy); }
+    bool lit() const { return breathing || near; }
+    void new_spot() {
+        rty = ARENA_TOP + 110.0f + ernd() * (ENRAGED ? 60.0f : 120.0f);
+        if (ENRAGED) rtx = rcx < ARENA_W * 0.5f ? ARENA_W - SIDE_X : SIDE_X;   // across to the other side
+        else         rtx = 130.0f + ernd() * (ARENA_W - 260.0f);
     }
-    bool lit() const { return breath >= 0.0f || near; }
+    void next_pose(float px, float py) {
+        pose++;
+        if (!breathing && pose == BEAT_POSES) {
+            pose = 0;
+            if (++beat >= beats()) {                           // it lights up and draws breath -- on its spot (the user)
+                breathing = true; spew_t = 0.0f;
+                x = rcx; y = rcy;
+                float bx, by;
+                beak(&bx, &by);
+                aim = aim_at(bx, by, px, py);
+            }
+        } else if (breathing && pose == BREATH_POSES) {
+            breathing = false; pose = 0; beat = 0;
+            if (ENRAGED) new_spot();
+        }
+        if (!breathing && pose == DOWN) drop = true;
+        if (pose & 1) flare = true;
+    }
 public:
     Ieltxu() : Enemy(320, 150, 680, {1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f}) {}
     const char* name()          const override { return "IELTXU"; }
-    float       fire_interval() const override { return 0.02f; }   // all on its own clocks
+    float       fire_interval() const override { return 0.0f; }    // every shot waits on a pose
     float opacity(float, float) const override { return lit() ? 1.0f : 0.15f; }
-    bool  alt_pose()    const override { return lit(); }
-    int   anim_frame()  const override {                         // the breath plays the fire sheet 0-1-2
-        if (breath < 0.0f) return near ? 0 : -1;
-        return breath < DRAW_T ? 0 : breath < DRAW_T + JET_T ? 1 : 2;
-    }
-    int   move_facing() const override { return breath >= 0.0f ? breath_face : -1; }
+    int   anim_frame()  const override { return breathing ? pose : 5 + (pose & 1); }   // the pose clock: breath 0-4, heat 5-6
     void update(float dt, float px, float py) override {
         near = hypotf(px - x, py - y) < NEAR;
-        heat_t += dt;
-        // Its spot drifts about the upper arena on its own (holding still
-        // while it breathes)...
-        float dx = rtx - rcx, dy = rty - rcy, d = hypotf(dx, dy);
-        if (d < 4.0f) { rtx = 130.0f + ernd() * (ARENA_W - 260.0f); rty = ARENA_TOP + 110.0f + ernd() * 120.0f; }
-        else if (breath < 0.0f) { rcx += dx / d * 40.0f * dt; rcy += dy / d * 40.0f * dt; }
+        if (breathing && pose >= JET && pose < JET_END) spew_t += dt;
+        if ((pose_t += dt) >= POSE_T) { pose_t -= POSE_T; next_pose(px, py); }
+        if (breathing) return;                                 // it breathes from where it lit
+        // Its spot drifts about the upper arena on its own -- in phase 2, straight across it...
+        float dx = rtx - rcx, dy = rty - rcy, d = hypotf(dx, dy), pace = ENRAGED ? 170.0f : 40.0f;
+        if (d >= 4.0f) { float st = fminf(pace * dt, d); rcx += dx / d * st; rcy += dy / d * st; }
+        else if (!ENRAGED) new_spot();
         // ...and the bird flits about round it at random (the user): quick
         // darts to new spots, a new one every DART_T s or so.
-        if (breath < 0.0f) {
-            float ex = tx - x, ey = ty - y, ed = hypotf(ex, ey);
-            dart_t -= dt;
-            if (ed < 4.0f || dart_t <= 0.0f || hypotf(tx - rcx, ty - rcy) > RING_R - 25.0f) {
-                float a = ernd() * TAU, r = ernd() * (RING_R - 30.0f);
-                tx = rcx + cosf(a) * r; ty = rcy + sinf(a) * r;
-                dart_t = DART_T * (0.5f + ernd());
-            } else { float st = fminf(DART_SPEED * dt, ed); x += ex / ed * st; y += ey / ed * st; }
-            if ((breath_t += dt) >= breath_every()) {           // it lights up and draws breath -- on its spot (the user)
-                x = rcx; y = rcy;
-                breath_t = 0.0f; breath = 0.0f; spew_t = 0.0f;
-                breath_face = facing_toward(px - x, py - y);
-                beak(breath_face, &bx, &by);
-                aim = aim_at(bx, by, px, py);
-            }
-        } else {
-            breath += dt;
-            if (breath >= DRAW_T) spew_t += dt;
-            if (breath >= DRAW_T + JET_T + TRAIL_T) breath = -1.0f;
-        }
+        float ex = tx - x, ey = ty - y, ed = hypotf(ex, ey);
+        dart_t -= dt;
+        if (ed < 4.0f || dart_t <= 0.0f || hypotf(tx - rcx, ty - rcy) > RING_R - 25.0f) {
+            float a = ernd() * TAU, r = ernd() * (RING_R - 30.0f);
+            tx = rcx + cosf(a) * r; ty = rcy + sinf(a) * r;
+            dart_t = DART_T * (0.5f + ernd());
+        } else { float st = fminf((ENRAGED ? 300.0f : 170.0f) * dt, ed); x += ex / ed * st; y += ey / ed * st; }
     }
     int fire(float px, float py, BulletSpawn out[], int max) override {
         int n = 0;
         // The fire: TONS of fireballs spewed from its beak at where the
         // player was, spraying wide -- the part to dodge (the user).
         int per = ENRAGED ? 3 : 2;
-        float spread = ENRAGED ? 0.9f : 0.55f;
-        while (breath >= DRAW_T && breath < DRAW_T + JET_T && spew_t >= SPEW_EVERY && n + per <= max) {
+        float spread = ENRAGED ? 0.9f : 0.55f, bx, by;
+        beak(&bx, &by);
+        while (breathing && pose >= JET && pose < JET_END && spew_t >= SPEW_EVERY && n + per <= max) {
             spew_t -= SPEW_EVERY;
             for (int k = 0; k < per; k++) {
                 BulletSpawn b = mk(aim + (ernd() * 2.0f - 1.0f) * spread, SPEED, 3.0f, 5.0f);
@@ -11064,88 +11481,123 @@ public:
                 out[n++] = b;
             }
         }
-        if (near && heat_t >= HEAT_EVERY && n + 20 <= max) {      // too close: its heat bursts out, ring after ring
-            heat_t = 0.0f;
+        if (drop) {                                            // the false lights, off its wings' burning feathers
+            drop = false;
+            float to_jet = (BEAT_POSES - pose + (beats() - 1 - beat) * BEAT_POSES + JET) * POSE_T;   // until its beak opens
+            for (int w = 0; w < 2; w++)
+                for (int k = 0; k < LIGHTS && n < max; k++) {
+                    float ox, oy;
+                    at(w ? 48.0f - k * 5.0f : 5.0f + k * 5.0f, 22.0f, &ox, &oy);
+                    if (hypotf(px - ox, py - oy) < CLEAR) continue;
+                    BulletSpawn b = mk(0.0f, 0.0f, 3.5f, 5.0f);
+                    b.from = true; b.ox = ox; b.oy = oy;
+                    b.delay = ENRAGED ? fmaxf(to_jet, POSE_T) : HANG_T + (w * LIGHTS + k) * LIGHT_STEP;
+                    b.launch_speed = LIGHT_SPEED;
+                    b.launch_off = ENRAGED ? (k - (LIGHTS - 1) * 0.5f) * LIGHT_FAN : 0.0f;
+                    b.flash_in = true;
+                    out[n++] = b;
+                }
+        }
+        if (flare) {                                           // too close: its heat bursts out as its wings fly open
+            flare = false;
             float turn = ernd() * TAU;
-            for (int i = 0; i < 20; i++) out[n++] = mk(turn + i * (TAU / 20), SPEED * 1.3f, 3.0f, 5.0f);
+            for (int i = 0; near && i < 40 && n < max; i++)
+                out[n++] = mk(turn + i * (TAU / 40), (i & 1) ? SPEED : SPEED * 1.4f, 3.0f, 5.0f);
         }
         return n;
     }
 };
 
-// The nadubi of western Arnhem Land (A Book of Creatures; Kunwinjku rock
-// art): malevolent spirits with barbs growing from their elbows and knees,
-// which they SHOOT into people to kill them. UPPER tier, 700 HP, bone-pale
-// bullets. BIG sheet: a gaunt dark-ochre spirit crawling like a spider,
-// long bone barbs off its elbows, knees and spine (frame 2 reared, crest
-// flared -- the launch); flap = 82_nadubi_crawl when the art lands, played
-// as it scuttles. Every shot leaves from the part of it that makes it (the
-// user): the tips of its barbs. DEMONIC IMAGERY AND SCRATCHES (the user):
-// its shots are claw scratches and sigils. Every shot goes at one pace.
-// SCRATCHES ONLY, like MAGIC (the user): wave after wave of claw scratches
-// all moving in the same curving motion, each wave from the next barb tip
-// round its body and turned a step on -- they wheel out in spiral arms,
-// mesmerising, to be learned.
-//   Scuttle -- it skitters along the top in sudden bursts, side to side,
-//              SCUTTLES times between formations, holding its fire.
-//   Form    -- then it REARS UP on its hind legs and SCRATCHES the air (the
-//              user; ALT sheet 82_nadubi_scratch, its frames played through
-//              on its own clock) for FORM_T s, and where its claws rake the
-//              pattern forms: at each slash (frames 1 and 3, left claw then
-//              right), WAVE_N scratches all round from the slashing claw's
-//              tip, the ring turned TURN on from the last, every scratch
-//              curving at CURVE as it flies.
-//   Idle    -- standing between skitters, its idle raises one claw and
-//              rakes once, and a PENTAGRAM grows out from where it
-//              scratched -- Ebigane's, a star in its ring, 75 shots,
-//              until it's bigger than the arena.
+// The nadubi of Arnhem Land (A Book of Creatures,
+// abookofcreatures.com/2019/05/03/nadubi): "evil nocturnal spirits" like
+// people "but with barbed spines sprouting from their elbows and knees". They
+// "creep up on a lone traveler and project a spine into his or her body", who
+// "sickens and dies". UPPER tier, 700 HP, bone-pale bullets. Front only: a
+// gaunt red spirit on four legs, long bone spines off its back. Every shot
+// leaves from the part of it that makes it (the user). DEMONIC IMAGERY AND
+// SCRATCHES (the user): claw scratches and sigils, all the user's; the spine
+// is the page's one attack.
+// The scratches are like MAGIC (the user): wave after wave all moving in the
+// same curving motion, each turned a step on -- they wheel out in spiral
+// arms, mesmerising, to be learned.
+// IN SYNC (the user, 2026-12-12): one clock, POSE_T a pose, turns its poses
+// and lets its shots go.
+// Phase 1, over and over (6.5 s):
+//   Idle    -- one loop (5 poses, 1.3 s): it lifts a claw and RAKES once
+//              (pose 2), and a PENTAGRAM grows out from where it scratched --
+//              Ebigane's, a star in its ring, 75 shots, until it's bigger than
+//              the arena.
+//   Skitter -- one loop (4 poses, 1.04 s): a sudden run along the top (one
+//              between formations, the user; at full speed, the user
+//              2026-12-12), then BRACED, spines flared (pose 3), it throws
+//              three SPINES at the player, long bars point first (the user,
+//              2026-12-12: added). Sidestep them.
+//   Form    -- FORMS loops (4 poses each, 4.16 s in all): it REARS UP on its
+//              hind legs and SCRATCHES the air (the user): at each slash (poses
+//              1 and 3, left claw then right) WAVE_N scratches all round, spaced
+//              ALONG THE RAKE (the user), turned TURN on from the last, every
+//              one curving at CURVE. Follow the gaps round the curve.
 // Phase 2 (a third of its HP left, the user): it rears up and SCRATCHES
-//   UNTIL IT DIES (the user),
-//   every other wave curving the other way -- the arms weave.
+//   UNTIL IT DIES (the user), every other wave curving the other way -- the
+//   arms weave -- and every second loop, as a claw goes up (pose 0), a spine
+//   straight at the player through them.
 class Nadubi : public Enemy {
-    static constexpr float SPEED = 120.0f, SCUTTLE_SPEED = 260.0f;   // quick enough to clear the screen: a denser fight under the shot cap
+    static constexpr float SPEED = 120.0f;   // quick enough to clear the screen: a denser fight under the shot cap
     static constexpr float TURN = 0.3f, CURVE = 0.4f;
-    static constexpr int   WAVE_N = 14;    // 14 (was 11 at 170 ms a scratch frame; one frame rate, the user 2026-11-18)
-    static constexpr int   SCUTTLES = 1;   // more often (the user)
-    static constexpr float CLAW_FRAME = 0.26f;   // the scratch sheet's frames, this long each (STEP_MS); 0-3 played, a slash on 1 and 3
-    float scuttle_t = 0.0f, turn = 0.0f, tx = 320.0f, t = 0.0f;
-    int   last_frame = -1;                  // the scratch frame shown last: a slash fires as it turns to 1 or 3
-    float form = -1.0f;                      // seconds into a formation (-1 = scuttling)
-    int   waves = 0, scuttles = 0;
+    static constexpr int   WAVE_N = 14;      // 14 (was 11 at 170 ms a scratch frame; one frame rate, the user 2026-11-18)
+    static constexpr float POSE_T = 0.26f;
+    static constexpr int   FORMS = 4;        // scratch loops to a formation: 4.16 s (longer, the user)
+    static constexpr int   RAKE = 2, BRACE = 3;              // the idle's raking pose; the skitter's braced one
+    static constexpr float SPINE_V = 190.0f, SPINE_HALF = 12.0f, CLEAR = 60.0f;   // no spine starts within CLEAR of the player
+    static constexpr float SIDE = 150.0f;    // it keeps this far in from the side walls: no scratch starts on a player in the corner
+    static constexpr float MID_X = 25.5f, MID_Y = 17.5f;     // the 61x57 frame's middle, in the 51x46 still's art px
+    enum State { IDLE, SKITTER, FORM };
+    State state = IDLE;
+    float pose_t = 0.0f, turn = 0.0f, x0 = 320.0f, tx = 320.0f;
+    int   pose = 0, loops = 0, waves = 0;
+    bool  fresh = false;                     // this pose's shots are still to leave
 
-    float form_t() const { return 4.0f; }   // longer (the user); phase 2 never stops
-
-    float scuttle_every() const { return ENRAGED ? 0.9f : 1.4f; }
-    void at(float fx, float fy, float* ox, float* oy) const {   // art px (98x65, drawn 2x about its middle) -> screen
-        *ox = x + (fx - 49.0f) * 2.0f; *oy = y + (fy - 32.5f) * 2.0f;
+    static int poses(State s) { return s == IDLE ? 5 : 4; }
+    void at(float fx, float fy, float* ox, float* oy) const {   // the still's art px (51x46, drawn 2x) -> screen
+        *ox = x + (fx - MID_X) * 2.0f; *oy = y + (fy - MID_Y) * 2.0f;
     }
-    // Its five barb tips (the launch frame's), in the way it's drawn.
-    void tips(float px, float py, float ox[5], float oy[5]) const {
-        static const float T[8][5][2] = {
-            {{26,21},{33,15},{48,25},{61,21},{69,15}},   // D
-            {{21,21},{40,26},{41,15},{47,21},{67,15}},   // DR
-            {{28,21},{36,26},{40,21},{45,25},{55,15}},   // R
-            {{21,21},{40,26},{41,15},{44,21},{67,15}},   // UR
-            {{26,21},{33,15},{47,21},{61,21},{69,15}},   // U
-            {{30,15},{50,21},{57,15},{57,26},{76,21}},   // UL
-            {{42,15},{52,25},{57,21},{61,26},{70,21}},   // L
-            {{30,15},{50,21},{57,15},{57,26},{76,21}} }; // DL
-        int f = move_facing() >= 0 ? move_facing() : facing_toward(px - x, py - y);   // the way it's drawn
-        int d = f == FACE_DOWN ? 0 : f == FACE_DOWN_RIGHT ? 1 : f == FACE_RIGHT ? 2 : f == FACE_UP_RIGHT ? 3
-              : f == FACE_UP ? 4 : f == FACE_UP_LEFT ? 5 : f == FACE_LEFT ? 6 : 7;
-        for (int k = 0; k < 5; k++) at(T[d][k][0], T[d][k][1], &ox[k], &oy[k]);
+    void next_pose() {
+        fresh = true;
+        if (ENRAGED && state != FORM) { state = FORM; pose = loops = 0; return; }   // up it rears, for good (the user)
+        if (++pose < poses(state)) return;
+        pose = 0;
+        if (state == IDLE) {                                   // off it skitters
+            state = SKITTER;
+            float step = (ernd() < 0.5f ? -1.0f : 1.0f) * (90.0f + ernd() * 90.0f);
+            if (x + step < SIDE || x + step > ARENA_W - SIDE) step = -step;
+            x0 = x; tx = fminf(fmaxf(x + step, SIDE), ARENA_W - SIDE);
+        }
+        else if (state == SKITTER) { state = FORM; loops = 0; }
+        else if (++loops >= FORMS && !ENRAGED) state = IDLE;
     }
-    bool scuttling() const { return fabsf(tx - x) > 0.5f; }
-    // A wave: WAVE_N scratches spaced down a claw's rake, (x0, y0) to (x1,
-    // y1) in art px, flying out all round, turned on a step, all curving alike.
-    int wave(float x0, float y0, float x1, float y1, BulletSpawn out[]) {
+    // A spine from (fx, fy) in art px at the player: a bar flying point first.
+    int spine(float fx, float fy, float px, float py, BulletSpawn out[]) const {
+        float ox, oy;
+        at(fx, fy, &ox, &oy);
+        if (hypotf(px - ox, py - oy) < CLEAR) return 0;
+        float a = aim_at(ox, oy, px, py);
+        BulletSpawn b = mk(a, SPINE_V, 2.5f, 5.0f);
+        b.from = true; b.ox = ox; b.oy = oy;
+        b.half_len = SPINE_HALF; b.ang = a;
+        out[0] = b;
+        return 1;
+    }
+    // A wave: WAVE_N scratches spaced down a claw's rake, from (hx, hy) high
+    // to (sx, sy) where it lands, flying out all round, turned on a step, all
+    // curving alike.
+    int wave(float hx, float hy, float sx, float sy, BulletSpawn out[]) {
         float curve = (ENRAGED && (waves & 1)) ? -CURVE : CURVE;
         waves++;
         turn += TURN;
         int n = 0;
         for (int k = 0; k < WAVE_N; k++) {
             float u = (k + 0.5f) / WAVE_N, cx, cy;               // down the rake
-            at(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, &cx, &cy);
+            at(hx + (sx - hx) * u, hy + (sy - hy) * u, &cx, &cy);
             n += scratch_shots(cx, cy, turn + k * (TAU / WAVE_N), SPEED, curve, out + n);
         }
         return n;
@@ -11154,68 +11606,35 @@ public:
     Nadubi() : Enemy(320, 130, 700, {1.0f,1.0f,1.0f,1.0f,1.0f,1.0f,1.0f}) {}
     const char* name()          const override { return "NADUBI"; }
     float       phase2_at()     const override { return 0.33f; }   // stage 1 for the first two thirds of its HP (the user)
-    float       fire_interval() const override { return 0.05f; }   // the waves on their own clock
-    int   move_facing() const override { return scuttling() ? (tx > x ? FACE_RIGHT : FACE_LEFT) : -1; }
-    bool  alt_pose()    const override { return form >= 0.0f; }   // reared up, scratching
-    int   breath_frame() const override { return 2; }              // its idle claw raised and raking once
-    int breathe(float px, float py, BulletSpawn out[], int max) override {
-        // The idle scratch (the user): its one raised claw rakes once and a
-        // PENTAGRAM forms where it scratched -- a star in its ring, the same
-        // as Ebigane's (the user), growing out of the claw's tip (the idle
-        // sheet's frame 2, measured; left facings mirror the right) until
-        // it's bigger than the arena.
-        if (form >= 0.0f || scuttling() || max < 75) return 0;
-        static const float CX[5] = { 71, 79, 81, 60, 45 };          // D DR R UR U, y 32
-        int fc = facing_toward(px - x, py - y);
-        bool mirror = fc == FACE_DOWN_LEFT || fc == FACE_LEFT || fc == FACE_UP_LEFT;
-        int d = fc == FACE_DOWN ? 0 : fc == FACE_DOWN_RIGHT || fc == FACE_DOWN_LEFT ? 1 : fc == FACE_RIGHT || fc == FACE_LEFT ? 2
-              : fc == FACE_UP_RIGHT || fc == FACE_UP_LEFT ? 3 : 4;
-        float hx = mirror ? 97.0f - CX[d] : CX[d], cx, cy;
-        at(hx, 32.0f, &cx, &cy);
-        return pentagram_shots(out, false, true, cx, cy);   // the same pentagram as Ebigane's (the user): huge, growing
-    }
-    int   anim_frame()  const override { return form >= 0.0f ? (int)(form / CLAW_FRAME) % 4 : -1; }
-    float flap_phase()  const override { return scuttling() ? fmodf(t / 0.3f, 1.0f) : -1.0f; }   // the crawl, once drawn
+    float       fire_interval() const override { return 0.0f; }    // every shot waits on a pose
+    bool        free_movement() const override { return true; }    // the skitter at full speed (the user); it stands still otherwise
+    bool        alt_pose()      const override { return state != IDLE; }
+    int         anim_frame()    const override { return state == FORM ? 4 + pose : pose; }   // the pose clock: the sheet turns with the shots
     void update(float dt, float, float) override {
-        t += dt;
-        if (form >= 0.0f) {                                      // reared up, scratching the pattern out
-            form += dt;
-            if (form >= form_t() && !ENRAGED) { form = -1.0f; scuttles = 0; scuttle_t = 0.0f; }   // phase 2: scratching till it dies (the user)
-            return;
-        }
-        if (ENRAGED && !scuttling()) { form = 0.0f; last_frame = -1; return; }   // phase 2: up it rears, for good
-        if ((scuttle_t += dt) >= scuttle_every()) {              // a sudden skitter to a new spot -- or, after a few, a formation
-            scuttle_t = 0.0f;
-            if (scuttles++ >= SCUTTLES && !scuttling()) { form = 0.0f; last_frame = -1; return; }
-            float step = (ernd() < 0.5f ? -1.0f : 1.0f) * (90.0f + ernd() * 90.0f);
-            if (x + step < 110.0f || x + step > ARENA_W - 110.0f) step = -step;
-            tx = fminf(fmaxf(x + step, 110.0f), ARENA_W - 110.0f);
-        }
-        float dx = tx - x, st = SCUTTLE_SPEED * dt;
-        x = fabsf(dx) <= st ? tx : x + (dx > 0.0f ? st : -st);
+        if ((pose_t += dt) >= POSE_T) { pose_t -= POSE_T; next_pose(); }
+        if (state == SKITTER) x = x0 + (tx - x0) * fminf((pose + pose_t / POSE_T) / BRACE, 1.0f);   // there as it braces
     }
     int fire(float px, float py, BulletSpawn out[], int max) override {
-        int f = anim_frame();
-        if (f == last_frame) return 0;
-        last_frame = f;
-        if ((f != 1 && f != 3) || max < WAVE_N * 12) return 0;
-        // A slash: scratches spawned ALONG THE RAKE (the user: where it
-        // scratches) -- spaced down the line its claw sweeps, from its high
-        // tip (frame 0 / 2) to its slash tip (frame 1 / 3), all measured on
-        // the scratch sheet (left facings mirror the right) -- flying out all
-        // round, turned on a step, all curving alike.
-        static const float HIGH_X[2][5]  = { { 63, 68, 66, 54, 44 }, { 44, 54, 66, 68, 63 } };   // [left, right claw][D DR R UR U], y 4
-        static const float SLASH_X[2][5] = { { 63, 71, 72, 59, 47 }, { 47, 59, 72, 71, 63 } };   // y 47
-        int fc = facing_toward(px - x, py - y);
-        bool mirror = fc == FACE_DOWN_LEFT || fc == FACE_LEFT || fc == FACE_UP_LEFT;
-        int d = fc == FACE_DOWN ? 0 : fc == FACE_DOWN_RIGHT || fc == FACE_DOWN_LEFT ? 1 : fc == FACE_RIGHT || fc == FACE_LEFT ? 2
-              : fc == FACE_UP_RIGHT || fc == FACE_UP_LEFT ? 3 : 4;
-        int claw = f == 3;
-        float hx = HIGH_X[claw][d], sx = SLASH_X[claw][d];
-        if (mirror) { hx = 97.0f - hx; sx = 97.0f - sx; }
-        return wave(hx, 4.0f, sx, 47.0f, out);
+        if (!fresh || max < WAVE_N * 12) return 0;
+        fresh = false;
+        int n = 0;
+        if (state == IDLE && pose == RAKE) {                     // the idle scratch: the same pentagram as Ebigane's (the user)
+            float cx, cy;
+            at(28.0f, 43.0f, &cx, &cy);                          // its claw, down
+            return pentagram_shots(out, false, true, cx, cy);
+        }
+        if (state == SKITTER && pose == BRACE) {                 // off both elbows and its back
+            n += spine(0.0f, -13.0f, px, py, out + n);
+            n += spine(25.0f, -7.0f, px, py, out + n);
+            n += spine(50.0f, -13.0f, px, py, out + n);
+        }
+        if (state == FORM && (pose == 1 || pose == 3)) {         // a slash: left claw, then right
+            bool right = pose == 3;
+            return wave(right ? 43.5f : 6.5f, -18.0f, right ? 28.0f : 23.0f, 35.0f, out);
+        }
+        if (state == FORM && pose == 0 && ENRAGED && (loops & 1)) n += spine(25.0f, -5.0f, px, py, out + n);
+        return n;
     }
-
 };
 
 // ── Factory ───────────────────────────────────────────────────────────────────

@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-red-figure-turned_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a thin faceless red humanoid figure standing perfectly still, head turned to its left, flat colours, simple bold shape",
+    "image_size": {
+      "width": 32,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAEAAAAAQCAIAAAAphe5+AAAAS0lEQVR4nNXOoRGEABDAwBBJC9SBoi8UklZp4fXXcINgsjoiC0PXuo364/eM+v0+R73ESZzESZzESZzESZzESZzESZzESZxfD7z1BzzsBAYHgmHpAAAAAElFTkSuQmCC",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "red-figure-turned.png"
+  ]
+}

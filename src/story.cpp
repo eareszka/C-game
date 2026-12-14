@@ -361,7 +361,8 @@ static void worm_line(const StoryWhere& w, int village, char* buf, int n) {
 // Where a person stands: a room (arg = interior id, tx/ty its tile), or every
 // village at once (by the well; one row, one speaker a village).
 // SP_DEBUG: as SP_INTERIOR, in test mode only.
-enum { SP_INTERIOR, SP_VILLAGE, SP_DEBUG, SP_TOWN };
+// SP_POI: a unique place (arg = its PoiId, tx/ty from its ground's top left).
+enum { SP_INTERIOR, SP_VILLAGE, SP_DEBUG, SP_TOWN, SP_POI };
 struct StoryNpc {
     int place, arg;
     int town;             // the town whose door the player must have come in by, -1 any
@@ -431,6 +432,20 @@ static const StoryNpc NPCS[] = {
         "Welcome to the book shop! What can I do for you?",
         "", "Books. What is written is written. Buy, if you must.", "Still here? Buy something or go.",
         "Have we met? Welcome!" }, 0, &TOWN0_BOOKS, 293, 237, 400 },
+    // The unique places' people (include/poi.h). Lines are drafts for the user.
+    { SP_POI, POI_CHARCOAL, -1, 7, 6, -1, "HERMIT", {
+        "Keep back from the mound. It has burned nine days and it must not breathe.",
+        "", "The smoke has been leaning the wrong way. I don't look where it leans.",
+        "Still burning. Still here. That is all I will say about it.", "Mind the mound. Do I know you?" }, 3 },
+    { SP_POI, POI_DUEL, -1, 6, 5, -1, "SWORDSMAN", {
+        "I have an appointment. He is late. He has been late for eleven years.",
+        "", "If he is out there in this, he has a good excuse at last.",
+        "I will wait. It is what I said I would do.", "Are you him? No. You are too short." }, 4 },
+    { SP_POI, POI_SCULPTOR, -1, 11, 7, -1, "SCULPTOR", { "", "", "", "", "" }, 5 },
+    { SP_POI, POI_SPRING, -1, 5, 4, -1, "BATHER", {
+        "Shut the door, you're letting the cold in. There's no door? Then get in.",
+        "", "Everyone is shouting about something. You can't hear it from in here.",
+        "I'm not getting out. You can't make me.", "Is it still winter? Good." }, 6 },
 };
 static const int NPC_COUNT = (int)(sizeof(NPCS) / sizeof(NPCS[0]));
 
@@ -485,6 +500,9 @@ const char* story_npc_dog_answer(const StoryNpcPos& p) {
 }
 
 // A talk menu: their topic, "Where's my dog?" when they'll hear it, "Where am I?", No.
+static bool is_hermit(const StoryNpcPos& p) {
+    return p.idx >= 0 && p.idx < NPC_COUNT && NPCS[p.idx].place == SP_POI && NPCS[p.idx].arg == POI_CHARCOAL;
+}
 static const StoryNpcConversation* with_dog(StoryNpcConversation* c, const StoryNpcPos& p, const char* prompt, const char* topic) {
     int n = 0;
     *c = { prompt, { nullptr, nullptr, nullptr, nullptr } };
@@ -505,6 +523,7 @@ const StoryNpcConversation* story_npc_conversation(const StoryNpcPos& p) {
         return with_dog(&c,p,courier_line(),"Delivering letters?");
     }
     if(p.idx==GARDENER_ID)return with_dog(&c,p,gardener_line(),"Why water them?");
+    if(is_hermit(p))return with_dog(&c,p,NPCS[p.idx].lines[story_stage()],"Trade 10 wood");
     if(p.idx==GRANDMOTHER_ID)return with_dog(&c,p,"Good day deer, what do you need?","What's there to do in town?");
     if(p.idx==BOOKSHOP_CLERK_ID)return with_dog(&c,p,"Just restocking shelfs, need anything?","Why do I need books?");
     return nullptr;
@@ -515,6 +534,7 @@ const char* story_npc_answer(const StoryNpcPos& p,const StoryWhere& w,const char
     if(choice==STORY_DOG_ASK)return story_npc_dog_answer(p);
     if(choice==WHERE_AM_I)return story_where_am_i(p,w);
     if(choice==c->choices[0]) {
+        if(is_hermit(p))return poi_hermit_trade(w.player);
         if(p.idx==COURIER_ID)return "Every front door gets a visit. Then it is back to my couch.";
         if(p.idx==GARDENER_ID)return "Someone has to look after this street. A little green makes the walk nicer.";
         if(p.idx==SAILOR_FISHER_ID)return "I usually spend a little time fishing by the river, then head home for a rest. But if you're looking for a little adventure, there's a small cave south of town and a graveyard to the northwest.";
@@ -543,9 +563,10 @@ bool story_npc_can_talk(const StoryNpcPos& p) {
 void story_npc_talk_point(const StoryNpcPos& p, float* x, float* y) {
     *x = p.x + 14.0f;
     *y = p.y + 40.0f + (story_npc_shop(p) ? (float)IMAP_TILE : 0.0f);
+    if (p.idx >= 0 && p.idx < NPC_COUNT && NPCS[p.idx].place == SP_POI && NPCS[p.idx].arg == POI_SPRING) *y += 20.0f;   // from the rim, over the water
 }
 
-static SDL_Texture* resident_art[3];
+static SDL_Texture* resident_art[7];
 
 void story_people_free() {
     resident_art_free();
@@ -559,9 +580,10 @@ bool story_people_init(SDL_Renderer* renderer) {
     story_people_free();
     if (!resident_art_init(renderer)) return false;
     static const char* const paths[] = {
-        "assets/npcs/elder.png", "assets/npcs/farmer.png", "assets/npcs/glasses.png"
+        "assets/npcs/elder.png", "assets/npcs/farmer.png", "assets/npcs/glasses.png",
+        "assets/npcs/hermit.png", "assets/npcs/swordsman.png", "assets/npcs/sculptor.png", "assets/npcs/bather.png"
     };
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 7; i++) {
         resident_art[i] = IMG_LoadTexture(renderer, paths[i]);
         if (!resident_art[i]) {
             fprintf(stderr, "Failed to load %s: %s\n", paths[i], IMG_GetError());
@@ -688,6 +710,9 @@ int story_npcs_here(const StoryWhere& w, StoryNpcPos out[], int max) {
             const TownPlacement& town = w.map->towns[p.town];
             int tx = town.x + p.tx, ty = town.y + p.ty;
             out[n++] = { i, tx * (float)TILE_SIZE + 2.0f, (ty + 1) * (float)TILE_SIZE - 40.0f, -1 };
+        } else if (p.place == SP_POI) {
+            float x, y;
+            if (w.state == STATE_OVERWORLD && poi_person_at(w.map, p.arg, p.tx, p.ty, &x, &y)) out[n++] = { i, x, y, -1 };
         } else if (p.place == SP_VILLAGE) {
             if (w.state != STATE_OVERWORLD) continue;
             for (int v = 0; v < w.map->num_villages && n < max; v++) {
@@ -928,6 +953,7 @@ const char* story_npc_line(const StoryNpcPos& pos, const StoryWhere& w) {
     StoryStage st = story_stage();
     if (p.place == SP_VILLAGE && s_flags.first_village_plus1 == 0) s_flags.first_village_plus1 = (uint8_t)(pos.village + 1);
     if (p.place == SP_DEBUG) return nullptr;   // the dialogue list instead
+    if (p.place == SP_POI && p.arg == POI_SCULPTOR) return poi_sculptor_line();
     if (st == STORY_ARC1 && p.lead == 49) { keeper_line(w, buf, sizeof(buf)); return buf; }
     // The worm: the sand village nearest it sets the errand; every other
     // village sends the boy there.

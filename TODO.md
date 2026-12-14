@@ -70,7 +70,10 @@ The master to-do list, checked against the code on 2026-10-18 (HEAD a0d6754). It
 - [ ] Boss 30: lead from an NPC (there is none today), polish
 - [ ] Village interiors, or at least villager sprites (placeholder today, `main.cpp:1722`)
 - [ ] **Town 1** collision and depth layers, houses and interiors (`towns.h:1537,1701`)
-- [ ] Music: title, overworld, town, dungeon, battle, boss
+- [x] Music player: `src/music.cpp`, text songs, shared instruments and leitmotifs ([docs/music.md](docs/music.md)), MUSIC volume in OPTIONS
+- [ ] **Unique places, the other 30** (batch 1's fifteen are in, `src/poi.cpp`; playtest them first). Forest: Great Web, House Too Tall, Antler Arch, Beaver Lodge, Piano, Swing, Nest of Keys. Plains: Great Windmill, Empty Fair, Kennels, Locked Barn, Unfinished Field, Giant's Wheelbarrow, Worn Circle. Desert: Buried Colossus, Stranded Ship, Night Market, Glass Patch. Snow: Frozen Battle, Observatory, Door in the Snow, Snowman Village. Wasteland: Page Fall, Staircase, Your House, Blank. Coast: Beached Leviathan, Drowned Town, Bottle Shore, Lone Chair
+- [ ] Unique places' fights, scenery for now: the swordsman (Duelling Ground), the odd scarecrow, the night waves at the Wagon Ring
+- [ ] Music: ~~title, victory, overworld, house, starting cave, graveyards, catacombs, Stonehenge~~ (done), town, other dungeons, battle, boss
 - [ ] Pause screen with quit (today you hold ESC for 3 seconds), key rebinding
 - [ ] Draw the boat (today it is the raft scaled up, `main.cpp:1708`)
 - [ ] A "demo ends here" card after ARC1; everything later stays behind the ready gate

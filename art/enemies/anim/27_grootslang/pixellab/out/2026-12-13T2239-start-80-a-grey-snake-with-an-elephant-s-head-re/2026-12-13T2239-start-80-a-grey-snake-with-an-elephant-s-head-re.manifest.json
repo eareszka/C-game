@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T2239-start-80-a-grey-snake-with-an-elephant-s-head-re",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 2124 characters>",
+      "format": "png"
+    },
+    "action": "<elided 305 characters>",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "9934d41c-432d-4d06-a68f-383ce115256f",
+    "generation_id": "617c383d-a133-4b2a-a43f-bdc98be5bc15"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "trunk-a-00.png",
+    "trunk-a-01.png",
+    "trunk-a-02.png",
+    "trunk-a-03.png",
+    "trunk-a-04.png",
+    "trunk-a-05.png",
+    "trunk-a-06.png",
+    "trunk-a-07.png",
+    "trunk-a-08.png"
+  ]
+}

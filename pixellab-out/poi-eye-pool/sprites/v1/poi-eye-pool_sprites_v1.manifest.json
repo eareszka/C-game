@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-eye-pool_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a dark purple pool on the ground with one huge open eye filling it, seen from above, flat colours, simple bold shape",
+    "image_size": {
+      "width": 128,
+      "height": 96
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAEAAAAAQCAIAAAAphe5+AAAASElEQVR4nNXOIRGAABTA0LEalEBhKAES+gchwz8Et6cntjC0rc+o37dj1J/XPeolTuIkTuIkTuIkTuIkTuIkTuIkTuL8e+CrFwX9AmCpMXaNAAAAAElFTkSuQmCC",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "eye-pool.png"
+  ]
+}

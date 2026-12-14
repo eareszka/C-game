@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T0728-start-80-a-cute-white-kawaii-cat-sitting-in-a-sp",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 1536 characters>",
+      "format": "png"
+    },
+    "action": "<elided 350 characters>",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "957ad044-537b-4224-9677-e67f34bc7ab9",
+    "generation_id": "5e29de39-e98b-4fcc-98fa-74a1d58a4072"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "cat-a-00.png",
+    "cat-a-01.png",
+    "cat-a-02.png",
+    "cat-a-03.png",
+    "cat-a-04.png",
+    "cat-a-05.png",
+    "cat-a-06.png",
+    "cat-a-07.png",
+    "cat-a-08.png"
+  ]
+}

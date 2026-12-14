@@ -22,7 +22,7 @@
 
 static const char* SAVE_PATH = "save.dat";
 static const char* SAVE_TMP  = "save.tmp";
-enum { SAVE_VERSION = 21 };
+enum { SAVE_VERSION = 22 };
 // Set by a read that refused the save because it was played in another
 // world (WORLDGEN_VERSION), for the title to say so.
 static bool s_refused_old_world = false;
@@ -105,6 +105,7 @@ bool save_write(unsigned seed, float x, float y, const Player& p,
     unsigned worldgen = WORLDGEN_VERSION;   // version 19: which world this was played in
     ok = fwrite(&worldgen, sizeof(worldgen), 1, f) == 1 && ok;
     ok = persist_wilds_write(f) && ok;   // version 20: the overworld's packs beaten
+    ok = fwrite(poi_states(), sizeof(uint16_t) * POI_COUNT, 1, f) == 1 && ok;   // version 22: the unique places
     ok = fclose(f) == 0 && ok;
     if (!ok) { remove(SAVE_TMP); return false; }
     remove(SAVE_PATH);   // rename does not replace on Windows
@@ -131,7 +132,7 @@ bool save_read(unsigned* seed, float* x, float* y, Player* p,
     // A save refused partway may have read its version-18 block already: a
     // refused save leaves nothing of itself behind.
     bool ok = save_read_file(seed, x, y, p, explored);
-    if (!ok) persist_clear();
+    if (!ok) { persist_clear(); memset(poi_states(), 0, sizeof(uint16_t) * POI_COUNT); }
     return ok;
 }
 static bool save_read_file(unsigned* seed, float* x, float* y, Player* p,
@@ -238,6 +239,8 @@ static bool save_read_file(unsigned* seed, float* x, float* y, Player* p,
             if(valid && worldgen!=WORLDGEN_VERSION){ s_refused_old_world=true; valid=false; }
         }
         if(valid && header.version>=20)valid=persist_wilds_read(f);
+        memset(poi_states(),0,sizeof(uint16_t)*POI_COUNT);
+        if(valid && header.version>=22)valid=fread(poi_states(),sizeof(uint16_t)*POI_COUNT,1,f)==1;
         valid=valid && fgetc(f)==EOF;
         // V7's final four bytes were padding, not a saved pause timer.
         if(header.version<8) resident.kitchen_pause=0;

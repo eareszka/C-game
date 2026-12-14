@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T0400-start-64-the-wooden-box-spirit-is-slammed-onto-t",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 932 characters>",
+      "format": "png"
+    },
+    "action": "the wooden box spirit is slammed onto the ground and squashes flat: the whole box becomes much shorter and wider, lid pressed down over its eyes, arms splayed out to both sides, then springs back up; flat square bottom, no dust, no effects",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "baa2b8f5-4661-4674-a104-8e4b8be10185",
+    "generation_id": "81f583a5-6c19-46e0-9a9f-fbdf2ea8db25"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "land-a-00.png",
+    "land-a-01.png",
+    "land-a-02.png",
+    "land-a-03.png",
+    "land-a-04.png",
+    "land-a-05.png",
+    "land-a-06.png",
+    "land-a-07.png",
+    "land-a-08.png"
+  ]
+}

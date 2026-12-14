@@ -4,6 +4,7 @@
 
 The first build for testers: the starting island, Bloom, the mainland, and the first three bosses.
 
+- **Fifteen unique places**, three in each biome, each found once in a world: a charcoal burner who trades for wood, a giant chessboard with one move to find, an ice sculptor who carves each story boss you beat, a hot spring, an eye that shuts as you come near, and ten more. Some have a trail; the rest are stumbled on. The world has changed, so older saves will not continue.
 - Losing a fight wakes you at home with full health and poison cured. Before this, you were left at 0 HP.
 - **One desert, one snow country, one wasteland.** They used to be scattered as five to nine patches each, and the wasteland could be almost missing from a world. Now each is a single region about four minutes' walk across: the desert nearer home on the ocean side, the snow and the wasteland farther out toward the mountains. Forest and meadow are unchanged.
 - Saves now name the world they were played in. A save from before this change will not continue (CONTINUE is greyed with a note); NEW GAME replaces it.

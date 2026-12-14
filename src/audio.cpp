@@ -1,5 +1,6 @@
 // Sound: the mixer, and the recipes every clip is synthesized from. See audio.h.
 #include "audio.h"
+#include "music.h"
 #include <SDL2/SDL.h>
 #include <atomic>
 #include <math.h>
@@ -213,6 +214,20 @@ static Recipe recipe(Sfx s) {
                      env(L(NOISE, 0, 0, 0, 0.06f, 0.45f, 3000), 0.002f, 0.04f, 0.0f, 0.02f) };
         r.post = P(3000, 1.6f, 70, 0.2f, 0.2f);
         break;
+    case SFX_DOOR_OPEN:    // the closing one turned about: the latch first, then a lighter knock, rising as it gives
+        r.layers = { env(L(NOISE, 0, 0, 0, 0.018f, 0.32f, 3500), 0.001f, 0.014f, 0, 0.004f),
+                     env(L(TRI, 520, 660, 0, 0.03f, 0.35f, 3000), 0.001f, 0.025f, 0, 0.005f),
+                     env(L(TRI, 230, 340, 0.06f, 0.07f, 1.0f, 1800), 0.003f, 0.05f, 0, 0.015f),
+                     env(L(NOISE, 0, 0, 0.06f, 0.04f, 0.40f, 1800), 0.002f, 0.035f, 0, 0.005f) };
+        r.post = P(2800);
+        break;
+    case SFX_DOOR_CLOSE:   // small and dry, as EarthBound's: a soft knock into the frame, the latch just after
+        r.layers = { env(L(TRI, 260, 150, 0, 0.07f, 1.0f, 1600), 0.003f, 0.05f, 0, 0.015f),
+                     env(L(NOISE, 0, 0, 0, 0.035f, 0.45f, 1500), 0.002f, 0.03f, 0, 0.005f),
+                     env(L(NOISE, 0, 0, 0.075f, 0.018f, 0.28f, 3500), 0.001f, 0.014f, 0, 0.004f),
+                     env(L(TRI, 620, 480, 0.075f, 0.03f, 0.30f, 3000), 0.001f, 0.025f, 0, 0.005f) };
+        r.post = P(2600);
+        break;
     default:
         break;
     }
@@ -223,31 +238,43 @@ static Recipe recipe(Sfx s) {
 // plays of it, and how much its pitch wanders play to play so a run of them
 // doesn't sound like one sample on repeat.
 struct Mix { float gain; int gap_ms; float jitter; };
-static const Mix MIX[SFX_COUNT] = {
-    /* SHOT         */ { 0.40f, 45, 0.04f },
-    /* ENEMY_HIT    */ { 0.55f, 60, 0.05f },
-    /* GRAZE        */ { 0.35f, 40, 0.03f },
-    /* HURT         */ { 0.90f,  0, 0.00f },
-    /* ENRAGE       */ { 0.80f,  0, 0.00f },
-    /* SWAP         */ { 0.55f,  0, 0.00f },
-    /* VICTORY      */ { 0.80f,  0, 0.00f },
+// Gains are set by measured loudness, not by eye: every clip is normalised to the
+// same peak, but a buzz sounds far louder than a tick at that peak. The loudest
+// 125 ms (K-weighted) of each, after its gain, in dB:
+//   -10..-12  rare and big: bomb, hurt, battle start, enrage, defeat, bark
+//   -13..-14  rewards: level up, victory, chest, done, node break
+//   -15..-18  answers to a press or a hit: menus, swap, hits, pickup, graze, stairs
+//   -19..-23  constant or small: swing, shot, doors, text
+static const Mix MIX[] = {
+    /* SHOT         */ { 0.33f, 45, 0.04f },
+    /* ENEMY_HIT    */ { 0.42f, 60, 0.05f },
+    /* GRAZE        */ { 0.41f, 40, 0.03f },
+    /* HURT         */ { 0.57f,  0, 0.00f },
+    /* ENRAGE       */ { 0.50f,  0, 0.00f },
+    /* SWAP         */ { 0.62f,  0, 0.00f },
+    /* VICTORY      */ { 0.59f,  0, 0.00f },
     /* PICKUP       */ { 0.45f, 25, 0.00f },
-    /* DEFEAT       */ { 0.80f,  0, 0.00f },
-    /* BATTLE_START */ { 0.85f,  0, 0.00f },
-    /* CURSOR       */ { 0.45f,  0, 0.00f },
-    /* CONFIRM      */ { 0.55f,  0, 0.00f },
-    /* BACK         */ { 0.50f,  0, 0.00f },
-    /* DENY         */ { 0.60f,  0, 0.00f },
-    /* DONE         */ { 0.70f,  0, 0.00f },
-    /* TEXT_BLIP    */ { 0.16f, 30, 0.02f },
-    /* SWING        */ { 0.40f, 50, 0.05f },
-    /* NODE_HIT     */ { 0.60f, 40, 0.06f },
-    /* NODE_BREAK   */ { 0.70f,  0, 0.04f },
-    /* CHEST        */ { 0.70f,  0, 0.00f },
-    /* LEVEL_UP     */ { 0.80f,  0, 0.00f },
-    /* STAIRS       */ { 0.80f,  0, 0.00f },
-    /* BOMB         */ { 0.90f,  0, 0.00f },
+    /* DEFEAT       */ { 0.56f,  0, 0.00f },
+    /* BATTLE_START */ { 0.60f,  0, 0.00f },
+    /* CURSOR       */ { 0.36f,  0, 0.00f },
+    /* CONFIRM      */ { 0.47f,  0, 0.00f },
+    /* BACK         */ { 0.47f,  0, 0.00f },
+    /* DENY         */ { 0.21f,  0, 0.00f },
+    /* DONE         */ { 0.50f,  0, 0.00f },
+    /* TEXT_BLIP    */ { 0.25f, 30, 0.02f },
+    /* SWING        */ { 0.49f, 50, 0.05f },
+    /* NODE_HIT     */ { 0.55f, 40, 0.06f },
+    /* NODE_BREAK   */ { 0.50f,  0, 0.04f },
+    /* CHEST        */ { 0.49f,  0, 0.00f },
+    /* LEVEL_UP     */ { 0.57f,  0, 0.00f },
+    /* STAIRS       */ { 0.68f,  0, 0.00f },
+    /* BOMB         */ { 0.74f,  0, 0.00f },
+    /* BARK         */ { 0.44f,  0, 0.00f },
+    /* DOOR_OPEN    */ { 0.38f,  0, 0.00f },
+    /* DOOR_CLOSE   */ { 0.38f,  0, 0.00f },
 };
+// A clip with no row would play at gain 0: silent, and nothing to say why.
+static_assert(sizeof(MIX) / sizeof(MIX[0]) == SFX_COUNT, "every Sfx needs a MIX row");
 
 static const char* NAMES[SFX_COUNT] = {
     "shot", "enemy_hit", "graze", "hurt", "enrage", "swap", "victory", "pickup", "defeat", "battle_start",
@@ -255,6 +282,7 @@ static const char* NAMES[SFX_COUNT] = {
     "swing", "node_hit", "node_break", "chest", "level_up", "stairs",
     "bomb",
     "bark",
+    "door_open", "door_close",
 };
 
 const char* sfx_name(Sfx s) { return s >= 0 && s < SFX_COUNT ? NAMES[s] : "?"; }
@@ -356,18 +384,21 @@ int audio_render_clip(Sfx s, float** out) {
     return (int)v.size();
 }
 
-bool audio_write_wav(const char* path, const float* samples, int n, int rate) {
+bool audio_write_wav(const char* path, const float* samples, int n, int rate, int channels) {
     SDL_RWops* f = SDL_RWFromFile(path, "wb");
     if (!f) return false;
+    n *= channels;
     Uint32 data_bytes = (Uint32)n * 2;
     SDL_RWwrite(f, "RIFF", 1, 4); SDL_WriteLE32(f, 36 + data_bytes); SDL_RWwrite(f, "WAVE", 1, 4);
-    SDL_RWwrite(f, "fmt ", 1, 4); SDL_WriteLE32(f, 16); SDL_WriteLE16(f, 1); SDL_WriteLE16(f, 1);
-    SDL_WriteLE32(f, (Uint32)rate); SDL_WriteLE32(f, (Uint32)rate * 2); SDL_WriteLE16(f, 2); SDL_WriteLE16(f, 16);
+    SDL_RWwrite(f, "fmt ", 1, 4); SDL_WriteLE32(f, 16); SDL_WriteLE16(f, 1); SDL_WriteLE16(f, (Uint16)channels);
+    SDL_WriteLE32(f, (Uint32)rate); SDL_WriteLE32(f, (Uint32)rate * 2 * channels); SDL_WriteLE16(f, (Uint16)(2 * channels)); SDL_WriteLE16(f, 16);
     SDL_RWwrite(f, "data", 1, 4); SDL_WriteLE32(f, data_bytes);
+    std::vector<Uint16> pcm(n);   // in one write: RWops doesn't buffer, and a song is millions of samples
     for (int i = 0; i < n; i++) {
         float v = samples[i] < -1.0f ? -1.0f : samples[i] > 1.0f ? 1.0f : samples[i];
-        SDL_WriteLE16(f, (Uint16)(Sint16)(v * 32767.0f));
+        pcm[i] = SDL_SwapLE16((Uint16)(Sint16)(v * 32767.0f));
     }
+    SDL_RWwrite(f, pcm.data(), 2, pcm.size());
     SDL_RWclose(f);
     return true;
 }
@@ -390,7 +421,8 @@ static SDL_AudioDeviceID  s_dev = 0;
 static bool               s_ready = false;
 static std::atomic<float> s_master{0.7f};
 static std::atomic<float> s_sfx{1.0f};
-static int                s_master_i = 7, s_sfx_i = 10;
+static std::atomic<float> s_music{0.49f};
+static int                s_master_i = 7, s_sfx_i = 10, s_music_i = 7;
 static Uint32             s_last_play[SFX_COUNT];
 static unsigned           s_jitter_rng = 12345u;
 
@@ -414,6 +446,7 @@ static void mix_callback(void*, Uint8* stream, int len) {
             v.pos += v.step;
         }
     }
+    music_mix(out, frames, s_master.load() * s_music.load());
     // Soft clip: a few loud things at once round off instead of cracking.
     for (int i = 0; i < frames * 2; i++) {
         float x = out[i];
@@ -452,6 +485,7 @@ bool audio_init() {
         s_clips[i].s = render(recipe((Sfx)i));
         load_override((Sfx)i);
     }
+    music_load_all();
     memset(s_voices, 0, sizeof(s_voices));
     memset(s_last_play, 0, sizeof(s_last_play));
     if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) { printf("No audio: %s\n", SDL_GetError()); return false; }
@@ -471,6 +505,8 @@ void audio_shutdown() {
 }
 
 bool audio_ready() { return s_ready; }
+void audio_lock()   { SDL_LockAudioDevice(s_dev); }
+void audio_unlock() { SDL_UnlockAudioDevice(s_dev); }
 
 void audio_play_after(Sfx s, float delay_secs, float gain, float pitch) {
     if (!s_ready || s < 0 || s >= SFX_COUNT || s_clips[s].s.size() < 2) return;
@@ -502,5 +538,7 @@ void audio_play(Sfx s, float gain, float pitch) { audio_play_after(s, 0.0f, gain
 static float curve(int v) { v = v < 0 ? 0 : v > 10 ? 10 : v; return (v / 10.0f) * (v / 10.0f); }   // quieter steps near the bottom
 void audio_set_master(int v) { s_master_i = v < 0 ? 0 : v > 10 ? 10 : v; s_master.store(curve(v)); }
 void audio_set_sfx(int v)    { s_sfx_i    = v < 0 ? 0 : v > 10 ? 10 : v; s_sfx.store(curve(v)); }
+void audio_set_music(int v)  { s_music_i  = v < 0 ? 0 : v > 10 ? 10 : v; s_music.store(curve(v)); }
 int  audio_master() { return s_master_i; }
 int  audio_sfx()    { return s_sfx_i; }
+int  audio_music()  { return s_music_i; }

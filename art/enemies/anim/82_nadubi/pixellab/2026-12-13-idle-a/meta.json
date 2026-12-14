@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T0437-start-80-the-spider-like-red-demon-on-four-thin",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 1504 characters>",
+      "format": "png"
+    },
+    "action": "the spider-like red demon on four thin legs lifts its front left clawed arm high above its head, then rakes it down in one slash, then plants it back on the ground; the other three legs stay planted, head and spines stay the same, no effects",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "a645d768-7ffa-41ba-a468-c39067f3b552",
+    "generation_id": "dc579766-778d-4a94-aa40-51a539f0db51"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "idle-a-00.png",
+    "idle-a-01.png",
+    "idle-a-02.png",
+    "idle-a-03.png",
+    "idle-a-04.png",
+    "idle-a-05.png",
+    "idle-a-06.png",
+    "idle-a-07.png",
+    "idle-a-08.png"
+  ]
+}

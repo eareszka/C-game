@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-sculptor_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, an ice sculptor in a thick fur coat holding a chisel, facing the viewer, flat colours, simple bold shape",
+    "image_size": {
+      "width": 32,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAKAAAAAQCAIAAAAeZ+MPAAAAeUlEQVR4nO3RsQmAQBBE0dPsUu/MDoStQTSxAYuwB4u0FgM7MLOGCR3+i4dl4XdJtK+DtC/HI+3bNUv7sUzSPudX+ydC2tfllPZRb+1+26R9L63xOwQ2R2BzBDZHYHMENkdgcwQ2R2BzBDZHYHMENkdgcwQ2R+Dk7QPZDAcULTeBVgAAAABJRU5ErkJggg==",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "sculptor.png"
+  ]
+}

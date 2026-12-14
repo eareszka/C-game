@@ -11,7 +11,7 @@ static const int PROP_THEME_BIOME[TH_COUNT] = { PB_DESERT, PB_DESERT, PB_DESERT,
 struct PropKind { int biome; unsigned themes; int anchor, weight, stray, col, row, w, h, frames, hp;
                   HarvestTarget target; int item[2], n[2]; };
 #define PROP_BAND_ROW0 226
-#define PROP_BAND_ROW1 245
+#define PROP_BAND_ROW1 237
 static const PropKind PROP_KINDS[] = {
     { PB_DESERT, 1u << TH_CACTUS, 1, 1, 0,  0, 226, 2, 3, 1,  5, HARVEST_TREE, {ITEM_VINE, -1}, {2, 0} },   // saguaro
     { PB_DESERT, 1u << TH_CACTUS, 0, 2, 0,  2, 226, 2, 2, 1,  3, HARVEST_TREE, {ITEM_VINE, -1}, {2, 0} },   // organ_pipe

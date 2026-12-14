@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-bather_sprites_v2",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, head and bare shoulders of a happy old man with eyes closed, a folded white towel on his bald head, cut off flat at the chest, flat colours, simple bold shape",
+    "image_size": {
+      "width": 32,
+      "height": 32
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAHAAAAAQCAIAAABBdmxGAAAAaUlEQVR4nO3QoQ2AQAAEwYca3oEiQaEwKLrAUgTFfG90QBUISiCXrNzRlxPbldDZ3mi/3ke0n5ch2tftivZTfbL/cY/2fbTWL4PCDAozKMygMIPCDAozKMygMIPCDAozKMygMIPCDFpYH5jNBhTfVJlVAAAAAElFTkSuQmCC",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bather.png"
+  ]
+}

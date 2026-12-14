@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-13T0359-start-64-the-wooden-box-spirit-raises-both-arms",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 932 characters>",
+      "format": "png"
+    },
+    "action": "the wooden box spirit raises both arms straight up above its lid with hands open, holds them high, then swings both arms out wide to the sides; the box stays a rigid rectangular wooden crate with a flat square bottom, lid shut, face unchanged",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "c1e47ca9-d4e7-4415-ac73-032ae99e4495",
+    "generation_id": "51eeb4d4-b2a7-4e8f-b892-eeb5621445e8"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "sit-b-00.png",
+    "sit-b-01.png",
+    "sit-b-02.png",
+    "sit-b-03.png",
+    "sit-b-04.png",
+    "sit-b-05.png",
+    "sit-b-06.png",
+    "sit-b-07.png",
+    "sit-b-08.png"
+  ]
+}
