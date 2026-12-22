@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0946-nes-8-bit-mother-game-style-simple-flat-colors-b-4",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "NES 8-bit Mother game style, simple flat colors, black outline, a big loose heap of golden straw hay on the floor, front view",
+    "image_size": {
+      "width": 32,
+      "height": 32
+    },
+    "outline": "single color black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "ba-loosehay.png"
+  ]
+}

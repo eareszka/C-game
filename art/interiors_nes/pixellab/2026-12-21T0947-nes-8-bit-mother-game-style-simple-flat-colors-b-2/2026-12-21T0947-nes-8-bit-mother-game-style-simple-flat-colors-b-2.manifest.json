@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0947-nes-8-bit-mother-game-style-simple-flat-colors-b-2",
+  "provider": "pixellab",
+  "route": "create-image-pixen",
+  "arguments": {
+    "description": "NES 8-bit Mother game style, simple flat colors, black outline, a coil of brown rope hanging on an iron hook, simple object, no people, front view",
+    "image_size": {
+      "width": 24,
+      "height": 24
+    },
+    "outline": "single color black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "ba-rope.png"
+  ]
+}

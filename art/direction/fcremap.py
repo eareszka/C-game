@@ -37,7 +37,10 @@ def _load_palette():
 
 
 PALETTE = _load_palette()
-ACCENTS = set()           # none: nearest-colour may land anywhere on the palette
+# Palette colours nearest-colour never lands on: drawn only where art names them exactly.
+# The Blank's missing-texture magenta (the user, 2026-12-20) would otherwise take every
+# bright purple the code makes.
+ACCENTS = {(248, 0, 248)}
 
 MERGED = {
     "#92744c": "#967448", "#260e00": "#270800", "#2f2f37": "#292931",

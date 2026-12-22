@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0958-vp09-chair-repaint-as-classic-nes-rpg-pixel-art",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAAeklEQVR4nGNgoDJgxCP3nxyzWHAZdn1hKVGm7D1/giFnwmE4n4lSw9ABEzUNQzeQYsOQDaSKYbBIAcemZnw3AzFgSoEtXnkWYhTBAHJs4gJMDFQGTKMGDnwY5kBinpEqBqIbRpGB2AxjINdAXIaRZSA+w2ASZJXMuAAADxwtPT+8uT4AAAAASUVORK5CYII=",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: a simple wooden chair",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "3f9eb76c-d99d-436a-ab9a-5d8d0eedb5f3",
+    "generation_id": "079850d1-59e6-408b-834f-dd7a5d044406"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp09-chair.png"
+  ]
+}

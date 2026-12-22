@@ -1,0 +1,8 @@
+bad trail blob
+
+state overworld
+seed 1603
+player px 59144,38447 tile 1848,1201
+worldgen 33
+frame 640x480
+taken 2026-12-18 20:47:54

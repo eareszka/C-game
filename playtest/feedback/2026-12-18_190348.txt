@@ -1,0 +1,8 @@
+left side if seemlessly perfect. right side is not.
+
+state overworld
+seed 1603
+player px 27436,23884 tile 857,746
+worldgen 32
+frame 1280x960
+taken 2026-12-18 19:03:48

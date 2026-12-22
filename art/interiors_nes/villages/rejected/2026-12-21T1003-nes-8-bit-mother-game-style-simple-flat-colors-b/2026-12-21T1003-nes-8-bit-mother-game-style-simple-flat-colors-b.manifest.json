@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1003-nes-8-bit-mother-game-style-simple-flat-colors-b",
+  "provider": "pixellab",
+  "route": "create-image-pixen",
+  "arguments": {
+    "description": "NES 8-bit Mother game style, simple flat colors, black outline, no ground, no shadow, a painter's wooden palette with blobs of colour lying flat on the floor, seen from above",
+    "image_size": {
+      "width": 16,
+      "height": 16
+    },
+    "outline": "single color black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp13-palette.png"
+  ]
+}

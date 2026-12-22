@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "landmark-prayer-flags_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a line of small colourful prayer flags strung between two leaning poles in the sand, flat colours, simple bold shape",
+    "image_size": {
+      "width": 96,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAKAAAAAQCAIAAAAeZ+MPAAAAfUlEQVR4nO3RoRFAYACG4Z/jzikWkEXJ6aoZJHMY44+iCSQDiCawghUEM3zRd++T3/YmQTTFV+rrs5P6bH+kvo+D1OfzJvXVdUt9c6xSX4yl1reL1KdSjd9hsDkGm2OwOQabY7A5BptjsDkGm2OwOQabY7A5BptjsDkGB28fPEYLFMRMevEAAAAASUVORK5CYII=",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lm-prayer-flags.png"
+  ]
+}

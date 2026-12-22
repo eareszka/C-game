@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1138-vd02-churn-repaint-this-exact-drawing-as-nes-8-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 536 characters>",
+      "format": "png"
+    },
+    "description": "<elided 424 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "b92d049a-e554-4c14-b14e-ccd46506528a",
+    "generation_id": "ff14539c-004a-4215-81a9-9c6791eb4420"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vd02-churn.png"
+  ]
+}

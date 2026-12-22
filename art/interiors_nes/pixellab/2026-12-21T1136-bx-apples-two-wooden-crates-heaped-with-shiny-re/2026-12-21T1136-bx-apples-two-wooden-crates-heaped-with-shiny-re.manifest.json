@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1136-bx-apples-two-wooden-crates-heaped-with-shiny-re",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 344 characters>",
+      "format": "png"
+    },
+    "description": "two wooden crates heaped with shiny red apples, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "2b4b1536-729c-4a2e-8514-2478f7ce72df",
+    "generation_id": "c71aa9d4-136a-4dd3-b7fe-ce34b2563083"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bf-apples-o.png"
+  ]
+}

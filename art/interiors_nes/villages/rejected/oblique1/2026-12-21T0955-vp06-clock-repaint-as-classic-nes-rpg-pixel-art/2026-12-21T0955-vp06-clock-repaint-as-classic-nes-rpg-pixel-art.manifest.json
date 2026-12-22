@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0955-vp06-clock-repaint-as-classic-nes-rpg-pixel-art",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 288 characters>",
+      "format": "png"
+    },
+    "description": "<elided 275 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "b946e1a9-b7e2-404f-87ac-494c0c0b0892",
+    "generation_id": "691ca04a-dacf-4b3a-b987-4a0c40e60bd6"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp06-clock.png"
+  ]
+}

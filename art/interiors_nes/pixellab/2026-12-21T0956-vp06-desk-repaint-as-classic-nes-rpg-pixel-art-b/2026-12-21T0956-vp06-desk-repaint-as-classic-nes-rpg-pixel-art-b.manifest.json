@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0956-vp06-desk-repaint-as-classic-nes-rpg-pixel-art-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 296 characters>",
+      "format": "png"
+    },
+    "description": "<elided 274 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "34a8a94e-dea6-436d-840b-f94f5994d60b",
+    "generation_id": "27f714eb-9088-4fbd-a79b-03ccb6a60a29"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp06-desk.png"
+  ]
+}

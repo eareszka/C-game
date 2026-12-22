@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-18T0054-west-96-the-beast-gallops-to-the-left-at-full-sp",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 2044 characters>",
+      "format": "png"
+    },
+    "action": "the beast gallops to the left at full speed: front legs reach forward as hind legs push off, then all four gather under the body, and it returns to the reaching pose",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "d12974af-db5b-4b98-8316-34dce496e675",
+    "generation_id": "08f0f6a6-123b-488f-9722-a719a899d9be"
+  },
+  "cost": {
+    "generations": 2.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "gallop-west-a-00.png",
+    "gallop-west-a-01.png",
+    "gallop-west-a-02.png",
+    "gallop-west-a-03.png",
+    "gallop-west-a-04.png",
+    "gallop-west-a-05.png",
+    "gallop-west-a-06.png",
+    "gallop-west-a-07.png",
+    "gallop-west-a-08.png"
+  ]
+}

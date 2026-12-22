@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "subject": "poi-piano",
+  "generated": "2026-12-15T07:31:39Z",
+  "spent": {
+    "calls": 1,
+    "generations": 1.0,
+    "usd": 0.0
+  },
+  "characters": [],
+  "loose": [
+    {
+      "kind": "sprites",
+      "route": "create-image-pixflux",
+      "run": "poi-piano_sprites_v1",
+      "directory": "sprites/v1",
+      "files": [
+        "piano.png"
+      ],
+      "ids": {}
+    }
+  ]
+}

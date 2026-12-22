@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1056-nes-8-bit-mother-game-style-simple-flat-colors-b",
+  "provider": "pixellab",
+  "route": "create-image-pixen",
+  "arguments": {
+    "description": "NES 8-bit Mother game style, simple flat colors, black outline, a farm scythe with a curved iron blade and a long wooden handle hanging on a wall nail, simple object, no animals, no people, front view",
+    "image_size": {
+      "width": 24,
+      "height": 24
+    },
+    "outline": "single color black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bh-scythe.png"
+  ]
+}

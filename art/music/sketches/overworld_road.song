@@ -1,0 +1,49 @@
+; Overworld. One bar on B before the road opens out into E minor.
+bpm 75
+bar 4
+loop 2
+echo 200 0.29 0.32
+gain 0.90
+
+voice pick   guitar  vol=0.49 pan=-0.33 echo=0.38 gate=0.96
+voice lead   pulse25 vol=0.27 pan=0.06  echo=0.42 gate=0.90
+voice keys   keys    vol=0.37 pan=0.32  echo=0.42 gate=0.95
+voice bowed  strings vol=0.26 pan=0.10  echo=0.46 gate=1
+voice bass   tri     vol=0.44 echo=0.05 gate=0.88
+voice kit    drums   vol=0.27 echo=0.12
+
+pick: b2+f#3:1 b3+e4:1/2 f#3:1/2 b3+d#4:3/2 f#4:1/2 |
+lead: r:4 |
+keys: r:4 |
+bowed: b3+f#4:4 |
+bass: b2:3 r:1/2 d#3:1/2 |
+kit: r:3 vol=0.56 t:1/2 h:1/2 |
+
+; A low string, two ringing upper strings, then the thumb catches up.
+; The common tones hold the riff together across the borrowed F chord.
+motif road: e3:1/2 g3+b3:3/4 b3+e4:1/4 g3:1/2 d3:1/2 g3+b3:1 d4:1/2
+motif bend: f3:1/2 a3+c4:3/4 c4+e4:1/4 a3:1/2 e3:1/2 g3+c4:1 g3:1/2
+motif call: r:1/2 b4:3/4 g4:1/4 e4:1/2 d5:1 b4:1/2 a4:1/2
+pick: @road | @bend | b2:1/2 g3+b3:3/4 e4:1/4 g3:1/2 c3:1/2 g3+d4:1 e4:1/2 | a2:1/2 e3+c4:1 a3:1/2 b2:1/2 a3+d#4:1 f#3:1/2 |
+lead: @call | c5:3/2 a4:1/2 g4:3/4 e4:1/4 r:1 | r:1/2 b4:3/4 g4:1/4 e4:1/2 g4:3/2 e4:1/2 | c5:1 a4:1 f#4:3/2 r:1/2 |
+keys: r:4 | r:3 e5:1/2 d5:1/2 | r:4 | r:3 a3:1/2 b3:1/2 |
+bowed: g3+b3:2 g3+d4:2 | a3+e4:2 g3+e4:2 | g3+e4:2 g3+d4:2 | a3+c4:2 a3+d#4:2 |
+bass: e2:3/2 b2:1/2 d3:1 g2:1 | f2:3/2 c3:1/2 e2:3/2 g2:1/2 | b2:3/2 g2:1/2 c3:2 | a2:3/2 e3:1/2 b2:3/2 d#3:1/2 |
+kit: ( k+h:1/2 h s:1 h:1/2 k s:1 | )x3 k+h:1 s:1 k:1 s:1/2 t:1/2 |
+
+; Middle four. The strings rise while the guitar lets each chord ring.
+pick: c3+g3:1 e4:1/2 g4:1/2 d3+a3:1 f#4:1 | b2+d4:1 g4:1/2 d4:1/2 e3+b3:1 g4:1 |
+pick: a2+e3:1 c4:1/2 e4:1/2 g2+e3:1 d4:1 | f#3+a3:1 e4:1/2 c4:1/2 b2+f#3:1 d#4:1 |
+lead: e5:2 d5:3/2 a4:1/2 | b4:3 g4:1 | a4:3/2 c5:1/2 e5:3/2 d5:1/2 | c5:1 a4:1 b4:3/2 r:1/2 |
+keys: g4:2 r:2 | r:2 e4:1/2 g4 b4:1 | r:4 | a3:1 c4:1 d#4:2 |
+bowed: g3+c4:2 a3+d4:2 | b3+d4:2 b3+e4:2 | c4+e4:2 c4+g4:2 | a3+e4:2 b3+f#4:2 |
+bass: c3:2 d3:2 | b2:2 e2:2 | a2:2 g2:2 | f#2:2 b2:3/2 d#3:1/2 |
+kit: ( k:1 h:1/2 h s:1 h:1 | )x3 k:1 h:1 s:1 t:1/2 h:1/2 |
+
+; Return. The lead leaves one bar to the keys for the dog's four notes.
+pick: @road | @bend | e3:1/2 g3+b3:3/4 b3+e4:1/4 g3:1/2 c3:1/2 g3+c4:1 e4:1/2 | a2:1/2 e3+c4:1 g3:1/2 b2:1/2 a3+d#4:1 f#3:1/2 |
+lead: @call | c5:3/2 a4:1/2 g4:2 | r:4 | e4:3/2 c4:1/2 d#4:1 f#4:1/2 r:1/2 |
+keys: r:8 | vol=0.78 @home,n4,t-10 | r:4 |
+bowed: g3+b3:2 g3+d4:2 | a3+e4:2 g3+e4:2 | g3+b3:2 g3+c4:2 | a3+c4:2 a3+d#4:2 |
+bass: e2:3/2 b2:1/2 d3:1 g2:1 | f2:3/2 c3:1/2 e2:3/2 g2:1/2 | e2:2 c3:2 | a2:3/2 e3:1/2 b2:1 f#2:1/2 d#2:1/2 |
+kit: ( k+h:1/2 h s:1 h:1/2 k s:1 | )x2 k:1 h:1 s:1 h:1 | k+h:1 s:1 k:1 t:1/2 h:1/2 |

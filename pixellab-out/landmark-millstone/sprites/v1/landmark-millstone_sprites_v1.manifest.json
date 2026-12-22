@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "landmark-millstone_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a big round stone millstone lying flat, a square hole in the middle, grass growing through it, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 32
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAHAAAAAQCAIAAABBdmxGAAAAYUlEQVR4nO3QoQ2AMABE0Zaka3SFYopA1DEfDIxgBHLJl//pO/NrCbX7zA4zm/fnjfZHG9F+rSvaj7lH+y1a65dBYQaFGRRmUJhBYQaFGRRmUJhBYQaFGRRmUJhBYQYtrA+vKQSMaYvt1QAAAABJRU5ErkJggg==",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lm-millstone.png"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1141-vd06-boxes-repaint-this-exact-drawing-as-nes-8-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 340 characters>",
+      "format": "png"
+    },
+    "description": "<elided 370 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "ef5b8b68-45be-4310-bd62-20f7c8bae5f0",
+    "generation_id": "59044d8d-cf4c-499f-a7f1-70a88da16049"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vd06-boxes.png"
+  ]
+}

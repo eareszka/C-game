@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1108-vf10-table-repaint-this-exact-drawing-as-nes-8-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 408 characters>",
+      "format": "png"
+    },
+    "description": "<elided 384 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "d2165792-99d4-4751-8ff0-4065bab50ec2",
+    "generation_id": "950d668b-6729-4bf9-8e8c-ce23a1c50eb3"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vf10-table.png"
+  ]
+}

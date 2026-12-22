@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1049-vp15-chest-repaint-this-exact-drawing-as-nes-8-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 296 characters>",
+      "format": "png"
+    },
+    "description": "<elided 391 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "67fcae65-c399-4589-8b87-bbc1b642fe0f",
+    "generation_id": "e16708a5-82dd-4e9b-81a1-7d5dfc6d11ac"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp15-chest.png"
+  ]
+}

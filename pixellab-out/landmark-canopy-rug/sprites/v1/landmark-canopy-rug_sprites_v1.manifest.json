@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "landmark-canopy-rug_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a patterned red rug laid on sand under a cloth canopy on four poles, a brass teapot on it, flat colours, simple bold shape",
+    "image_size": {
+      "width": 96,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAJAAAAAQCAIAAAB2lGE3AAAAeElEQVR4nO3RsQ1AUABF0U/8RJSikh+JViIqMQNjKA1gAqOYwFqWMMOr5CX31Le7WRCtSy31U99JffG8Ut8eo9SnoZH6uN9SP1+n1JdbJfW5VON3DDPDMDMMM8MwMwwzwzAzDDPDMDMMM8MwMwwzwzAzDDPDsODlA9VrBmJRMdSzAAAAAElFTkSuQmCC",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lm-canopy-rug.png"
+  ]
+}

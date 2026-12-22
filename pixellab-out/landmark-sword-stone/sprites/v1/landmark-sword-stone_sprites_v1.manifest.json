@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "landmark-sword-stone_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a sword stuck point down in a large grey boulder, its hilt sticking out of the top, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAGAAAAAQCAIAAABm2O2uAAAAWklEQVR4nO3QMRWAMADE0JY6qQG6wFIlFYAmXKARB+TdTP6cKbWE1rqivs076md7on4/RtSfo0f9FtU/5CDgIOAg4CDgIOAg4CDgIOAg4CDgIOAg4CDgoPLtBZ4SBBRyFqhgAAAAAElFTkSuQmCC",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lm-sword-stone.png"
+  ]
+}

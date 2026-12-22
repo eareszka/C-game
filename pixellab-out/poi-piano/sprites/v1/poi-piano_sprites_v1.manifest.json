@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-piano_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, an old wooden upright piano standing alone on grass, front view, lid open showing white and black keys, moss on its top, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAHAAAAAQCAIAAABBdmxGAAAAZklEQVR4nO3QoQ2AQAAEwQeBwmBI4HGEIMhbiqAA+i+FEsglK3f0ict2JdT2Mdov0xzt123I/tQz2h9Xjfb380b7Plrrl0FhBoUZFGZQmEFhBoUZFGZQmEFhBoUZFGZQmEFhBi2sD8FkAqjNJwPWAAAAAElFTkSuQmCC",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "piano.png"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "landmark-kennels_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, two small empty wooden dog kennels with snowy roofs, a red food bowl in front, flat colours, simple bold shape",
+    "image_size": {
+      "width": 96,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAKAAAAAQCAIAAAAeZ+MPAAAAfklEQVR4nO3RsQ1AYAAFYURP6ESj0ekkZjCEBUxgApURTKH6B1CawAgsYYZXermvvu7iSDQOhdSX0yP19dlLfXq8Ul/NndQ3W5D67Lqlvg271OfLKvWJVON3GGyOweYYbI7B5hhsjsHmGGyOweYYbI7B5hhsjsHmGGyOwZG3D1pICxQxGUgPAAAAAElFTkSuQmCC",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lm-kennels.png"
+  ]
+}

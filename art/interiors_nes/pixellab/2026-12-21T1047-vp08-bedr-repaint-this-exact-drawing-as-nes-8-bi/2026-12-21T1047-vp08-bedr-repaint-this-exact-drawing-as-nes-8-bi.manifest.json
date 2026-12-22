@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1047-vp08-bedr-repaint-this-exact-drawing-as-nes-8-bi",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 364 characters>",
+      "format": "png"
+    },
+    "description": "<elided 365 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "797af23a-c595-47bd-84c1-30df2fcee7d8",
+    "generation_id": "ef8e0289-069d-4c3d-a5c9-b93388f77248"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp08-bedr.png"
+  ]
+}

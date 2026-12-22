@@ -1,0 +1,8 @@
+bad example
+
+state overworld
+seed 966
+player px 84970,55083 tile 2655,1721
+worldgen 25
+frame 1280x960
+taken 2026-12-16 19:20:30

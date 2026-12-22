@@ -296,7 +296,9 @@ Material material_for_difficulty(float difficulty);
 int dungeon_pick_enemy(DungeonEntranceType type, float difficulty, uint32_t* rng);
 // The same pick for a region (enemy_region's 0..6) rather than a dungeon type:
 // what an overworld pack out in that country holds (src/wilds.cpp).
-int pick_enemy_in_region(int region, bool elites, float difficulty, uint32_t* rng);
+// even: every ready kind of the band's tier weighs the same, native or not (the
+// wilds' packs, for variety; the user 2026-12-21). Dungeons keep their natives first.
+int pick_enemy_in_region(int region, bool elites, float difficulty, uint32_t* rng, bool even = false);
 // The lowest difficulty that still yields this material: the bottom edge of
 // its band. material_for_difficulty(material_min_difficulty(m)) == m exactly,
 // because the lookup tests strictly below each band's top. The guarantee pass

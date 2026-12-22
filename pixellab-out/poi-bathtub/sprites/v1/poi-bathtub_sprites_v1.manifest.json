@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-bathtub_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, an old white clawfoot bathtub standing alone on grass, full of rainwater, two small green frogs sitting on its rim, side view, flat colours, simple bold shape",
+    "image_size": {
+      "width": 96,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAJAAAAAQCAIAAAB2lGE3AAAAbUlEQVR4nO3RoQ2AQAAEQeDzbSBo4N+AgCLB0QUVIqjhFNlkR9+pHYdQPffssGbz+Xqj/VZbtC/HHe2P8kT7tvZov/Ul2k/RWr8zGIzBYAwGYzAYg8EYDMZgMAaDMRiMwWAMBmMwGIPBGGxg+QAJmgYUcyFqAwAAAABJRU5ErkJggg==",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bathtub.png"
+  ]
+}

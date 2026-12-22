@@ -1,0 +1,8 @@
+uneeded dead ends
+
+state overworld
+seed 1603
+player px 80793,69971 tile 2524,2186
+worldgen 33
+frame 640x480
+taken 2026-12-18 20:49:13

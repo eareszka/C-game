@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0957-vp07-pen-repaint-as-classic-nes-rpg-pixel-art-be",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 316 characters>",
+      "format": "png"
+    },
+    "description": "<elided 268 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "7523d97f-84a1-4aa4-bd52-474103e6f1eb",
+    "generation_id": "552362d1-1c74-4f5e-8e4d-0880c5a25465"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp07-pen.png"
+  ]
+}

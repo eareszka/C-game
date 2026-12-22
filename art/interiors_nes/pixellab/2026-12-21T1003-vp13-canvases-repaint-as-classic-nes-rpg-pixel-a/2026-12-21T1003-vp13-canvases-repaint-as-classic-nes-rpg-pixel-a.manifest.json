@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1003-vp13-canvases-repaint-as-classic-nes-rpg-pixel-a",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAYAAACbU/80AAAAfElEQVR4nGNgGOmAEYf4f3rZy4LN8mNnbtHE1nNLkhlyJhxGEWOip+XYANNAWo7sgAGxHARYYAnOykSNJg6YUmBL0AEMtPI9MZ5iYhhgwDTqAIbRKBhgwDTqAIbRKKAjgLYFGAckCnKwWE43B+CynC4OwGc5TIJuDVBsAAAh5CXEjsAZKgAAAABJRU5ErkJggg==",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: several blank and painted canvases on wooden frames leaning against each other",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "925e0b65-3169-4233-82bc-4f45024b13d0",
+    "generation_id": "cd6e5311-4490-4f98-a655-43fc2b1a8419"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp13-canvases.png"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1140-vd04-cot-repaint-this-exact-drawing-as-nes-8-bit",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 344 characters>",
+      "format": "png"
+    },
+    "description": "<elided 374 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "0cbf3729-0257-4bc3-800f-8167a5b4c0cc",
+    "generation_id": "89963919-e32a-4b47-98de-afe3b5478ca1"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vd04-cot.png"
+  ]
+}

@@ -254,12 +254,23 @@ POIS = {
     'charcoal_mound': ('bark', 'red paint'), 'stump_throne': ('bark', 'foliage'), 'tall_mushroom': ('red paint', 'snowpack'),
     'weapon_rack': ('wood', 'stone'), 'rope_post': ('wood', 'bone'), 'scarecrow_wrong': ('thatch', 'red paint'),
     'long_table': ('wood', 'bone'), 'chair': ('wood',), 'wagon_burnt': ('bark',), 'wagon_tipped': ('wood',),
-    'cactus_man': ('foliage', 'wood'), 'chess_king': ('sandstone',), 'chess_knight': ('sandstone',), 'chess_rook': ('sandstone',),
+    'cactus_man': ('foliage', 'wood'), 'chess_king': ('sandstone',), 'chess_knight': ('sandstone',), 'chess_rook': ('sandstone',), 'chess_board': ('sandstone', 'wood'), 'chess_board_solved': ('sandstone', 'wood'),
     'hot_spring': ('stone', 'water'), 'ice_bench': ('wood', 'ice'), 'pedestal': ('stone',), 'snow_mound': ('snowpack',),
     'pulpit': ('waste stone',), 'red_figure_turned': ('red rock',),
     'eye_pool': ('lava', 'void glow'), 'eye_pool_half': ('lava', 'void glow'), 'eye_pool_shut': ('lava', 'void glow'),
 }
-POI_BUILT = ('charcoal_mound', 'weapon_rack', 'ice_bench', 'hot_spring')     # put together out of two materials, as the wagons are
+# batch 2 (art/structures/pois/poi_design2.py, 2026-12-15)
+POIS.update({
+    'piano': ('bark', 'bone', 'foliage'), 'bathtub': ('snowpack', 'water', 'foliage', 'wood'), 'laundry_line_f0': ('wood', 'bone', 'red rock', 'snowpack'),
+    'bandstand': ('stone', 'bone', 'wood'), 'giant_boot': ('bark', 'bone'), 'fallen_balloon': ('red rock', 'bone', 'snowpack', 'wood'),
+    'birdhouse_pole': ('wood', 'red rock', 'bone'), 'glass_patch': ('foliage', 'ice'), 'hourglass_f0': ('wood', 'ice', 'sandstone'),
+    'rain_cloud_f0': ('stone', 'water', 'red rock', 'foliage'), 'snow_door': ('wood', 'snowpack', 'sandstone'),
+    'fishing_hole': ('ice', 'wood', 'bone'), 'snow_globe_f0': ('snowpack', 'wood', 'red rock', 'foliage', 'lamplight'),
+    'staircase': ('waste stone',), 'armchair': ('red rock',), 'bottle_letter': ('water', 'ice', 'wood', 'snowpack'),
+})
+POI_BUILT = ('charcoal_mound', 'weapon_rack', 'ice_bench', 'hot_spring')
+POI_BUILT += ('bandstand', 'fallen_balloon', 'snow_globe_f0', 'bathtub', 'fishing_hole', 'hourglass_f0', 'laundry_line_f0', 'birdhouse_pole', 'rain_cloud_f0', 'piano', 'snow_door')     # put together out of two materials, as the wagons are
+POI_BUILT += ('chess_board', 'chess_board_solved')     # an inlaid slab, in the houses' oblique
 PIECES.update({n: ('art/structures/pois/%s.png' % n, 'built' if n in POI_BUILT else 'object', made) for n, made in POIS.items()})
 
 

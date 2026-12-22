@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "landmark-carved-bench_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a long wooden bench carved with leaves and animals, moss on its seat, flat colours, simple bold shape",
+    "image_size": {
+      "width": 96,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAHAAAAAQCAIAAABBdmxGAAAAZUlEQVR4nO3QsQmAQBQE0VOwBwM5uMT0IhOb1ALNrg0DS5CFCefF++EzUwkt15kdHNm83m+038cT7Xur2T/bGu3naK1fBoUZFGZQmEFhBoUZFGZQmEFhBoUZFGZQmEFhBoUZtLA+FgwFcgk+ioYAAAAASUVORK5CYII=",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lm-carved-bench.png"
+  ]
+}

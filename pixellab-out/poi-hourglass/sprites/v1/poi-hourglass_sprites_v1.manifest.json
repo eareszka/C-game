@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-hourglass_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a giant hourglass of glass in a wooden frame, half sunk upright in a sand dune, sand running from the top bulb into the bottom, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 128
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAJAAAAAQCAIAAAB2lGE3AAAAc0lEQVR4nO3RsQ1AYABEYVRqFAoxgOKvJGYwhE3EOCYxjSnMcJW85H315ZpXV6F966J9f7zRfnrWaD9PY/a/DNF+KFe0L80d7dtyRvsmWut3BoMxGIzBYAwGYzAYg8EYDMZgMAaDMRiMwWAMBmMwGINVLB8cigYUIYRdZwAAAABJRU5ErkJggg==",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "hourglass.png"
+  ]
+}

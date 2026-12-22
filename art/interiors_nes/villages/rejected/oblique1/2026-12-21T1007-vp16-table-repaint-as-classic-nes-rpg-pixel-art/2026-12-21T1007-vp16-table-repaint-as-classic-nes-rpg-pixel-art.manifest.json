@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1007-vp16-table-repaint-as-classic-nes-rpg-pixel-art",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAAdklEQVR4nGNgGHGAEY/cf2oa+P/6wlKSDNp7/gRDzoTDDEzUMgwGmKhpGLqBFBuGbCBVDAMBFlhsasZ3M5ACphTY4jSQAZckLgCKTVyAiYHKgGnkGJgDCVdGJmoaxkANF+YgGUaxgeiGUWQgNsNgAmSVe7iKPgC71y01sEaW6wAAAABJRU5ErkJggg==",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: a small round side table with a vase of fresh flowers",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "2de867f5-4161-4ad0-ac86-ee9db5f97507",
+    "generation_id": "66b3c1ca-71ea-4962-b30f-ce5a0f62ff46"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp16-table.png"
+  ]
+}

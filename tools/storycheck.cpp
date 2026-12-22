@@ -83,10 +83,10 @@ int main(int argc, char** argv) {
                     hall = g_map.doors[d].interior_id == 3 && g_map.doors[d].w == TOWN1_HALL_DOOR_W;
             assert(hall && "town 1's hall door is registered");
             printf("  hall door at %d,%d\n", g_map.towns[1].x + TOWN1_HALL_DOOR_X, g_map.towns[1].y + TOWN1_HALL_DOOR_Y);
-            // The lighthouse's door (room 4) lies near the town, the wharf has a
+            // The lighthouse's door (its own room, LIGHTHOUSE_ROOM) lies near the town, the wharf has a
             // tip on deck, and the keeper's bat has a tree to roost in.
             int lh = g_map.lighthouse_door;
-            assert(lh >= 0 && lh < g_map.num_doors && g_map.doors[lh].interior_id == 4 && "the lighthouse has its door");
+            assert(lh >= 0 && lh < g_map.num_doors && g_map.doors[lh].interior_id == LIGHTHOUSE_ROOM && "the lighthouse has its door");
             assert(g_map.wharf_tip.x >= 0 && tilemap_is_walkable(&g_map, g_map.wharf_tip.x, g_map.wharf_tip.y) && "the wharf has a tip on deck");
             int tree = story_quest_tree(&g_map);
             assert(tree >= 0 && "a large tree for the keeper's bat");
@@ -182,15 +182,77 @@ int main(int argc, char** argv) {
             story_flags()->worm = 0;
             story_flags()->first_village_plus1 = 0;
         }
+        // Finding the way: the sailor marks the port town and every village;
+        // the book shop's owner points at a settlement that stands; the
+        // walking hill has a village of its own to tell of it; and a lead's
+        // mark goes when its boss falls.
+        {
+            story_set_stage(STORY_ARC1);
+            story_flags()->worm = 0; story_flags()->quest = 0;
+            *story_marks_state() = StoryMarks{};
+            Player pl = {};
+            StoryWhere where = { STATE_OVERWORLD, &g_map, -1, -1, &pl, false };
+            MapMark marks[40];
+            assert(story_marks(&g_map, &pl, marks, 40) == 0 && "nothing marked before anyone has told him");
+            for (int s = 0; s < STORY_SAILOR_STEPS; s++) {
+                const StorySailorStep* st = story_sailor_step(s);
+                assert(st && st->right >= 0 && st->right < 3 && st->choices[st->right]);
+            }
+            story_sailor_mark(&g_map);
+            int n = story_marks(&g_map, &pl, marks, 40), towns = 0, villages = 0;
+            for (int j = 0; j < n; j++) {
+                towns += marks[j].kind == MARK_TOWN; villages += marks[j].kind == MARK_VILLAGE;
+                assert(marks[j].tx >= 0 && marks[j].tx < MAP_WIDTH && marks[j].ty >= 0 && marks[j].ty < MAP_HEIGHT);
+            }
+            assert(towns == (g_map.towns[1].x >= 0) && villages == g_map.num_villages && "the sailor marks every settlement");
+            int bv, bx, by;
+            assert(story_bookshop_pick(&g_map, &bv, &bx, &by) && bv >= -1 && bv < g_map.num_villages);
+            *story_marks_state() = StoryMarks{};
+            int keeper = -1;
+            {   // the book shop's owner: the one shopkeeper in town 0's room 1
+                StoryWhere shop = { STATE_INTERIOR, &g_map, 1, -1, &pl, false };
+                for (int d = 0; d < g_map.num_doors && shop.door < 0; d++)
+                    if (g_map.doors[d].interior_id == 1 && g_map.doors[d].x >= g_map.towns[0].x && g_map.doors[d].x < g_map.towns[0].x + TOWN_W
+                                                        && g_map.doors[d].y >= g_map.towns[0].y && g_map.doors[d].y < g_map.towns[0].y + TOWN_H) shop.door = d;
+                StoryNpcPos in[32];
+                int c = story_npcs_here(shop, in, 32);
+                for (int j = 0; j < c; j++) if (story_npc_shop(in[j])) keeper = j;
+                assert(keeper >= 0 && "the book shop has its owner");
+                printf("  book shop: %s\n", story_npc_dog_answer(in[keeper], &shop));
+                assert(story_marks(&g_map, &pl, marks, 40) == 1 && marks[0].tx == bx && marks[0].ty == by && "his pick is marked");
+            }
+            int wv = story_worm_village(&g_map), dv = story_dajna_village(&g_map);
+            assert((g_map.num_villages < 2 || dv >= 0) && dv != wv && "the walking hill has a village of its own");
+            if (dv >= 0) {
+                *story_marks_state() = StoryMarks{};
+                StoryNpcPos people[32];
+                int count = story_npcs_here(where, people, 32), teller = -1;
+                for (int j = 0; j < count; j++) if (people[j].village == dv) teller = j;
+                assert(teller >= 0);
+                printf("  hill village %d: %s\n", dv, story_npc_line(people[teller], where));
+                n = story_marks(&g_map, &pl, marks, 40);
+                int leads = 0;
+                for (int j = 0; j < n; j++) leads += marks[j].kind == MARK_LEAD && marks[j].tx == g_map.boss_sites[3].x && marks[j].ty == g_map.boss_sites[3].y;
+                assert(leads == 1 && "told of the hill, its site is marked");
+                story_mark_beaten(30);
+                n = story_marks(&g_map, &pl, marks, 40);
+                for (int j = 0; j < n; j++) assert(marks[j].kind != MARK_LEAD && "a beaten boss leaves the map");
+                printf("  hill village, after: %s\n", story_npc_line(people[teller], where));
+            }
+            story_set_stage(STORY_ARC1);
+            *story_marks_state() = StoryMarks{};
+            story_flags()->first_village_plus1 = 0;
+        }
         // Town 0 has exactly its two standing residents, on clear ground,
         // in addition to every village speaker even when all villages exist.
         {
             Player player = {};
             StoryWhere where = { STATE_OVERWORLD, &g_map, -1, -1, &player, false };
             StoryNpcPos people[32];
-            int count = story_npcs_here(where, people, 32), residents = 0, skins = 0;
+            int count = story_npcs_here(where, people, 32), residents = 0, skins = 0, elsewhere = 0;
             for (int j = 0; j < count; j++) {
                 int skin = story_npc_sprite(people[j]);
+                if (skin > 2) { elsewhere++; continue; }   // the unique places' people (poi.h), out in the world
                 if (skin < 0) continue;
                 residents++;
                 skins |= 1 << skin;
@@ -202,7 +264,7 @@ int main(int argc, char** argv) {
                 const char* line = story_npc_line(people[j], where);
                 assert(line && line[0]);
             }
-            assert(residents == 2 && skins == 6 && count == g_map.num_villages + 2);
+            assert(residents == 2 && skins == 6 && count == g_map.num_villages + 2 + elsewhere);
             where.state = STATE_INTERIOR;
             count = story_npcs_here(where, people, 32);
             for (int j = 0; j < count; j++) assert(story_npc_sprite(people[j]) < 0);

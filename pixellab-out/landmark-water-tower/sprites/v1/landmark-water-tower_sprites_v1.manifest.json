@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "landmark-water-tower_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a small wooden water tank on four tall stilts, a ladder, a dripping spout, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 96
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAHAAAAAQCAIAAABBdmxGAAAAZUlEQVR4nO3QsQ1AUAAG4fdMICqFkDAAjZhBbQPrGooR5E+uvK++6moJnUcX9e18Rf30PlE/Dn3U1+WO+nXfor6Jav1yKMyhMIfCHApzKMyhMIfCHApzKMyhMIfCHApzKMyhhfUBwkkEjILDqxMAAAAASUVORK5CYII=",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lm-water-tower.png"
+  ]
+}

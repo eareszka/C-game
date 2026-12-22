@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-kite-tree_sprites_v2",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a round leafy tree, a large bright red diamond kite stuck on top of the tree crown, a long kite tail with bows and a white string hanging down the side to the ground, flat colours, simple bold shape",
+    "image_size": {
+      "width": 96,
+      "height": 128
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAKAAAAAQCAIAAAAeZ+MPAAAAeklEQVR4nO3RsQ1AUACE4UdCodNIyIstXsNebwI981hCZwMTSFQKM1zp8n/1XfUXQVStk3ZI2nzcXmnfHKe079tO2g+xlvZxv6X9/FzSPi1Z2pfSGr9DYHMENkdgcwQ2R2BzBDZHYHMENkdgcwQ2R2BzBDZHYHMEDt4+JgkKBtI6k8UAAAAASUVORK5CYII=",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "kite-tree.png"
+  ]
+}

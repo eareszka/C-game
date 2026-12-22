@@ -296,9 +296,9 @@ static const EnemySheet ENEMY_SHEETS[] = {
     { "assets/enemies/redraws/81_ieltxu.png",         {}, 7 },         // 53x35, front only (art/enemies/anim/81_ieltxu/build.py, PixelLab), always LIT -- in the dark it is unseen: 0-4 the breath (drawing in, chest glowing, BEAK WIDE, held, trailing off), 5-6 the heat (wings down, THROWN OPEN), 260 ms a pose on its own clock (Ieltxu::anim_frame)
     { "assets/enemies/redraws/82_nadubi.png",         {}, 5, false, nullptr, "assets/enemies/redraws/82_nadubi_move.png", nullptr, 1, 1, nullptr, 0, nullptr, nullptr, 8 },  // 61x57, front only (art/enemies/anim/82_nadubi/build.py, PixelLab + its own legs): rest, claw up, RAKE (2), claw back, mouth open; alt (61x74) = 0-3 the skitter, BRACED with its spines flared (3), 4-7 reared up: left claw high, SLASH, right claw high, SLASH; 260 ms a pose on its own clock (Nadubi::anim_frame)
     { "assets/enemies/redraws/83_beast_of_barrisdale.png",    {}, 5, true, "assets/enemies/redraws/83_beast_of_barrisdale_block.png", "assets/enemies/redraws/83_beast_of_barrisdale_fly.png", nullptr, 1, 1, nullptr, 0 },  // 100x65, one left-facing view, Dingbat's choppiness: its 5 poses at 260 ms (cut from 10 cells: 0 2 4 6 8; the alt cut the same); alt = airborne for all phase two; flap = the block, wrapped in its wings for the whole hang (7 frames: closing, A B C B A, opening)
-    { "assets/enemies/redraws/84_kigutilik.png",              {}, 5 },  // big, 8 dirs: violet stilt-legged beast, walrus head, cup on its head; frame 2 jaws open
-    { "assets/enemies/redraws/85_nanabolele.png",                    {}, 5 },  // big, 8 dirs: glowing-scaled river dragon; frame 2 jaws gape, lights blaze
-    { "assets/enemies/86_leucrocotta.png",                   {}, 5, false, nullptr, nullptr, nullptr, 1, 1, nullptr, 0 },  // big (frame 98x65), 4 dirs (front, side, back; left mirrored): stag-legged lion, badger head; 5 frames, 0.85 s, its call's beat -- mouth gaping on 2-3 (Leucrocotta::anim_frame keeps it on the call); flap = the gallop, drawn from the side only
+    { "assets/enemies/redraws/84_kigutilik.png",        {}, 5 },  // 31x68, front only (art/enemies/anim/84_kigutilik/build.py, PixelLab): rest, JAWS WIDE head up (1), JAWS WIDE head down (2), JAWS WIDE head up (3), jaws closing; 260 ms a pose on its own clock (Kigutilik::anim_frame)
+    { "assets/enemies/redraws/85_nanabolele.png",       {}, 4, false, nullptr, "assets/enemies/redraws/85_nanabolele_blaze.png", nullptr, 1, 1, nullptr, 0, nullptr, nullptr, 2 },  // 65x71, front only (art/enemies/anim/85_nanabolele/build.py, PixelLab): the stomping walk, left up, STOMP, right up, STOMP; alt = the blaze, rearing, JAWS WIDE (1); 260 ms a pose on its own clock (Nanabolele::anim_frame)
+    { "assets/enemies/redraws/86_leucrocotta.png",      {}, 4, false, nullptr, "assets/enemies/redraws/86_leucrocotta_gallop.png", nullptr, 1, 1, nullptr, 0, nullptr, nullptr, 4 },  // 53x61, front (art/enemies/anim/86_leucrocotta/build.py, PixelLab): step, step (jaws parting), JAWS GAPING (2, the voice), CLACK (3, the bone bars), 260 ms; alt = the gallop, 82x62, right and left each drawn (the user), 130 ms a pose (Leucrocotta::anim_frame)
     { "assets/enemies/redraws/87_corocotta.png",                     {}, 5 },  // big, 8 dirs: grey hyena-wolf, bristling mane, colour-shifting eyes; frame 2 jaws wide
     { "assets/enemies/redraws/88_amixsak.png",                       {}, 5 },  // big, 8 dirs: risen empty walrus hide, floating; frame 2 flippers flung high to seize
     { "assets/enemies/redraws/89_cuero.png",                  {}, 5, false, nullptr, nullptr, nullptr, 1, 1, nullptr, 0 },   // big (frame 98x65), one view: the living stretched cowhide, clawed rim, rippling and heaving (the user)
@@ -399,7 +399,8 @@ BattleScene::BattleScene(Player* player, int enemy_id, bool chained, float from_
     // Any fight in debug (the user): the knife of the enemy's tier, the same
     // ore, oil and level as the F4 difficulty run (playtest_gear), in place of
     // the save's arsenal. Only the weapon: HP and the rest are the save's.
-    if (debug_keys) {
+    // Not in a --raft run (the user): that one plays as a real game would, with the weapon as it is.
+    if (debug_keys && !real_gear) {
         TrialGear g = playtest_gear(enemy_id);
         _fixed_gear = true;
         _trial_weapon = Weapon{};
@@ -409,6 +410,9 @@ BattleScene::BattleScene(Player* player, int enemy_id, bool chained, float from_
         _trial_level  = g.level;
         _weapon_type  = WEAPON_KNIFE;
     }
+    // A shorter clock to try the time-out: BATTLE_TIME_LIMIT=secs.
+    if (debug_keys)
+        if (const char* tl = getenv("BATTLE_TIME_LIMIT")) { float v = (float)atof(tl); if (v > 0.0f) _time_limit = v; }
     _equip(_weapon_type);
     // Bombs: the save's -- or, in a debug fight, a few of its own, so the
     // bomb can be tried (the save's are left alone).
@@ -425,6 +429,7 @@ BattleScene::BattleScene(Player* player, int enemy_id, bool chained, float from_
 void BattleScene::set_trial(float drain_secs, const TrialGear& gear) {
     _trial      = true;
     _fixed_gear = true;
+    _time_limit = 0.0f;   // a trial ends by its own drain
     _trial_secs = drain_secs > 1.0f ? drain_secs : TRIAL_DRAIN_SECS;
     _ts         = TrialStats{};
     _ts.gear    = gear;
@@ -443,6 +448,7 @@ void BattleScene::set_trial(float drain_secs, const TrialGear& gear) {
 // hit, ends it on the third.
 void BattleScene::set_intro() {
     _intro = true;
+    _time_limit = 0.0f;   // the forced loss has no way out
     _bp.hp = _bp.max_hp = 3.0f * HP_PER_BAR;
     _bombs = 0;
     _silhouette = true;   // the hand out of the sea, black (docs/story.md)
@@ -640,6 +646,19 @@ void BattleScene::update(const Input* in, float dt) {
             }
             if (_confirmed && (_outro_t += dt) >= FADE_T) _done = true;
             return;
+        case BATTLE_PHASE_ESCAPED:
+            // GOT AWAY over the arena, then the line in the speech box
+            // (what it cost); Z closes it and the fight fades out.
+            if (_t > VICTORY_T && !_confirmed) {
+                _dlg_t += dt;
+                if (confirm) {
+                    if (_dlg_state == SPEECH_TYPING)    _dlg_t = 1e9f;
+                    else if (_dlg_state == SPEECH_WAIT) { _dlg_part++; _dlg_t = 0.0f; _dlg_state = SPEECH_TYPING; }
+                    else                                _confirmed = true;
+                }
+            }
+            if (_confirmed && (_outro_t += dt) >= FADE_T) _done = true;
+            return;
         case BATTLE_PHASE_DEFEAT:
             if (confirm && _t > 0.6f) _confirmed = true;
             if (_confirmed && (_outro_t += dt) >= FADE_T) _done = true;
@@ -676,6 +695,9 @@ void BattleScene::update(const Input* in, float dt) {
         _enemy->take_damage(_enemy->max_hp / _trial_secs * dt);
         if (_ts.p2_at < 0.0f && _enemy->hp < _enemy->max_hp * _enemy->phase2_at()) _ts.p2_at = _ts.secs;
     }
+
+    // The clock: run out, and the enemy gets away (a Touhou time-out).
+    if (_time_limit > 0.0f && _fight_t >= _time_limit) { _escape(true); return; }
 
     // Swap weapons on the fly: Q back, E on.
     if (input_pressed(in, SDL_SCANCODE_Q)) _cycle(-1);
@@ -770,7 +792,7 @@ void BattleScene::update(const Input* in, float dt) {
         _player_ref->stats.hp = 0;
         _phase = BATTLE_PHASE_DEFEAT;
         _t = 0.0f;
-        audio_play(SFX_DEFEAT);
+        if (audio_music() == 0) audio_play(SFX_DEFEAT);
     }
 }
 
@@ -868,6 +890,39 @@ void BattleScene::_win() {
     _dlg_part = 0;
     _dlg_t    = 0.0f;
     _dlg_state = SPEECH_TYPING;
+}
+
+// No winner: the charm used, or the clock out. Its shots go, nothing is
+// won, a share of the gold is dropped, and the speech box says so. The
+// enemy stays in the world at full health (main re-activates it).
+void BattleScene::_escape(bool timed_out) {
+    if (_phase != BATTLE_PHASE_FIGHTING) return;
+    for (Bullet& bl : _enemy_bullets) bl.active = false;
+    _player_ref->stats.hp = (int)_bp.hp;
+    _timed_out = timed_out;
+    int& gold = item_slot(_player_ref, ITEM_GOLD);
+    int dropped = gold / ESCAPE_GOLD_DIV;
+    gold -= dropped;
+    if (timed_out) SDL_snprintf(_reward_text, sizeof(_reward_text), "%s got away.", _intro ? "It" : _enemy->name());
+    else           SDL_snprintf(_reward_text, sizeof(_reward_text), "You got away.");
+    if (dropped > 0) {
+        char ln[48];
+        SDL_snprintf(ln, sizeof(ln), "\nDropped %d gold.", dropped);
+        SDL_strlcat(_reward_text, ln, sizeof(_reward_text));
+    }
+    _reward_n  = 0;
+    _dlg_part  = 0;
+    _dlg_t     = 0.0f;
+    _dlg_state = SPEECH_TYPING;
+    _confirmed = false;
+    _phase = BATTLE_PHASE_ESCAPED;
+    _t = 0.0f;
+}
+
+bool BattleScene::request_escape() {
+    if (!can_escape()) return false;
+    _escape(false);
+    return true;
 }
 
 void BattleScene::_update_pickups(float dt) {
@@ -1736,7 +1791,7 @@ float BattleScene::hud_stamina() const {
 // and centred on its hitbox; enemies without a sheet yet draw as a box. On a
 // win it blinks out.
 void BattleScene::_draw_enemy(SDL_Renderer* ren) const {
-    if ((_phase == BATTLE_PHASE_VICTORY || _phase == BATTLE_PHASE_TRIAL_END) && (_t > 0.4f || (int)(_t * 20.0f) % 2)) return;
+    if (_gone() && (_t > 0.4f || (int)(_t * 20.0f) % 2)) return;
     // Untouchable (catching shots, or armor 0 -- no damage at all), it flickers
     // like the player's i-frames, at exactly their rate: shown on even tenths of
     // a second, hidden on odd (the user). Only part-armoured (66's roll, half
@@ -1948,7 +2003,7 @@ void BattleScene::_draw_shots(SDL_Renderer* ren, bool behind) const {
         }
     };
     // Bars still forming on the enemy (Enemy::held): drawn the same, over it.
-    if (!behind && _phase != BATTLE_PHASE_VICTORY && _phase != BATTLE_PHASE_TRIAL_END) {
+    if (!behind && !_gone()) {
         Enemy::Held hd[8];
         int nh = _enemy->held(hd, 8);
         for (int i = 0; i < nh; i++) {
@@ -2158,7 +2213,7 @@ void BattleScene::draw(SDL_Renderer* ren, SDL_Texture* player_sprite) const {
     // flare at its tip and at the muzzle; charged, its band pulses a step
     // wider and back; dissipating, it thins a step at a time and breaks into
     // dashes that open from the enemy outward until it's gone.
-    if (_phase != BATTLE_PHASE_VICTORY && _phase != BATTLE_PHASE_TRIAL_END) {   // won: its lasers have broken up into pickups (_win)
+    if (!_gone()) {   // won: its lasers have broken up into pickups (_win)
         Enemy::TeleLine tl[64];
         int nt = _enemy->telegraphs(tl, 64);
         Uint32 now = world_ms();
@@ -2337,6 +2392,11 @@ void BattleScene::draw(SDL_Renderer* ren, SDL_Texture* player_sprite) const {
         draw_text(ren, "HOW HARD DID THAT FEEL?", 320 - text_width("HOW HARD DID THAT FEEL?", 2) / 2, 252, 2, 255, 255, 255);
         draw_text(ren, "1 EASY  2  3  4  5 BRUTAL", 320 - text_width("1 EASY  2  3  4  5 BRUTAL", 1) / 2, 280, 1, 255, 255, 80);
         draw_text(ren, "ENTER: SKIP RATING   ESC: END RUN", 320 - text_width("ENTER: SKIP RATING   ESC: END RUN", 1) / 2, 304, 1, 150, 150, 150);
+    } else if (_phase == BATTLE_PHASE_ESCAPED && !_confirmed && _t < VICTORY_T) {
+        const char* word = _timed_out ? "TIME UP" : "ESCAPED";
+        draw_text(ren, word, 320 - text_width(word, 3) / 2, 200, 3, 252, 252, 252);
+    } else if (_phase == BATTLE_PHASE_ESCAPED && !_confirmed) {
+        draw_speech(ren, _reward_text, _dlg_part, _dlg_t, &_dlg_state);
     } else if (_phase == BATTLE_PHASE_DEFEAT && !_confirmed) {
         draw_nes_panel(ren, 160, 180, 320, 70);
         draw_text(ren, "GAME OVER",

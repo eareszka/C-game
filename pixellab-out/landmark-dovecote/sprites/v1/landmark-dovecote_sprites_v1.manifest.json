@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "landmark-dovecote_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a tall wooden dovecote on a post, a small house with many round holes, white doves on its ledges, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 96
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAKAAAAAQCAIAAAAeZ+MPAAAAd0lEQVR4nO3RoQ2AMAAFUYqrI1AUoknZAWZAswETMCKePdgBVWb4kp97+tyFRrStvdR3ZZf6XG+pH4cs9TG+Uh/mQ+qnekl9Wk6pL+mR+laq8TsMNsdgcww2x2BzDDbHYHMMNsdgcww2x2BzDDbHYHMMNsfgxtsH5j8IqG7765YAAAAASUVORK5CYII=",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lm-dovecote.png"
+  ]
+}

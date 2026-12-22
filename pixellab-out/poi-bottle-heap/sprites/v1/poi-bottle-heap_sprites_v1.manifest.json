@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-bottle-heap_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a few old glass bottles lying on sand, one with a rolled letter inside, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 32
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAJAAAAAQCAIAAAB2lGE3AAAAdklEQVR4nO3RMQ2AQBQE0eMoQAAdJDj4FR0FOk7AmSAEGzhAABoQhoatyCbz6ummSaJSqtS36yX107tI/bztUj92j9QPcUp95Fvq+zikPks1fscwMwwzwzAzDDPDMDMMM8MwMwwzwzAzDDPDMDMMM8MwMwxLXj5tIAcUTeB+vwAAAABJRU5ErkJggg==",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bottle-heap.png"
+  ]
+}

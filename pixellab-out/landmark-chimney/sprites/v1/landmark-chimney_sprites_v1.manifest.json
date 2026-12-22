@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "landmark-chimney_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a lone brick and stone chimney standing by itself in a field, the house around it gone, a hearth opening at its foot, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 96
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAGAAAAAQCAIAAABm2O2uAAAAW0lEQVR4nO3QoQ2AMAAF0YLBYJiBNKimhARbx/4rsQGXr7mnT91UQm1fo37Zrqiv9Yj6MZ6o7/cZ9XNU/5CDgIOAg4CDgIOAg4CDgIOAg4CDgIOAg4CDgIPKtxdnWQKM9kl6sgAAAABJRU5ErkJggg==",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lm-chimney.png"
+  ]
+}

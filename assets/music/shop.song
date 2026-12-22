@@ -1,0 +1,67 @@
+; Book shop. Bloom 99 transcribed from the supplied extended MP3.
+; House instruments, straight sixteenths. One cycle is 24 bars.
+bpm 76
+bar 4
+swing 0.5
+loop 1
+echo 268 0.34 0.34
+gain 1.1
+
+voice clock chime   vol=0.50 pan=0.22  echo=0.50
+voice lead  pulse25 vol=0.40 pan=-0.10 echo=0.45 gate=0.88
+voice keys  keys    vol=0.24 pan=-0.28 echo=0.35 gate=0.85
+voice tune  keys    vol=0.50 pan=0.12  echo=0.50
+voice pad   pad     vol=0.26 echo=0.35 gate=1
+voice vox   vox     vol=0.20 pan=0.40  echo=0.55
+voice bass  tri     vol=0.33 echo=0.04 gate=0.82
+voice kit   drums   vol=0.46 echo=0.10
+
+; Low keys, with the upper notes picked out by the clock.
+motif low: f3+ab3+c4:1/2 ab3+c4:3/4 f3:1/2 ab3+c4:1/2 f3+c4:1/2 f3:3/4 bb3:1/4 ab3:1/4
+motif reply: bb3:1/2 ab3+db4:3/4 bb3:1/2 ab3+db4:1/2 bb3:1/2 ab3+db4:1/2 ab3+db4:3/4
+motif tick: r:1/2 g4:3/4 f4:1/2 g4:1/2 r:1/2 f4:1/4 g4:1/4 f4:1/2 ab4:1/4
+motif tock: f4:1/2 f4:3/4 f4:1/2 f4:1/2 f4:1/2 f4:1/2 f4:3/4
+motif mist: ab4+c5+g5:4 | ab4+db5+f5:3 c5+e5+g5:1
+motif walk: f2:3/4 c2:3/4 f3:3/4 f2:1/2 f3:1/4 c2:1/2 eb2:1/2 | bb1:3/4 f2:3/4 bb1:3/4 f2:1/2 bb1:1/4 eb2:1
+
+tune: ( @low | @reply | )x2
+clock: vol=0.52 @tick | @tock | @tick | f4:1/2 f4:3/4 f4:1/2 f4:1/2 f4:1/2 f4:1/4 r:1 |
+bass: ( @walk | )x2
+pad: vol=0.42 @mist | @mist |
+keys: r:16 |
+vox: r:16 |
+lead: r:16 |
+kit: ( vol=0.4 h:1/2 h s h h h s h | )x3 h:1/2 h s h h h:1/4 k s k t k |
+
+; Bars 5-16. B and E enter on the third and eighth sixteenths.
+motif call: r:1/2 b4:3/4 r:1/2 b4:1 r:1/4 b4:1/4 a4:1/2 c5:1/4
+motif high: r:1/2 e5:3/4 r:1/2 e5:3/4 r:1/4 e5:1/4 e5:1/4 e5:1/2 e5:1/4
+motif drop: r:1/2 d5:3/4 d5:1/2 d5:1/2 d5:1
+motif answer: @drop c5:1/2 a4:1/4
+motif glint: r:1/2 b5:3/4 r:1/2 b5:1 e5:1/4 b5:1/4 a5:1/2 c6:1/4
+motif harmony: r:1/2 a4:3/4 r:1/2 a4:3/4 r:1/4 a4:1/4 a4:1/4 a4:1/2 a4:1/4
+motif comp: r:1 g3+b3+d4:3/4 g3+c4:3/4 r:1/2 g3+b3+d4:3/4 g3+c4:1/4 | r:1 f3+a3+c4:3/4 f3+c4:3/4 r:1/2 f3+a3+c4:1
+motif stride: a1:3/4 e2:3/4 a2:3/4 a1:1/2 a2:1/4 e2:1/2 g1:1/2 | d2:3/4 a2:3/4 d2:3/4 a2:1/2 d2:1/4 a2:1/4 d2:1/4 a2:1/2
+
+tune: ( vol=1 @call | @high | @call | vol=0.46 @high | )x2
+tune: @call | @high | @call | vol=0.46 r:1/2 e5:3/4 r:1/2 e5:3/4 r:1/4 e5:1/2 r:3/4 |
+lead: ( vol=0.55 @call | @high | @call | vol=0.84 @answer | )x2
+lead: vol=0.55 @call | @high | @call | vol=0.84 @drop d5:3/4 |
+clock: ( vol=0.78 @glint | vol=0.22 @harmony | vol=0.78 @glint | vol=0.56 @answer | )x2
+clock: vol=0.78 @glint | vol=0.22 @harmony | vol=0.78 @glint | vol=0.56 @drop d5:3/4 |
+keys: ( @comp | )x6
+bass: ( @stride | )x6
+pad: vol=0.55 ( a3+c4+e4:4 | a3+d4+f4:4 | )x6
+vox: vol=0.75 ( r:12 | d4:1/2 d4:3/4 d4:1/2 d4:1/2 d4:1 r:3/4 | )x2
+vox: r:12 | d4:4 |
+kit: ( k:1/2 h s h k h:1/4 k s k h:1/2 | )x11 k:1/2 h s h k h:1/4 k s r:3/4 |
+
+; Bass and sustained high chords alone before the keys return.
+bass: ( @walk | )x4
+pad: vol=0.55 ( @mist | )x4
+lead: vol=0.35 d5:1 r:31 |
+vox: r:32 |
+keys: r:32 |
+tune: r:16 | ( @low | @reply | )x2
+clock: r:16 | vol=0.52 ( @tick | @tock | )x2
+kit: ( vol=0.36 h:1/2 h s h h h s h | )x8

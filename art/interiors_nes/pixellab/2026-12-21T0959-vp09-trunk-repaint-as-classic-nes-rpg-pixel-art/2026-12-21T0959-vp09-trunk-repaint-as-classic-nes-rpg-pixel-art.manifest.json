@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0959-vp09-trunk-repaint-as-classic-nes-rpg-pixel-art",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAYAAAAFzx/vAAAAf0lEQVR4nGNkwA/+M1AHMMIYLPgsu76wlCJb9p4/wZAz4TCKGBMtLcMGmOhpGTYLaWoZuoU0twzFQnpYhpJKNeO7GSgBUwpsibdwSoEtRfkNPekTClJqZW5cDmFEt5BultHMwhwcltHEwhw8llHdQkKWUdVCYiyDKaB6FYQPAABNqjQ3gRRTJQAAAABJRU5ErkJggg==",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: an old army footlocker trunk with iron bands and a faded red star painted on it",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "c7f893ab-081c-4e5d-939b-9f741db9dd80",
+    "generation_id": "cb61a4b4-0d0c-4879-99cb-0c5eb3828009"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp09-trunk.png"
+  ]
+}

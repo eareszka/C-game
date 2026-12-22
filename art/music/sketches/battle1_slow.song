@@ -1,0 +1,94 @@
+; Battle 1. An industrial march in C minor: a bluesy riff, stabs off the beat,
+; paired 16ths on the toms and wood between kick and snare, iron on 1 and 3.
+;   1 the pickup (once)   2-9 the riff, the stabs joining   10-17 the tune
+;   18-25 the riff drops out, horns climb   26-33 the tune with everything
+bpm 120
+bar 4
+loop 2
+echo 188 0.24 0.26
+gain 0.85
+
+voice riff  pulse50 vol=0.40 pan=-0.30 echo=0.22 gate=0.80
+voice lead  pulse25 vol=0.46 pan=0.06  echo=0.40 gate=0.90
+voice horns brass   vol=0.74 pan=0.28  echo=0.32 gate=0.88
+voice bowed strings vol=0.42 pan=-0.12 echo=0.35 gate=0.96
+voice wood  pluck   vol=0.46 pan=0.50  echo=0.30 gate=0.60
+voice iron  bell    vol=0.30 pan=-0.48 echo=0.35 gate=0.50
+voice bass  tri     vol=0.42 echo=0.03 gate=0.82
+voice kit   drums   vol=0.62 echo=0.10
+
+motif riff:  c4:1/4 c4 r eb4 f4:1/2 eb4:1/4 c4 bb3:1/2 c4 r:1/4 g3 bb3:1/2
+motif reply: c4:1/4 c4 r eb4 f4:1/2 g4:1/4 f#4 f4:1/2 eb4 c4:1/4 bb3 g3:1/2
+motif major: c4:1/4 c4 r e4 g4:1/2 e4:1/4 c4 bb3:1/2 c4 r:1/4 g3 bb3:1/2
+motif low:   c2:1/2 c3:1/4 c2 r c2 g2:1/2 c2:1/2 c3:1/4 c2 bb2 g2 eb2:1/2
+motif lowm:  c2:1/2 c3:1/4 c2 r c2 g2:1/2 c2:1/2 c3:1/4 c2 bb2 g2 e2:1/2
+motif hit:   r:1/2 c4+eb4+g4:1/4 r:3/4 c4+eb4+g4:1/2 r:2
+motif hitm:  r:1/2 c4+e4+g4:1/4 r:3/4 c4+e4+g4:1/2 r:2
+motif knock: r:3/2 g4:1/4 g4 r:3/2 g4:1/4 c5
+motif anvil: c4:1 r ab3 r
+
+; ---- 1: the pickup ----
+riff:  r:2 g3:1/4 bb3 b3 c4 eb4 f4 f#4 g4 |
+lead:  r:4 |
+horns: c4+eb4+g4:1/2 r:5/2 b3+d4+g4:1 |
+bowed: c4+eb4+g4:1/2 r:7/2 |
+wood:  r:4 |
+iron:  c4:1 r:3 |
+bass:  c2:1/2 r:3/2 g2:1/2 g2 b2 d3 |
+kit:   c+k:1 r:1 s:1/4 s s:1/2 s:1/4 s t t |
+
+; ---- 2-9: Cm Cm F Cm, Cm Cm Ab G ----
+riff:  @riff | @reply | @riff,t5 | @reply | @riff | @reply | @major,t-4 | @major,t-5 |
+lead:  r:32 |
+horns: r:16 | @hit | @hit | @hitm,t-4 | r:1/2 b3+d4+g4:1/4 r:3/4 b3+d4+g4:1/2 r:1 b3+f4+g4:1 |
+bowed: r:16 | g3+c4+eb4:4 | g3+c4+eb4 | ab3+c4+eb4 | g3+b3+f4 |
+wood:  ( @knock | )x8
+iron:  ( @anvil | )x8
+bass:  @low | @low | @low,t5 | @low | @low | @low | @lowm,t8 | @lowm,t7 |
+kit:   c+k:1/2 t:1/4 t s+h:1/2 h k+h:1/2 t:1/4 t s+h:1/2 h:1/4 k |
+kit:   ( k+h:1/2 t:1/4 t s+h:1/2 h k+h:1/2 t:1/4 t s+h:1/2 h:1/4 k | )x6
+kit:   k+h:1/2 t:1/4 t s+h:1/2 h k:1/4 s s s s t t t |
+
+; ---- 10-17, the tune: Cm Cm Fm Cm Ab Bb G Cm ----
+motif tune: g4:3/2 c5:1/2 eb5:1 d5:1/2 c5 | f5:1 eb5:1/2 c5:3/2 r:1 | c5:3/2 f5:1/2 ab5:1 g5:1/2 f5 | g5:3 eb5:1/2 f5
+motif rise: eb5:3/2 c5:1/2 ab5:2 | f5:3/2 d5:1/2 bb5:2 | b4:1/2 d5 g5 b5 a5 g5 f5 d5 | c5:3 r:1
+riff:  vol=0.75 @riff | @reply | @riff,t5 | @reply | @major,t-4 | @major,t-2 | @major,t-5 | @reply |
+lead:  @tune | @rise |
+horns: vol=0.75 @hit | r:3 eb4+g4:1/2 f4+ab4 | f4+ab4:2 r:2 | @hit | @hitm,t-4 | @hitm,t-2 | @hitm,t-5 | @hit |
+bowed: g3+c4+eb4:4 | g3+c4+eb4 | ab3+c4+f4 | g3+c4+eb4 | ab3+c4+eb4 | bb3+d4+f4 | b3+d4+g4 | c4+eb4+g4 |
+wood:  ( @knock | )x8
+iron:  ( @anvil | )x8
+bass:  @low | @low | @low,t5 | @low | @lowm,t8 | @lowm,t10 | @lowm,t7 | @low |
+kit:   c+k:1/2 t:1/4 t s+h:1/2 h k+h:1/2 t:1/4 t s+h:1/2 h:1/4 k |
+kit:   ( k+h:1/2 t:1/4 t s+h:1/2 h k+h:1/2 t:1/4 t s+h:1/2 o | )x6
+kit:   k+h:1/2 t:1/4 t s+h:1/2 h k:1/2 s s:1/4 s t t |
+
+; ---- 18-25, the climb: Fm Cm Db G, twice; the second time rising to a roll ----
+riff:  r:12 | r:2 g3:1/4 b3 d4 f4 g4 f4 d4 b3 | r:12 | ( g3:1/4 b3 d4 f4 )x2 ( g4:1/4 f4 d4 b3 )x2 |
+lead:  r:16 | c6:2 bb5:1 ab5 | g5:1 c6:2 g5:1 | ab5:1 db6 c6 ab5 | b5:4 |
+horns: f4+ab4:2 ab4+c5:1 c5+f5 | g4+eb5:3 eb4+c5:1 | f4+db5:2 ab4+f5:1 db5+ab5 | b4+g5:2 g4+b4:1 b4+d5 |
+horns: c5+ab5:2 c5+g5:1 ab4+f5 | g4+eb5:1 c5+g5:2 g4+c5:1 | f4+db5:1 ab4+f5 db5+ab5 ab4+f5 | vol=0.9 d4+g4+b4:1 f4+g4+b4 g4+b4+d5 b4+d5+f5 |
+bowed: ( ab3+c4+f4:1/2 )x8 | ( g3+c4+eb4:1/2 )x8 | ( ab3+db4+f4:1/2 )x8 | ( g3+b3+d4:1/2 )x8 |
+bowed: ( c4+f4+ab4:1/2 )x8 | ( c4+eb4+g4:1/2 )x8 | ( db4+f4+ab4:1/2 )x8 | ( d4+f4+g4:1/2 )x8 |
+wood:  r:16 | ( @knock | )x4
+iron:  ( c4:2 c4:1 ab3:1 | )x8
+bass:  ( f2:1/2 f2:1/4 f2 )x4 | ( c2:1/2 c2:1/4 c2 )x4 | ( db2:1/2 db2:1/4 db2 )x4 | ( g2:1/2 g2:1/4 g2 )x4 |
+bass:  ( f2:1/2 f2:1/4 f2 )x4 | ( eb2:1/2 eb2:1/4 eb2 )x4 | ( db2:1/2 db2:1/4 db2 )x4 | ( g2:1/2 g2:1/4 g2 )x4 |
+kit:   c+k:1 h:1/2 h s+h:1 h:1/2 k | ( k+h:1 h:1/2 h s+h:1 h:1/2 k | )x2 k+h:1 h:1/2 h s:1/2 s t:1/4 t t t |
+kit:   ( k+h:1/2 t:1/4 t s+h:1/2 h k+h:1/2 t:1/4 t s+h:1/2 o | )x3 vol=0.7 s:1/4 s s s vol=0.8 s s s s vol=0.9 s s s s vol=1 s+t s+t s+t s+t |
+
+; ---- 26-33, the tune with everything; G leads round to bar 2 ----
+riff:  vol=0.85 @riff | @reply | @riff,t5 | @reply | @major,t-4 | @major,t-2 | @major,t-5 | vol=1 g3:1/4 g3 r b3 d4:1/2 b3:1/4 g3 g3:1/4 bb3 b3 c4 eb4 f4 f#4 g4 |
+lead:  vol=1.1 @tune | eb5:3/2 c5:1/2 ab5:2 | f5:3/2 d5:1/2 bb5:2 | c6:1/2 bb5 ab5 g5 f5 d5 b4 d5 | g5:3 r:1 |
+horns: vol=0.85 eb4:3/2 g4:1/2 c5:1 bb4:1/2 g4 | c5:1 c5:1/2 g4:3/2 eb4+g4:1/2 f4+ab4 | ab4:3/2 c5:1/2 f5:1 eb5:1/2 c5 | eb5:3 c5:1/2 d5 |
+horns: vol=0.85 c5:3/2 ab4:1/2 eb5:2 | d5:3/2 bb4:1/2 f5:2 | @hitm,t-5 | r:1/2 b3+d4+g4:1/4 r:3/4 b3+d4+g4:1/2 r:1 b3+f4+g4:1 |
+bowed: ( g4:1/4 c4 eb4 c4 )x8 | ( ab4:1/4 c4 f4 c4 )x4 | ( g4:1/4 c4 eb4 c4 )x4 |
+bowed: ( ab4:1/4 c4 eb4 c4 )x4 | ( bb4:1/4 d4 f4 d4 )x4 | ( b4:1/4 d4 g4 d4 )x4 | g3+b3+f4:4 |
+wood:  ( @knock | )x8
+iron:  ( @anvil | )x8
+bass:  @low | @low | @low,t5 | @low | @lowm,t8 | @lowm,t10 | @lowm,t7 | @lowm,t7 |
+kit:   c+k:1/2 t:1/4 t s+h:1/2 h k+h:1/2 t:1/4 t s+h:1/2 h:1/4 k |
+kit:   ( k+h:1/2 t:1/4 t s+h:1/2 h k+h:1/2 t:1/4 t s+h:1/2 o | )x3
+kit:   c+k:1/2 t:1/4 t s+h:1/2 h k+h:1/2 t:1/4 t s+h:1/2 h:1/4 k |
+kit:   ( k+h:1/2 t:1/4 t s+h:1/2 h k+h:1/2 t:1/4 t s+h:1/2 o | )x2
+kit:   k+h:1/2 t:1/4 t s+h:1/2 h s:1/4 s s s s t t t |

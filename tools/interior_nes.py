@@ -102,6 +102,304 @@ def new_room(windows=((80, 15), (160, 15)), door=True):
     return r
 
 
+# A round room's measures (room pixels): its middle column, half its width, its wall's
+# height, the floor oval's half height and the row of its middle.
+ROUND_MID, ROUND_R, ROUND_WALL, ROUND_RY, ROUND_FYC = 128, 50, 80, 20, 111   # taller than wide, as the reference
+
+
+def round_room(wall=None, door='plank', windows=True):
+    """A small round one-room place, as the user's reference draws one (2026-12-20: Mother 2's
+    Saturn Valley house, saturnatm.png; "the outline should be exactly like a spherical
+    room"): a cylinder seen from above and in front, alone in the black in the middle of the
+    screen, a third of it across and taller than wide -- its wall's top edge curved, its sides straight down,
+    its floor an oval, the front of the wall cut away and its cut edge a rim along the
+    floor's front. The Giant's Boot and the lighthouse.
+
+    The door is in the middle of the back wall, a window either side above it, the town
+    rooms' sizes (interior_sizes DOOR_FRONT -- their side-wall DOOR seen square on -- and WINDOW). wall(x, up) -> tone: the wall's own material,
+    up pixels above its foot (which follows the floor's back arc, so courses curve round with
+    it); the outer fifth each side is turned away, in the side tone m. door: 'plank' the town
+    rooms' door square on, in a plain panel of the wall's base tone; 'hole' a dark arch the
+    same size. The game leaves it by its doormat cells (ROUND_EXIT).
+
+    IR's shell functions are pointed at the round shape (part, foot_of, the edges, FRONT,
+    BACK) so IR.finish works on it unchanged."""
+    import math
+    mid, R, Hh, ry, fyc = ROUND_MID, ROUND_R, ROUND_WALL, ROUND_RY, ROUND_FYC
+    parts, feet = {}, {}
+    def arc(x):
+        dx = (x + 0.5 - mid) / R
+        return math.sqrt(max(0.0, 1 - dx * dx)), abs(dx)
+    r = NesRoom()
+    for x in range(mid - R, mid + R):
+        sx, adx = arc(x)
+        top, foot, bot = round(fyc - Hh - ry * sx), round(fyc - ry * sx), round(fyc + ry * sx)
+        feet[x] = foot
+        for y in range(top, foot):
+            up = foot - 1 - y
+            if up == 0:
+                c = 'K'                                     # the line at the wall's foot
+            elif adx > 0.8 or up <= 2:
+                c = 'm'                                     # turned away; the band over the foot
+            else:
+                c = wall(x, up) if wall else 'W'
+            r.put(x, y, c, foot)
+            parts[(x, y)] = 'back'
+        for y in range(foot, bot + 1):
+            rim = bot - y
+            c = 'W' if rim < 2 else 'K' if rim == 2 else IR.floor_tone(x, y)
+            r.put(x, y, c, y)
+            parts[(x, y)] = 'floor' if rim > 2 else 'rim'
+    IR.part = lambda x, y: parts.get((x, y))
+    IR.foot_of = lambda x: feet.get(x, fyc)
+    IR.EDGE0, IR.EDGE1, IR.FRONT, IR.BACK = mid - R, mid + R - 1, fyc + ry, feet[mid]
+    from interior_sizes import DOOR_FRONT
+    dw, dh = DOOR_FRONT                                # the side wall's door seen square on: the player's width
+    x0, y1 = mid - dw // 2, feet[mid] - 1             # the door's foot on the wall's foot line
+    if door == 'plank':
+        for y in range(y1 - dh - 2, y1):              # its panel: the door's two tiles of wall
+            for x in range(mid - 16, mid + 16):
+                if parts.get((x, y)) == 'back':
+                    r.c[(x, y)] = 'W'
+    for x in range(x0, x0 + dw) if door == 'hole' else ():   # door=None: an upstairs, left by its ladder
+        for y in range(y1 - dh + 1, y1 + 1):
+            if door == 'hole':
+                a, i = abs(x - (x0 + dw / 2 - 0.5)), y - (y1 - dh + 1)   # the arch: rounded over its top 3 rows
+                if i < 3 and a > dw / 2 - (2.5, 1.5, 1.0)[i]:
+                    continue
+                r.c[(x, y)] = 'K'
+    if door == 'plank':
+        plank_door(r, x0, y1)
+    if windows:
+        for wx in (mid - 32, mid + 16):               # on whole tiles, either side above the door
+            IR.window(r, wx, 47)
+    return r
+
+
+def plank_door(r, x0, y1, fy=None):
+    """The town rooms' plank door seen square on (interior_sizes DOOR_FRONT, the player's
+    width): F planks with black seams every 4 px, black round it, a black knob; x0 its left
+    column, y1 its foot's row. Into the room's layer, standing on row fy (its foot)."""
+    from interior_sizes import DOOR_FRONT
+    dw, dh = DOOR_FRONT
+    fy = y1 if fy is None else fy
+    for x in range(x0, x0 + dw):
+        for y in range(y1 - dh + 1, y1 + 1):
+            edge = x in (x0, x0 + dw - 1) or y in (y1 - dh + 1, y1)
+            r.put(x, y, 'K' if edge or (x - x0) % 4 == 0 else 'F', fy)
+    r.put(x0 + dw - 3, y1 - dh // 2, 'K', fy)          # the knob
+
+
+def slant_door(r, cols, base_of, knob='m'):
+    """The town rooms' plank door (IR.door's drawing) standing in a 45-degree wall: over
+    the columns cols (DOOR[0] of them, left to right), each column's foot on row
+    base_of(x), DOOR[1] tall -- K round it and between its planks every 4 px, F planks,
+    a knob. Into the room's layer, each column standing on its own foot."""
+    from interior_sizes import DOOR
+    cols = list(cols)
+    tall = DOOR[1] - 1
+    for i, x in enumerate(cols):
+        f = base_of(x)
+        for y in range(f - tall, f + 1):
+            edge = i in (0, len(cols) - 1) or y in (f - tall, f)
+            r.put(x, y, 'K' if edge or i % 4 == 0 else 'F', f)
+    kx = cols[-3] if base_of(cols[0]) > base_of(cols[-1]) else cols[2]   # by the door's far edge
+    r.put(kx, base_of(kx) - tall // 2, knob, base_of(kx))
+
+
+def side_door(r, x0):
+    """A plank door in a room's left or right wall, its first column x0, slanting with
+    the wall (IR.foot_of): the way to a stairwell (the user's reference: the rooms reach
+    their stairs by a door in a side wall, 2026-12-20)."""
+    from interior_sizes import DOOR
+    slant_door(r, range(x0, x0 + DOOR[0]), IR.foot_of)
+
+
+def wall_warp(to, x0):
+    """STAIRS entry for a side_door at x0: the door to room `to`, in the left wall or the
+    right (by which side of the back wall it is), along its wall's slant."""
+    from interior_sizes import DOOR
+    x1 = x0 + DOOR[0] - 1
+    if x0 < IR.BX0:
+        return (to, 'L', x0, x1, x0 + IR.foot_of(x0))
+    return (to, 'R', x0, x1, IR.foot_of(x0) - x0)
+
+
+def mirror_x(x0, w):
+    """The first column of something w wide mirrored across the room (the walls' middle):
+    a door straight across from another (the user, 2026-12-20)."""
+    return IR.EDGE0 + IR.EDGE1 - (x0 + w - 1)
+
+
+# ---- a stairwell: the way between two floors --------------------------------
+#
+# The user's reference (2026-12-20): Mother 1's Rosemary's House map. A room's door to
+# the stairs opens onto a screen of its own, a staircase alone in the black. Studied
+# close (the user: "the way in should be a door on a 45 degree angle"):
+# - the landings are flat, no face, their depth running down and to the right at 45
+#   degrees -- a parallelogram, as deep as a door is wide; floored in the house's own
+#   boards, turned to that depth (the user: "the stairs texture matches the floor while
+#   still being stairs");
+# - the flight is treads with black between, each tread one board running back at that
+#   same 45 degrees, stepping up a few pixels a tread;
+# - each door stands at 45 degrees on its landing's outer end, the end cut along it:
+#   the lower left one slants as a room's left wall, the upper right one as its right.
+
+WELL_DEEP = 10                  # the landings' and the flight's depth: a door's width
+WELL_LOW = (20, 80, 118)        # the lower landing's top edge: first and last columns, row
+WELL_HIGH = (176, 236, 22)      # the upper landing's (the flight rises a row a column between)
+                                # -- the same length, the whole, doors and all, centred on the
+                                # rooms' middle (128): each door straight across from the other
+WELL_TREAD = (2, 4)             # a tread's cream columns, and its pitch
+
+
+def _well_edge(u):
+    """The top edge's row over column u (before the depth's shift)."""
+    lo1, lot = WELL_LOW[1], WELL_LOW[2]
+    hi0, hit = WELL_HIGH[0], WELL_HIGH[2]
+    return lot if u <= lo1 else hit if u >= hi0 else lot - (u - lo1)
+
+
+def well_floor(x, y):
+    """The landings' boards: the house's floor (IR.floor_tone -- honey boards, a black
+    seam between, their ends a board's length apart), turned to run back as the
+    stairwell's depth does, down and to the right (along a board x - y is fixed)."""
+    along = (x - y) % IR.BOARD
+    board = (x - y) // IR.BOARD
+    if along == 0 or (y + board * 13) % IR.BOARD_LEN == 0:
+        return 'K'
+    return 'T'
+
+
+def stairwell(windows=(80, 160)):
+    """The stairwell screen (see above), in the room frame like every room. The feet walk
+    the landings and the flight -- the gaps between treads too. The design marks the room
+    SLOPE so left and right climb (src/interior.cpp); the doors are its ways out, by
+    well_triggers(); it has no doormat. windows: their columns, as a room's."""
+    r = NesRoom()
+    a, lt = WELL_LOW[0], WELL_LOW[2]
+    b = WELL_HIGH[1]
+    lo1, hi0 = WELL_LOW[1], WELL_HIGH[0]
+    cream, pitch = WELL_TREAD
+    cols = {}
+    where = {}                                         # pixel -> the top edge's column it hangs from
+    for u in range(a - 2 * WELL_DEEP, b + 1):
+        for k in range(WELL_DEEP):
+            x, y = u + k, _well_edge(u) + k
+            if u < a and x + (y - lt) < a:             # the lower door's end, cut along it ("/")
+                continue
+            for xx in (x, x + 1) if lo1 < u < hi0 else (x,):   # a flight's 45-degree run leaves no holes
+                if xx > b + (y - _well_edge(min(u, b))) and u >= hi0:
+                    continue
+                where.setdefault((xx, y), u)
+                cols.setdefault(xx, []).append(y)
+    parts = {}
+    for x, ys in cols.items():                          # the walked area: each column's span
+        for y in range(min(ys), max(ys) + 1):
+            parts[(x, y)] = 'floor'
+            u = where.get((x, y))
+            if u is None:                              # inside a span: from the nearest edge row
+                u = min(where[(x, q)] for q in ys if abs(q - y) == min(abs(q2 - y) for q2 in ys))
+            if lo1 < u < hi0:                          # a tread: one board, black between
+                c = 'K' if (u - lo1) % pitch >= cream else 'T'
+            else:
+                c = well_floor(x, y)
+            r.put(x, y, c, y)
+    # windows: the rooms' (IR.window: 16x16, columns 80 and 160, the user: "same spacing
+    # and amount as a regular room"), each as high over the stairs below it as a room's
+    # is over its floor, on whole tiles as theirs are -- behind everyone
+    wy = 15 - IR.BACK                                 # a room's window top, from its floor line
+    r.windows = []                                    # (column, top row): for a design's curtains
+    for wx in windows:
+        y0 = _well_edge(wx + IR.WINDOW[0] // 2) + wy
+        y0 -= (y0 - 15) % 16                           # up onto a whole tile
+        w0 = len(r.c)
+        IR.window(r, wx, y0)
+        r.windows.append((wx, y0))
+        for (x, y) in [q for q in r.c if r.fy.get(q) == IR.BACK and wx <= q[0] < wx + IR.WINDOW[0]
+                       and y0 <= q[1] < y0 + IR.WINDOW[1]]:
+            r.fy[(x, y)] = y0                          # stands behind the feet everywhere
+    # the doors, standing on the landings' outer ends
+    slant_door(r, range(a - WELL_DEEP, a), lambda x: lt + (a - 1 - x))
+    ht = WELL_HIGH[2]
+    slant_door(r, range(b + 1, b + 1 + WELL_DEEP), lambda x: ht + (x - b - 1))
+    IR.part = lambda x, y: parts.get((x, y))
+    IR.foot_of = lambda x: min(cols.get(x, [lt]))
+    IR.EDGE0, IR.EDGE1 = min(cols), max(cols)
+    IR.FRONT = max(y for _, y in parts)
+    return r
+
+
+def well_triggers(low_to, high_to):
+    """The stairwell's STAIRS: the lower door (its end cut as a left wall's slant) -> room
+    low_to, the upper (a right wall's) -> high_to. Where the feet arrive by each is the
+    engine's, the same for every door (src/interior.cpp warp_before)."""
+    a, lt = WELL_LOW[0], WELL_LOW[2]
+    b, ht = WELL_HIGH[1], WELL_HIGH[2]
+    D = WELL_DEEP
+    return [(low_to, 'L', a - D, a - 1, lt + a - 1),
+            (high_to, 'R', b + 1, b + D, ht - b - 1)]
+
+
+def round_foot(x):
+    """A round room's floor row at the foot of its back wall over column x (the floor
+    oval's back arc), as round_room() lays it."""
+    import math
+    dx = (x + 0.5 - ROUND_MID) / ROUND_R
+    return round(ROUND_FYC - ROUND_RY * math.sqrt(max(0.0, 1 - dx * dx)))
+
+
+def round_floor_radius(x, y):
+    """How far out on a round room's floor (x, y) is: 0 its middle, 1 its edge."""
+    import math
+    return math.hypot((x + 0.5 - ROUND_MID) / ROUND_R, (y - ROUND_FYC) / ROUND_RY)
+
+
+LADDER_W = 14                                     # a ladder's width: the player's, as a door's
+
+
+def round_ladder(r, x0, up=True):
+    """A wooden ladder against a round room's back wall, x0 its left column, on the
+    furniture's layer behind everyone: up, standing on the floor and climbing to the wall's
+    top edge, rails and rungs; down (the room above), only its top showing, its rails
+    sinking into a dark slot in the wall's foot -- as the user's stairs down sink under the
+    floor line, so it is plain which way it goes."""
+    x1 = x0 + LADDER_W - 1
+    for x in range(x0, x1 + 1):
+        foot = IR.foot_of(x)
+        top = min(y for (q, y) in r.c if q == x) if up else foot - 12
+        if not up:
+            for y in range(top, foot):                       # the slot it goes down through
+                r.c[(x, y)] = 'K'
+        rail = x in (x0, x0 + 1, x1 - 1, x1)
+        for y in range(top, foot):
+            rung = (foot - y) % 7 == 3
+            if rail:
+                c = 'K' if x in (x0, x1) else 'F'
+            elif rung:
+                c = 'P'
+            elif (foot - y) % 7 in (2, 4):
+                c = 'K'                                      # the rung's edges
+            else:
+                continue
+            r.fc[(x, y)], r.ffy[(x, y)] = c, foot
+            r.near[(x, y)] = foot
+
+
+def ladder_trigger(to, x0, arrive_x0=None):
+    """STAIRS entry for a round_ladder at x0: a door in the back wall over its columns, its
+    line the highest of the floor's back arc there. Whoever climbs to the other room stands
+    before that room's ladder (src/interior.cpp warp_before)."""
+    x1 = x0 + LADDER_W - 1
+    return (to, 'B', x0, x1, min(round_foot(x) for x in range(x0, x1 + 1)))
+
+
+# The floor's cells before a round room's door (the 20x15 grid of room_<n>.txt): the two
+# cell rows under the door's foot, the two columns either side of the middle.
+_DOOR_ROW = (ROUND_FYC - ROUND_RY + 1 + IR.OY) // 16
+ROUND_EXIT = [(c, r) for r in (_DOOR_ROW, _DOOR_ROW + 1) for c in (9, 10)]
+
+
 def texture(r, im, tones, where, ox=0, oy=0, force=None):
     """Fill the room's pixels for which where(x, y) holds with im tiled, its
     colours as tones. The floor row of each stays the room's."""
@@ -489,14 +787,21 @@ if __name__ == '__main__':
     spec.loader.exec_module(mod)
     stairs = os.path.join(ROOT, 'assets', 'interiors', 'room_%d_stairs.txt' % n)
     if getattr(mod, 'STAIRS', None):
-        # (to, x0, y0, x1, y1, ax, ay): the feet's box on the stairs and where
-        # they arrive in room `to`, in the room's art pixels -> screen pixels
-        sc = lambda v, o: 2 * (v + o)
-        open(stairs, 'w').write(''.join('%d %g %g %g %g %g %g' % (t, sc(x0, IR.OX), sc(y0, IR.OY), sc(x1 + 1, IR.OX),
-                                        sc(y1 + 1, IR.OY), sc(ax, IR.OX), sc(ay, IR.OY)) + chr(10)
-                                        for t, x0, y0, x1, y1, ax, ay in mod.STAIRS))
+        # (to, wall, x0, x1, c): a door to room `to` in a left (L: x + y = c along it), right
+        # (R: y - x = c) or back (B: y = c) wall over columns x0..x1, in the room's art
+        # pixels -> screen pixels. src/interior.cpp takes the feet by it as by the front
+        # door, and stands whoever comes in by it before its middle, as the front door does.
+        sx = lambda v: 2 * (v + IR.OX)
+        cs = {'L': lambda c: 2 * (c + IR.OX + IR.OY), 'R': lambda c: 2 * (c + IR.OY - IR.OX), 'B': lambda c: 2 * (c + IR.OY)}
+        open(stairs, 'w').write(''.join('%d %s %g %g %g' % (t, k, sx(x0), sx(x1) + 1, cs[k](c)) + chr(10)
+                                        for t, k, x0, x1, c in mod.STAIRS))
     elif os.path.exists(stairs):
         os.remove(stairs)
+    slope = os.path.join(ROOT, 'assets', 'interiors', 'room_%d_slope.txt' % n)
+    if getattr(mod, 'SLOPE', False):
+        open(slope, 'w').write('45' + chr(10))        # a stairwell: sideways moves climb at 45 degrees
+    elif os.path.exists(slope):
+        os.remove(slope)
     frames = getattr(mod, 'FRAMES', 1)
     base = mod.design(frame=0) if frames > 1 else mod.design()
     export(n, base)

@@ -145,7 +145,7 @@ int main(int argc, char** argv)
         for (int i = 0; i < g_map.num_dungeon_entrances; i++) {
             const DungeonEntrance& e = g_map.dungeon_entrances[i];
             if (e.type != DUNGEON_ENT_CAVE)
-                printf("type %d at %d,%d size %d biome %d\n", (int)e.type, e.x, e.y, e.size, e.biome);
+                printf("type %d at %d,%d size %d biome %d gates %d\n", (int)e.type, e.x, e.y, e.size, e.biome, e.yard_gates);
         }
         printf("entrances with art %d, whole %d\n", n, whole);
         return 0;
@@ -219,7 +219,9 @@ int main(int argc, char** argv)
                 // and they are different bugs: the width tool cannot tell them
                 // apart, this can.
                 const uint8_t* multi = tilemap_debug_route_multi();
-                if      (rt && multi && multi[(size_t)y * MAP_WIDTH + x]) { c = rgba(255, 0, 0); if (rt == ROUTE_TRAIL) n_trail++; else n_road++; }
+                const uint8_t* old = tilemap_debug_old_stroke();
+                if      (rt && old && old[(size_t)y * MAP_WIDTH + x]) { static const uint8_t OC[6][3] = {{0,0,0},{255,160,0},{255,255,0},{160,0,255},{255,0,255},{255,128,192}}; const uint8_t* q = OC[old[(size_t)y * MAP_WIDTH + x] % 6]; c = rgba(q[0], q[1], q[2]); n_road++; }
+                else if (rt && multi && multi[(size_t)y * MAP_WIDTH + x]) { c = rgba(255, 0, 0); if (rt == ROUTE_TRAIL) n_trail++; else n_road++; }
                 else if (rt == ROUTE_TRAIL)      { c = rgba(0, 255, 0);   n_trail++; }
                 else if (rt == ROUTE_ROAD)       { c = rgba(0, 128, 255); n_road++;  }
                 else if (t == TILE_WASTE_BRIDGE ||
@@ -591,7 +593,20 @@ int main(int argc, char** argv)
         px[0] = ox + (HB_X1 + HB_X2) * 0.5f; py[0] = oy + (HB_Y1 + HB_Y2) * 0.5f;
     }
     bool each = getenv("SHOT_EACH") != nullptr;
-    for (int pic = 0; pic < (each && np ? np : 1); pic++) {
+    // SHOT_AT="x,y;x,y;..." takes a window at each of those tiles (top left) from the one
+    // world, written out.0.png, out.1.png ...: many places for one build of the world.
+    int at_x[256], at_y[256], nat = 0;
+    if (const char* at = getenv("SHOT_AT")) {
+        int used;
+        while (nat < 256 && sscanf(at, "%d,%d%n", &at_x[nat], &at_y[nat], &used) == 2) {
+            nat++; at += used;
+            if (*at != ';') break;
+            at++;
+        }
+        each = false;
+    }
+    for (int pic = 0; pic < (nat ? nat : each && np ? np : 1); pic++) {
+        if (nat) camera_place(&cam, (float)(at_x[pic] * TILE_SIZE), (float)(at_y[pic] * TILE_SIZE));
         SDL_SetRenderDrawColor(ren, 255, 0, 255, 255);
         SDL_RenderClear(ren);
         tilemap_draw_base(&g_map, &cam, ren, 0);
@@ -651,7 +666,7 @@ int main(int argc, char** argv)
         story_hole_draw(ren, &cam, &g_map, true);           // its portal and pages
         SDL_RenderPresent(ren);
         char name[512];
-        if (each && np) snprintf(name, sizeof name, "%s.%d.png", out, pic);
+        if ((each && np) || nat) snprintf(name, sizeof name, "%s.%d.png", out, pic);
         else snprintf(name, sizeof name, "%s", out);
         if (IMG_SavePNG(surf, name) != 0) { printf("save: %s\n", IMG_GetError()); return 1; }
     }

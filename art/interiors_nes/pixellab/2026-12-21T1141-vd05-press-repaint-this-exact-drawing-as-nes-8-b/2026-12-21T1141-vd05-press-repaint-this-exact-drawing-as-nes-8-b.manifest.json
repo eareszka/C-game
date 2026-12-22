@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1141-vd05-press-repaint-this-exact-drawing-as-nes-8-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 488 characters>",
+      "format": "png"
+    },
+    "description": "<elided 413 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "16ff655a-53ae-41ad-847c-5ad8c7e5a39f",
+    "generation_id": "4dbf1116-073a-4997-a96d-92858b08925a"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vd05-press.png"
+  ]
+}

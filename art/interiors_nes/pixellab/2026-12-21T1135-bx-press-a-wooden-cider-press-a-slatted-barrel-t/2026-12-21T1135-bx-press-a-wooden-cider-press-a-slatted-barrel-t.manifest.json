@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1135-bx-press-a-wooden-cider-press-a-slatted-barrel-t",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 368 characters>",
+      "format": "png"
+    },
+    "description": "a wooden cider press: a slatted barrel tub under a wooden frame with an iron screw, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "ede5a916-050a-419a-8ef2-d74f31936883",
+    "generation_id": "8f62a9e0-9181-45de-baa3-f53af74e0e85"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bf-press-o.png"
+  ]
+}

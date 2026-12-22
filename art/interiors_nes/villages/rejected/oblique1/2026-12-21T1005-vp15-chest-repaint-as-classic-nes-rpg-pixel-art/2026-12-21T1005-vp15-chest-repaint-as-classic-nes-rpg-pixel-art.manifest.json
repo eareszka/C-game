@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1005-vp15-chest-repaint-as-classic-nes-rpg-pixel-art",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 268 characters>",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: a wooden toy chest with its lid open and toys spilling out",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "b14eb7e0-27f9-455f-a262-221d24126250",
+    "generation_id": "97f0ecaf-c8dd-4ad1-af0c-598ec55a354f"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp15-chest.png"
+  ]
+}

@@ -1,0 +1,8 @@
+the south trail looks like its about to reach the graveyard but stops on the way. uneeded. it shouldnt even exist
+
+state overworld
+seed 1603
+player px 27241,24075 tile 851,752
+worldgen 32
+frame 1280x960
+taken 2026-12-18 19:03:35

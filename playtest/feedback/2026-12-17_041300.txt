@@ -1,0 +1,8 @@
+not correct road format
+
+state overworld
+seed 1755
+player px 37378,23953 tile 1168,748
+worldgen 27
+frame 1280x960
+taken 2026-12-17 04:13:00

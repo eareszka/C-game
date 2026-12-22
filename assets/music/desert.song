@@ -1,0 +1,68 @@
+; Desert. Snow's melody sits an octave lower in the flute and oud.
+bpm 97.77778
+bar 4
+echo 153 0.16 0.20
+gain 0.95
+
+voice wire   oud     vol=0.49 gate=0.84 pan=0.17  echo=0.25
+voice lead   flute   vol=0.36 gate=0.95 pan=-0.03 echo=0.31
+voice pluck  oud     vol=0.45 gate=0.76 pan=0.29  echo=0.18
+voice bowed  strings vol=0.29 gate=0.97 pan=-0.15 echo=0.27
+voice drone  oud     vol=0.52 gate=0.93 pan=-0.35 echo=0.19
+voice bass   tri     vol=0.46 gate=0.85 echo=0.03
+voice hands  darbuka vol=0.57 gate=0.93 pan=-0.10 echo=0.08
+voice kit    drums   vol=0.26 echo=0.05
+
+; Low and rim strokes, with a softer left-hand tap before the downbeat.
+motif maqsum: d3:1/2 d4 r d4 d3 r d4 vol=0.50 a3
+motif fill: d3:1/2 d4 r:1/4 a3 d4:1/2 d3:1/2 a3:1/4 d4 d4:1/2 a3:1/4 d4
+motif turn: c#4:1/2 d4:1/4 f4:1/4 f#4:1/2 f4:1/2 d4:1/2 c#4:1 b3:1/2
+motif reply: r:1/2 a3:1/2 c#4:1/2 d4:1/4 c#4:1/4 a3:1/2 f#3:1/2 a3:1
+motif answer: @reply | @turn | g#3:1/2 b3 c#4:1 b3:1/2 g#3 e3:1 | f#3:1 c#4:1/2 d4:1/4 c#4:1/4 a3:1 f#3:1
+
+; Keep the octave jumps in the second pass. The D natural is accented.
+motif fall: c6:2 vol=1.14 d6:1 vol=0.94 c6:1
+motif snow_a: c#6:4 | @fall | b5:3 b5:1/2 a5:1/2 | g#5:3/2 a5:5/2
+motif snow_b: c#6:2 f#5:1 c#6:1 | @fall | b5:3 b5:1 | c#6:2 f#6:2
+motif snow: @snow_a | @snow_b
+motif chords: f#3+a3+c#4:4 | f3+a3+c4:4 | e3+g#3+b3:4 | f#3+a3+c#4:4
+motif shine: f#3+a3+c#4:4 | f3+a3+c4:4 | e3+g#3+b3:4 | f#3+a#3+c#4:4
+motif roll: d3+a3:1/2 f#4:1/2 a3:1/2 c#4:1 a3:1/2 f#4:1 | d3+a3:1/2 f4:1/2 a3:1/2 c4:1 a3:1/2 f4:1
+motif run: c#3+g#3:1/2 e4:1/2 g#3:1/2 b3:1 g#3:1/2 e4:1 | f#3+c#4:1 a3:1/2 c#4:1 e4:1/2 c#4:1
+motif drive: d2:1 a2:1/2 d3:1 a2:1/2 c#3:1 | d2:1 a2:1/2 d3:1 a2:1/2 d2:1 | c#2:1 g#2:1/2 c#3:1 g#2:1/2 b2:1 | f#2:1 c#3:1/2 f#3:1 c#3:1/2 e2:1
+
+; 1-8. Short oud responses under the held flute notes.
+wire: @snow,t-12 |
+lead: vol=0.82 @snow_a,t-12 | @snow_b,t-12 |
+drone: @roll | @run | @roll | c#3+g#3:1 e4:1/2 b3:1 g#3:1/2 e4:1 | f#3+c#4:1 a#3:1/2 c#4:1 f#4:1/2 c#4:1 |
+pluck: @answer | @answer |
+bowed: @chords | @shine |
+bass: @drive | @drive |
+
+hands: ( @maqsum | @maqsum | @maqsum | @fill | )x2
+kit: ( k:1 r:1 k:1 t:1 | k:1 h:1 k:1 r:1 | )x4
+
+; 9-16. The road riff comes forward. The high line still answers it.
+motif road: @rise,t2 | e5:3 c#5:1 | d5:2 b4:3/2 g4:1/2 | a4:3 f#4:1
+motif crest: @rise,t2 | a5:3 g#5:1/2 f#5:1/2 | g5:3 f#5:1/2 f5:1/2 | f#5:5/2 a4:1 e4:1/2
+lead: @road | @crest |
+drone: @road,t-12 | @crest,t-12 |
+wire: r:2 c#4:1 f#4:1 | r:2 a4:1 e4:1 | d5:2 r:2 | r:2 e4:1 c#4:1 |
+wire: c#5:2 f#4:1 c#5:1 | r:2 e5:1 c#5:1 | d5:2 r:2 | c#5:2 r:2 |
+pluck: @reply | e3:1/2 a3 c#4 e4 c#4:1 a3:1 | g3:1/2 b3 d4 g4 d4:1 b3:1 | @turn | @reply | a3:1 e4:1 c#4:1 a3:1 | g3:1 d4:1 b3:1 g3:1 | @turn |
+bowed: ( a3+c#4:4 | c#4+e4:4 | b3+d4:4 | a3+d4:4 | )x2
+bass: ( f#2:3/2 c#3:1/2 f#3:1 c#3:1 | a2:1 e3:1 a2:3/2 f#2:1/2 | g2:3/2 d3:1/2 g3:1 d3:1 | d2:1 a2:1 d3:1 e2:1 | )x2
+
+hands: ( @maqsum | @fill | )x4
+kit: ( k:1 s:1 k:1/2 k t:1 | k:1 t:1 k:1 s:1 | )x4
+
+; 17-24. Home on the oud, then the final flute answer.
+pluck: @home,n4,t-3 | a4:2 g#4:1 e4:1 | f#4:1/2 a4:1/2 c#5:2 e5:1 | d5:2 c#5:1 r:1 |
+pluck: @answer |
+drone: d3+a3:1 f#4:1 a3:1 c#4:1 | c#3+g#3:1 e4:1 g#3:1 b3:1 | b2+f#3:1 d4:1 f#4:1 d4:1 | c#3+g#3:1 e4:1 g#4:1 e4:1 | @roll | @run |
+bowed: d3+f#3:4 | c#3+e3:4 | b2+d3:4 | c#3+g#3:4 | @shine |
+bass: d2:2 a2:1 d3:1 | c#2:2 g#2:1 c#3:1 | b1:2 f#2:1 b2:1 | c#2:2 g#2:1 e2:1 | @drive |
+wire: r:4 | r:2 e4:1 c#4:1 | r:4 | b3:2 c#4:2 | @snow_b,t-12 |
+lead: r:8 | r:2 d4:1 f#4:1 | g#4:2 e4:1 c#4:1 | @rise,t2 | f5:2 d5:1 c5:1 | b4:2 g#4:1 e4:1 | f#4:2 a#4:1 c#5:1 |
+hands: ( d3:1 r:1/2 d4 d3:1 d4:1 | )x3 @fill | ( @maqsum | )x3 @fill |
+kit: ( k:2 t:1 r:1 | )x4 ( k:1 r:1 k:1 t:1 | )x3 k:1 t:1 k:1 r:1 |

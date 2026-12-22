@@ -1,0 +1,8 @@
+needs fixed
+
+state overworld
+seed 1755
+player px 45997,36476 tile 1437,1139
+worldgen 27
+frame 1280x960
+taken 2026-12-17 04:11:54

@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "landmark-buoy_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a big red and white striped buoy washed up on its side on the shore, a chain trailing, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAKAAAAAQCAIAAAAeZ+MPAAAAfUlEQVR4nO3RsQ1AUACE4UdoNCLR6WiVlnlRKTQGMoEFNGoDmMAA1mCGK13+r77q/iSIYpylfbcf0r6aBmlf9KO0b95T2ufLKu3L65b2bf1I+2zT/kylNX6HwOYIbI7A5ghsjsDmCGyOwOYIbI7A5ghsjsDmCGyOwOYIHLx971wLBkAZq6sAAAAASUVORK5CYII=",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lm-buoy.png"
+  ]
+}

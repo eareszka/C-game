@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1116-bx-sack-pile-burlap-feed-sacks-piled-in-two-step",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 376 characters>",
+      "format": "png"
+    },
+    "description": "burlap feed sacks piled in two steps, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "2343931b-180a-4f8e-9c40-8bd546f574c0",
+    "generation_id": "b53d1f52-f683-4bc3-8f78-060406379d28"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "be-sacks-o.png"
+  ]
+}

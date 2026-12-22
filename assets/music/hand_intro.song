@@ -1,0 +1,33 @@
+; Itqiirpak rising. Six beats at 82 BPM cover the 3.2 s rise and 1.2 s roar.
+; The first kick under the held A is the encounter. Loop past the emergence.
+bpm 82
+bar 4
+loop 3
+echo 366 0.34 0.32
+gain 0.95
+
+voice horn brass vol=0.57 pan=0.14 echo=0.48 gate=0.96
+voice sea pad vol=0.42 pan=-0.14 echo=0.50 gate=1
+voice throat choir vol=0.35 pan=0.23 echo=0.52 gate=1
+voice wire strings vol=0.38 pan=-0.22 echo=0.45 gate=1
+voice crun crunch vol=0.39 pan=-0.30 echo=0.13 gate=0.78
+voice keys keys vol=0.52 pan=0.11 echo=0.6
+voice bass tri vol=0.47 echo=0.04 gate=0.94
+voice kit drums vol=0.61 echo=0.15
+
+motif deep: a1:3 a2:1 | a1:2 e2:3/2 g2:1/2
+motif pull: a2:1 r:2 e3:1 | a2:3/2 r:1/2 g2:1 r:1
+motif fog: a2+e3:4 | a2+g3:4 | a2+d3:4 | a2+e3:4
+
+horn: @hand,t-12 | @hand,t-12 | r:8 | @hand_peak,t-12 | @hand_answer,t-12 |
+horn: @hand,t-12 | @hand_answer,t-12 | @hand_peak,t-12 | e3:3 g3:1 | a3:2 r:2 |
+sea: a2+e3:4 | a2+g3:4 | ( @fog | )x4
+throat: r:4 | a3:4 | r:8 | @hand_answer | r:8 | g3:4 | e3:4 |
+throat: a3:8 | r:8 | @hand_peak | e4:4 | a3:4 |
+wire: e3:3 g3:1 | a3:4 | ( e4:4 | g4:4 | d4:4 | e4:4 | )x3 c4:4 | a3:4 | g3:4 | e3:4 |
+crun: r:6 a2:2 | ( @pull | )x3 r:8 | ( @pull | )x4
+keys: r:16 | @hand | r:16 | r:8 | @hand | r:8 | @hand_peak |
+bass: a1:4 | a1:2 a2:2 | ( @deep | )x8
+kit: t:1 r:2 t:1 | t:1 r k:1/2 k t:1 |
+kit: ( k:1 r t:1/2 k r:1 | k:3/2 t:1/2 s:1 r | )x4
+kit: ( k:1 h:1/2 k s:1 t | k:1 r:1/2 k s:1/2 t t r | )x4

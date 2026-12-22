@@ -16,6 +16,7 @@
 #include "dungeon_kinds.h"
 #include "platform.h"
 #include "core.h"
+#include "feedback.h"
 #include "input.h"
 #include "overworld.h"
 #include "interior.h"
@@ -98,8 +99,15 @@ static void landmark_pay(Player* p, const LandmarkPlacement& l, unsigned roll,
 
 // The door of map->doors the player last walked into, for the way back out.
 static int entered_door = -1;
+// A door gone through by a unique place's prompt (the Giant's Boot's heel): its doors index
+// till the fade goes black, else -1.
+static int poi_door = -1;
+// --room N (run.bat --room N): start inside room N (set up after the debug start,
+// which it replaces: see there). -1 once done.
+static int start_room = -1;
 
 static const char* overworld_song(const Tilemap* map, const Overworld& ow) {
+    if (const char* s = poi_song()) return s;   // the Blank's silence, the bandstand's tune
     const int x = wrap_x((int)floorf((ow.x + (HB_X1 + HB_X2) * 0.5f) / TILE_SIZE));
     const int y = wrap_y((int)floorf((ow.y + (HB_Y1 + HB_Y2) * 0.5f) / TILE_SIZE));
     switch (tilemap_ground_at(map, x, y)) {
@@ -117,6 +125,7 @@ static const char* battle_song(int enemy_id, bool intro_fight) {
     if (t == T_MEDIUM) return "battle2";
     if (t == T_UPPER) return "battle3";
     if (t == T_HARD || t == T_SEVERE) return "battle4";
+    if (t == T_BOSS1) return "boss1";
     return t == T_ELITE ? "battle5" : "";
 }
 
@@ -348,13 +357,17 @@ int main(int argc, char *argv[])
     const char* seed_arg = nullptr;
     int preview_battle = -1;   // --battle ID: test mode, straight into that enemy's fight (reviewing a pattern)
     bool preview_intro = false; // --intro: ...as the intro's forced loss (3 bars, no bombs)
+    bool raft_start = false;    // --raft: test mode, as a player stands just after making the raft on the starting island
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--debug") == 0) debug = true;
         else if (strcmp(argv[i], "--battle") == 0 && i + 1 < argc) { debug = true; preview_battle = atoi(argv[++i]); }
         else if (strcmp(argv[i], "--intro") == 0) preview_intro = true;
+        else if (strcmp(argv[i], "--raft") == 0) { debug = true; raft_start = true; }
+        else if (strcmp(argv[i], "--room") == 0 && i + 1 < argc) { debug = true; start_room = atoi(argv[++i]); }
         else                                 seed_arg = argv[i];
     }
     BattleScene::debug_keys = debug;
+    BattleScene::real_gear  = raft_start;   // --raft fights with the weapon as it is
 
     // One logical screen, drawn at one pixel to the pixel and scaled to the
     // window exactly once, at present time.
@@ -504,7 +517,7 @@ int main(int argc, char *argv[])
     // whose walkable floor starts at row 7), across the room from where the
     // player wakes, so they can be walked into but are not touched at once.
     TestEnemy    test_enemies[]     = {
-        { 43, 10.0f * IMAP_TILE, 8.5f * IMAP_TILE },  // 43 Sazae-oni
+        { 86, 10.0f * IMAP_TILE, 8.5f * IMAP_TILE },  // 86 Leucrocotta
     };
     const int    TEST_N             = 0;   // taken out of the room (user, 2026-11-06); the table kept for when one is wanted again
     // Beside the plant, against the back wall: where the dog's bowl stands on the
@@ -536,8 +549,8 @@ int main(int argc, char *argv[])
     static uint8_t explored[EXPLORE_H][EXPLORE_W] = {};
     // The open map's zoom, as pixels a tile: the game's own three steps,
     // 0.75x / 1x / 1.5x of 4 (128, 96 and 64 tiles across).
-    static const int MAP_PX[] = { 3, 4, 6 };
-    int map_zoom = 1;
+    static const int MAP_PX[] = { 0, 3, 4, 6 };   // 0: the whole world (minimap_draw_world)
+    int map_zoom = 2;
     if (debug) {
         if (seed_arg) map_seed = (unsigned int)strtoul(seed_arg, nullptr, 10);
     } else {
@@ -737,6 +750,7 @@ int main(int argc, char *argv[])
     StoryNpcPos topic_npc={};
     StoryWhere topic_where={};
     std::function<void(const char*)> topic_menu;
+    std::function<void(int)> sailor_ask;
     topic_menu=[&](const char* prompt) {
         const auto* conversation=story_npc_conversation(topic_npc);
         if(!conversation)return;
@@ -749,9 +763,21 @@ int main(int argc, char *argv[])
                 topic_active=false;story_npc_resume(topic_npc);return;
             }
             const char* picked=dlg_choices[choice];
+            // The sailor, asked after the dog: his three questions back
+            // (story_sailor_step), and the map marked for the right answers.
+            if(picked==STORY_DOG_ASK&&story_sailor_open(topic_npc)){sailor_ask(0);return;}
             say(story_npc_answer(topic_npc,topic_where,picked));
             dlg_after=[&](){topic_menu("Need anything?");};
         };
+    };
+    sailor_ask=[&](int k) {
+        const StorySailorStep* s=story_sailor_step(k);
+        ask(s->prompt,{s->choices[0],s->choices[1],s->choices[2]},[&,k](int pick) {
+            if(pick!=story_sailor_step(k)->right)say(story_sailor_wrong());
+            else if(k+1<STORY_SAILOR_STEPS){sailor_ask(k+1);return;}
+            else {say(story_sailor_mark(map));audio_play(SFX_CONFIRM);}
+            dlg_after=[&](){topic_menu("Need anything?");};
+        });
     };
     // Someone with only a line to say: the line, and "Where's my dog?" under
     // it when they'll hear it (story_npc_can_ask) -- else the line alone.
@@ -958,7 +984,7 @@ int main(int argc, char *argv[])
     // chaser's own frame, next the one it heads for, via whether it follows
     // them (else it goes straight at the player); reach, whether there is a
     // way at all; look, seconds to its next look for one.
-    struct DungeonChaser { float x, y; int enemy_id; bool active; bool chasing; float aggro_timer; int face; float t; float ax, ay, pause; float hx, hy, poll; int spawner; float sx = 0, sy = 0, flash = 0; int side = 2; float tired = 0;   // side: the last way it faced of L R (2 3), for mini_sideways(); tired: seconds of rest left (chase_stamina)
+    struct DungeonChaser { float x, y; int enemy_id; bool active; bool chasing; float aggro_timer; int face; float t; float ax, ay, pause; float hx, hy, poll; int spawner; float sx = 0, sy = 0, flash = 0; int side = 2; float tired = 0; float shy = 0;   // side: the last way it faced of L R (2 3), for mini_sideways(); tired: seconds of rest left (chase_stamina); shy: seconds it stands still and can't start a fight (just got away from it, ESCAPE_GRACE)
                            std::vector<ResidentPoint> route; size_t next = 0; bool via = false, reach = false; float look = 0; };
     static const int MAX_CHASERS = DMAP_MAX_SPAWNERS;   // one a spawner, the catacombs' 64 too
     DungeonChaser chasers[MAX_CHASERS] = {};
@@ -1049,7 +1075,78 @@ int main(int argc, char *argv[])
         dmap_arrive();
     };
     // A debug run starts in it; out either way is in front of the spawn house.
-    if (debug) enter_chase_test();
+    // Not with --room: that run starts in the room asked for, by its door on the
+    // overworld (two starts fought over where the player was).
+    if (debug && start_room < 0 && !raft_start) enter_chase_test();
+    // --room N: straight into room N, as though come in by its door in the world (so out
+    // is outside it) -- or, an upstairs or a stairwell with no door of its own, by the
+    // door of the room whose stairs reach it and then up them (a breadth-first walk).
+    if (start_room >= 0) {
+        enum { ROOMS = 1280 };                       // interior.cpp's MAX_NES_ROOMS
+        int from[ROOMS], q[ROOMS], qn = 0;           // from: the room before, or -1001 - the door
+        for (int k = 0; k < ROOMS; k++) from[k] = -2;
+        for (int i = 0; i < map->num_doors; i++) {
+            int r = map->doors[i].interior_id;
+            if (r >= 0 && r < ROOMS && from[r] == -2) { from[r] = -1001 - i; q[qn++] = r; }
+        }
+        for (int h = 0; h < qn && start_room < ROOMS && from[start_room] == -2; h++) {
+            int to; float ax, ay;
+            for (int k = 0; interior_stairs_info(q[h], k, &to, &ax, &ay); k++)
+                if (to >= 0 && to < ROOMS && from[to] == -2 && qn < ROOMS) { from[to] = q[h]; q[qn++] = to; }
+        }
+        if (start_room < ROOMS && from[start_room] != -2) {
+            int r = start_room;
+            while (from[r] >= 0) r = from[r];        // back to the room with the door
+            entered_door = -1001 - from[r];
+            const InteriorDoor& d = map->doors[entered_door];
+            overworld_init(&ow, &player, (d.x + d.w * 0.5f) * TILE_SIZE - 8.0f - (HB_X1 + HB_X2) * 0.5f,
+                           (d.y + 1) * TILE_SIZE + TILE_SIZE * 0.5f - (HB_Y1 + HB_Y2) * 0.5f);   // before its door
+            interior_load(&imap, d.interior_id);
+            interior_player_init(&iplayer, &player, &imap);
+            if (r != start_room) {                   // then the last flight in
+                int to; float ax, ay;
+                for (int k = 0; interior_stairs_info(from[start_room], k, &to, &ax, &ay); k++)
+                    if (to == start_room) {
+                        interior_load(&imap, start_room);
+                        iplayer.x = ax - (HB_X1 + HB_X2) * 0.5f;
+                        iplayer.y = ay - (HB_Y1 + HB_Y2) * 0.5f;
+                        iplayer.at_exit = 0;
+                        break;
+                    }
+            }
+            chase_test = false;
+            state = STATE_INTERIOR;
+        }
+        else if (start_room < ROOMS) {
+            // A room whose door the world lays later (phase 2: the villages', the barns'):
+            // straight in, at its own way in, or else where some room's stairs arrive in it;
+            // out is in front of the spawn house.
+            place_at_start();
+            entered_door = -1;
+            for (int i = 0; i < map->num_doors && entered_door < 0; i++)
+                if (map->doors[i].interior_id == 0) entered_door = i;
+            interior_load(&imap, start_room);
+            interior_player_init(&iplayer, &player, &imap);
+            if (imap.id != start_room) fprintf(stderr, "--room %d: no such room\n", start_room);
+            bool placed = false;                     // a room with a way out starts at it
+            for (int ty = 0; ty < IMAP_H && !placed; ty++)
+                for (int tx = 0; tx < IMAP_W && !placed; tx++) placed = imap.tiles[ty][tx] == INT_EXIT;
+            for (int r = SDL_max(0, start_room - 4); r < SDL_min(ROOMS, start_room + 5) && !placed; r++) {   // its neighbours: a house's rooms are numbered together
+                int to; float ax, ay;
+                for (int k = 0; !placed && interior_stairs_info(r, k, &to, &ax, &ay); k++)
+                    if (to == start_room && r != start_room) {
+                        iplayer.x = ax - (HB_X1 + HB_X2) * 0.5f;
+                        iplayer.y = ay - (HB_Y1 + HB_Y2) * 0.5f;
+                        iplayer.at_exit = 0;
+                        placed = true;
+                    }
+            }
+            chase_test = false;
+            state = STATE_INTERIOR;
+        }
+        else fprintf(stderr, "--room %d: no door or stairs in the world reach it\n", start_room);
+        start_room = -1;
+    }
     // --intro on its own (after the debug start, which it replaces): straight into the foggy night at home (docs/story.md).
     // With --battle 44 it is that fight's forced-loss version instead.
     if (preview_intro && preview_battle < 0) {
@@ -1068,6 +1165,36 @@ int main(int argc, char *argv[])
                 ow.x = note_x - (HB_X1 + HB_X2) * 0.5f;
                 ow.y = note_y + 3 * TILE_SIZE - (HB_Y1 + HB_Y2) * 0.5f;
             }
+    }
+
+    // --raft: a test run as a real game would be right after the raft is made on the
+    // starting island: the night and the opening chest behind him, the stone knife
+    // made from the chest, the raft book bought from town 0 (30 Gold), the raft made
+    // and worn (craft_make wears it at once); none of the debug kit, full health, out
+    // in front of the spawn house.
+    if (raft_start) {
+        player = Player{};
+        player.level            = 1;
+        player.stats.max_hp     = 3 * HP_PER_BAR;  player.stats.hp = 3 * HP_PER_BAR;
+        player.stats.max_spd    = 10;  player.stats.spd    = 10;
+        player.stats.max_attack = 18;  player.stats.attack = 18;
+        player.stats.max_mag    = 12;  player.stats.mag    = 12;
+        player.stats.max_luck   = 30;  player.stats.luck   = 30;
+        player.stats.max_iq     = 8;   player.stats.iq     = 8;
+        story_flags()->home |= STORY_H_CHEST;
+        player.owned[WEAPON_KNIFE] = true;
+        player.arsenal[WEAPON_KNIFE].material = MAT_STONE;
+        player.equipped = WEAPON_KNIFE;
+        const Item kept[] = { ITEM_KNIFE_BOOK, ITEM_RAFT_BOOK, ITEM_RAFT };
+        for (Item it : kept) { item_slot(&player, it) = 1; item_mark_found(&player, it); }
+        item_mark_found(&player, ITEM_WOOD); item_mark_found(&player, ITEM_STONE);
+        item_mark_found(&player, ITEM_VINE); item_mark_found(&player, ITEM_GOLD);
+        item_equip_raft(&player, true);
+        chase_test = false;
+        entered_door = -1;
+        place_at_start();
+        player.facing = FACE_DOWN;
+        state = STATE_OVERWORLD;
     }
 
     float esc_hold_time = 0.f;
@@ -1089,6 +1216,7 @@ int main(int argc, char *argv[])
         memset(dungeon_chest_records(), 0, sizeof(DungeonChestRecord) * MAX_DUNGEON_CHEST_RECORDS);   // nor its dungeons' chests
         persist_clear();   // nor anything taken out of it
         memset(story_flags(), 0, sizeof(StoryFlags));   // and its story not begun
+        *story_marks_state() = StoryMarks{};            // nor anything marked on its map
         resident_reset();
         tilemap_build_overworld_phase1(map, map_seed);
         gen_thread = std::thread(tilemap_build_overworld_phase2, map, map_seed);
@@ -1485,6 +1613,7 @@ int main(int argc, char *argv[])
         for (int ci = 0; ci < num_wild; ci++) {
             DungeonChaser& ch = wild[ci];
             if (!ch.active) continue;
+            if (ch.shy > 0.0f) { ch.shy -= dt; continue; }   // just got away from it: it stands
             if (ch.chasing && !in_box(ch, LOSE_W, LOSE_H)) {   // lost you: it ambles where it stands
                 ch.chasing = false;
                 ch.ax = ch.x; ch.ay = ch.y;
@@ -1643,9 +1772,12 @@ int main(int argc, char *argv[])
         input_begin_frame(&in);
 
         SDL_Event e;
+        bool want_feedback = false;
         while (SDL_PollEvent(&e)) {
             input_handle_event(&in, &e);
+            if (feedback_wanted(&e)) want_feedback = true;
         }
+        if (want_feedback) input_consume(&in, SDL_SCANCODE_S);   // Ctrl+S takes no step
         if (in.quit) running = false;
         // Block shortcuts as well as movement from the morning door fade
         // through dawn. INTRO_DAWN begins on the first outdoor update.
@@ -1706,16 +1838,8 @@ int main(int argc, char *argv[])
             if (input_pressed(&in, SDL_SCANCODE_X) || input_pressed(&in, SDL_SCANCODE_ESCAPE)) dbg_poi_open = false;
             const PoiPlacement& p = map->pois[dbg_poi];
             if ((input_pressed(&in, SDL_SCANCODE_RETURN) || input_pressed(&in, SDL_SCANCODE_Z)) && p.laid) {
-                // The nearest open tile to just below the middle of its front edge.
-                int w, h, bx = -1, by = -1, best = 1 << 30;
-                poi_size(dbg_poi, &w, &h);
-                for (int dy = -12; dy <= 12; dy++)
-                    for (int dx = -12; dx <= 12; dx++) {
-                        int x = wrap_x(p.x + w / 2 + dx), y = wrap_y(p.y + h + dy);
-                        if (dx * dx + dy * dy >= best || !tilemap_is_walkable(map, x, y)) continue;
-                        best = dx * dx + dy * dy; bx = x; by = y;
-                    }
-                if (bx >= 0) {
+                int bx, by;
+                if (poi_arrival(map, dbg_poi, &bx, &by)) {
                     ow.x = bx * TILE_SIZE + TILE_SIZE * 0.5f - (HB_X1 + HB_X2) * 0.5f;
                     ow.y = by * TILE_SIZE + TILE_SIZE * 0.5f - (HB_Y1 + HB_Y2) * 0.5f;
                     player.at_sea = 0;
@@ -1927,7 +2051,8 @@ int main(int argc, char *argv[])
             if (state == STATE_DUNGEON)
                 for (int ci = 0; ci < num_chasers; ci++)
                     if (chasers[ci].active && chasers[ci].chasing) menu.chased = true;
-            menu.escape_block = state == STATE_BATTLE ? "NOT IN A FIGHT"
+            // In a fight the charm ends it with no winner (not the intro's, nor a trial).
+            menu.escape_block = state == STATE_BATTLE ? (battle_scene && battle_scene->can_escape() ? nullptr : "NOT IN THIS FIGHT")
                 : state != STATE_DUNGEON || !dng_arrival_valid ? "ONLY IN A DUNGEON"
                 : pre_battle_timer >= 0.0f ? "BATTLE IS STARTING"
                 : room_t >= 0.0f ? "TRANSITION IN PROGRESS" : nullptr;
@@ -1952,7 +2077,13 @@ int main(int argc, char *argv[])
             else if (menu.open && menu_ok) game_menu_update(&menu, &player, &in, dt);
             if (menu.escape_request) {
                 menu.escape_request = false;
-                if (!menu.escape_block && item_count(&player, ITEM_ESCAPE_CHARM) > 0 &&
+                if (state == STATE_BATTLE) {
+                    // The fight ends ESCAPED; the way back is the post-battle's.
+                    if (!menu.escape_block && item_count(&player, ITEM_ESCAPE_CHARM) > 0 &&
+                        battle_scene && battle_scene->request_escape()) {
+                        menu.open = false;
+                    } else game_menu_say(&menu, menu.escape_block ? menu.escape_block : "CANNOT ESCAPE");
+                } else if (!menu.escape_block && item_count(&player, ITEM_ESCAPE_CHARM) > 0 &&
                     dungeon_escape_to(&dplayer, &player, &dmap, dng_arrival_x, dng_arrival_y)) {
                     menu.open = false;
                     map_open = false;
@@ -2014,7 +2145,8 @@ int main(int argc, char *argv[])
             if (dlg_ok || leave) {
                 int pick = leave ? dlg_choice_n - 1 : dlg_choice;
                 dlg_text = nullptr; dlg_choice_n = 0;
-                dlg_pick(pick);   // may say() or open the shop
+                auto picked = dlg_pick;   // a copy: the pick may ask() again and replace it
+                picked(pick);             // may say() or open the shop
             }
             input_consume(&in, SDL_SCANCODE_Z);
             input_consume(&in, SDL_SCANCODE_RETURN);
@@ -2341,6 +2473,29 @@ int main(int argc, char *argv[])
                         break;
                     }
                 }
+                // A barn's chest (every barn has one, tools/barn_variants.py): opened once for
+                // good, kept by the barn's door; it pays as a meadow landmark's cache does, and gold.
+                float chx, chy;
+                if (state == STATE_INTERIOR && entered_door >= 0 && entered_door < map->num_doors &&
+                    interior_chest(&imap, &chx, &chy)) {
+                    const InteriorDoor& bd = map->doors[entered_door];
+                    const uint32_t key = tilemap_tile_key(bd.x, bd.y);
+                    if (!persist_barn_chest_has(key) && near(chx, chy, 36)) {
+                        chest_prompt = true;
+                        if (confirm) {
+                            persist_barn_chest_open(key);
+                            LandmarkPlacement l = { bd.x, bd.y, 0, 0 };
+                            for (int k = 0; k < (int)(sizeof LANDMARK_KINDS / sizeof *LANDMARK_KINDS); k++)
+                                if (LANDMARK_KINDS[k].ground == LM_GRASS) { l.kind = (unsigned char)k; break; }
+                            float dx = (float)(l.x - MAP_WIDTH / 2), dy = (float)(l.y - MAP_HEIGHT / 2);
+                            l.difficulty = (unsigned char)(255.0f * sqrtf(dx * dx + dy * dy) / sqrtf(MAP_WIDTH * 0.5f * MAP_WIDTH * 0.5f + MAP_HEIGHT * 0.5f * MAP_HEIGHT * 0.5f) * 0.5f);
+                            Item icons[CHEST_ICON_MAX + 1]; int counts[CHEST_ICON_MAX + 1], ni = 0;
+                            landmark_pay(&player, l, map_seed ^ key * 2654435761u, icons, counts, &ni);
+                            if (ni < CHEST_ICON_MAX) { item_slot(&player, ITEM_GOLD) += 3; icons[ni] = ITEM_GOLD; counts[ni++] = 3; }
+                            say_chest(icons, counts, ni);
+                        }
+                    }
+                }
                 interaction_near |= chest_prompt;
                 if (chest_prompt && confirm) {
                     input_consume(&in, SDL_SCANCODE_Z);
@@ -2394,10 +2549,12 @@ int main(int argc, char *argv[])
                  : state == STATE_OVERWORLD && intro_stage() == INTRO_DAWN ? "dawn"
                  : state == STATE_OVERWORLD && !intro_active() ? overworld_song(map, ow)
                  : state == STATE_DUNGEON && dmap.starter && dmap.type == DUNGEON_ENT_CAVE ? "cave1"
+                 : state == STATE_DUNGEON && dmap.type == DUNGEON_ENT_RUINS ? "ruins"
                  : state == STATE_DUNGEON && (dungeon_is_graveyard(dmap.type) || dmap.type == DUNGEON_ENT_STONEHENGE) ? "graveyard"
                  : state == STATE_INTERIOR && !intro_active() ? interior_song(map, imap.id)
                  : state == STATE_BATTLE && battle_scene && battle_scene->victory_music() ? "victory"
-                 : state == STATE_BATTLE && battle_scene && battle_scene->get_phase() != BATTLE_PHASE_DEFEAT
+                 : state == STATE_BATTLE && battle_scene && battle_scene->get_phase() == BATTLE_PHASE_DEFEAT ? "gameover"
+                 : state == STATE_BATTLE && battle_scene
                    && battle_scene->get_phase() != BATTLE_PHASE_TRIAL_END ? battle_song(battle_scene->enemy_id(), battle_scene->is_intro()) : "",
                    state == STATE_TITLE ? 0.8f : MUSIC_CUT);
 
@@ -2539,7 +2696,15 @@ int main(int argc, char *argv[])
                             if (input_pressed(game_in, SDL_SCANCODE_RETURN) ||
                                 input_pressed(game_in, SDL_SCANCODE_Z)      ||
                                 input_pressed(game_in, SDL_SCANCODE_SPACE)) {
-                                poi_use(spot, map, &player, { [&](const char* t) { say(t); }, ask });
+                                poi_use(spot, map, &player, { [&](const char* t) { say(t); }, ask,
+                                    [&](int tx, int ty) {   // the door in the snow: out at another place
+                                        ow.x = tx * TILE_SIZE + TILE_SIZE * 0.5f - (HB_X1 + HB_X2) * 0.5f;
+                                        ow.y = ty * TILE_SIZE + TILE_SIZE * 0.5f - (HB_Y1 + HB_Y2) * 0.5f;
+                                    },
+                                    [&](int room) {          // the boot's heel: in, by its door of no width
+                                        for (int i = 0; i < map->num_doors; i++)
+                                            if (map->doors[i].interior_id == room && map->doors[i].w == 0) poi_door = i;
+                                    } });
                                 input_consume(&in, SDL_SCANCODE_Z);
                                 input_consume(&in, SDL_SCANCODE_RETURN);
                                 input_consume(&in, SDL_SCANCODE_SPACE);
@@ -2704,6 +2869,9 @@ int main(int argc, char *argv[])
                     if (tilemap_behind_active() && (a.kind == 0) != (b.kind == 0)) return a.kind == 0;
                     return a.feet != b.feet ? a.feet < b.feet : a.kind > b.kind;   // a tie: the player last
                 });
+                if (!(bike_sprite && overworld_riding(&ow, &player, map)))   // the glass patch's late reflection, under everyone
+                    poi_draw_reflection(plat.renderer, &cam, map, player_sprite, ow.x, ow.y,
+                                        ow.swing.body_frame >= 0 ? ow.swing.body_frame : player_frame(&player), (int)player.width, (int)player.height);
                 auto draw_sprite = [&](const OwSprite& s) {
                     if (s.kind == 0) {
                         if (intro_draw_fallen(plat.renderer, &cam, ow.x + (HB_X1 + HB_X2) * 0.5f, ow.y + HB_Y2)) {}   // after the fight: out cold where he stood
@@ -2920,10 +3088,12 @@ int main(int argc, char *argv[])
                     }
                 }
                 // Building door — walking into it enters the interior.
-                else if (ow.at_interior_door) {
+                else if (ow.at_interior_door || poi_door >= 0) {
                     if (room_taken(SFX_DOOR_OPEN)) {
-                        const InteriorDoor& d = map->doors[ow.interior_door_idx];
-                        entered_door = ow.interior_door_idx;
+                        int di = poi_door >= 0 ? poi_door : ow.interior_door_idx;
+                        poi_door = -1;
+                        const InteriorDoor& d = map->doors[di];
+                        entered_door = di;
                         interior_load(&imap, d.interior_id);
                         interior_player_init(&iplayer, &player, &imap);
                         state = STATE_INTERIOR;
@@ -2940,7 +3110,14 @@ int main(int argc, char *argv[])
                 if (map_open) {
                     // Test mode sees the whole world; a player sees the
                     // country round them, as far as they have explored it.
-                    if (debug) minimap_draw(map, plat.renderer, 640, 480, ow.x, ow.y);
+                    if (debug) {
+                        // 1-8 switch the test map's layers (tilemap.h MAP_LAYER_*)
+                        // the props start hidden: shown, they bury the rest
+                        static unsigned layers = ((1u << MAP_LAYER_COUNT) - 1) & ~(1u << MAP_LAYER_PROPS);
+                        for (int k = 0; k < MAP_LAYER_COUNT; k++)
+                            if (input_pressed(&in, (SDL_Scancode)(SDL_SCANCODE_1 + k))) layers ^= 1u << k;
+                        minimap_draw(map, plat.renderer, 640, 480, ow.x, ow.y, map_seed, layers);
+                    }
                     else {
                         // Locked on the player; the wheel, or up and down,
                         // zooms it (the world gets neither while it is open).
@@ -2948,8 +3125,41 @@ int main(int argc, char *argv[])
                                   + (input_pressed(&in, SDL_SCANCODE_UP)   || input_pressed(&in, SDL_SCANCODE_W))
                                   - (input_pressed(&in, SDL_SCANCODE_DOWN) || input_pressed(&in, SDL_SCANCODE_S));
                         if (map_zoom < 0) map_zoom = 0;
-                        if (map_zoom > 2) map_zoom = 2;
-                        minimap_draw_local(map, plat.renderer, 640, 480, ow.x, ow.y, MAP_PX[map_zoom], explored);
+                        if (map_zoom > 3) map_zoom = 3;
+                        // The places he has been told of (story_marks): on
+                        // the map, and listed beside it with the way there.
+                        MapMark marks[40];
+                        int nm = story_marks(map, &player, marks, 40);
+                        int ptx = (int)(ow.x / TILE_SIZE), pty = (int)(ow.y / TILE_SIZE);
+                        if (MAP_PX[map_zoom]) minimap_draw_local(map, plat.renderer, 640, 480, ow.x, ow.y, MAP_PX[map_zoom], explored, marks, nm);
+                        else                  minimap_draw_world(map, plat.renderer, 640, 480, ow.x, ow.y, explored, marks, nm);
+                        if (nm > 0) {
+                            // Right of the map: the port town and the leads by
+                            // name, each with its way from here; the villages
+                            // have no names and stay arrows.
+                            int ly = 52;
+                            for (int i = 0; i < nm && ly < 400; i++) {
+                                if (marks[i].kind == MARK_VILLAGE) continue;
+                                char way[48];
+                                story_dir_short(wrap_dx(marks[i].tx - ptx), wrap_dy(marks[i].ty - pty), way, sizeof(way));
+                                for (char* c = way; *c; c++) *c = (char)toupper((unsigned char)*c);
+                                SDL_Color c = minimap_mark_color(marks[i].kind);
+                                draw_text(plat.renderer, marks[i].name, 522, ly, 1, c.r, c.g, c.b);
+                                draw_text(plat.renderer, way, 522, ly + 10, 1, 200, 200, 200);
+                                ly += 26;
+                            }
+                            // Under it: what the colours are.
+                            static const char* const KEY[3] = { "TOWN", "VILLAGE", "LEAD" };
+                            int kx = 128;
+                            for (int k = 0; k < 3; k++) {
+                                SDL_Color c = minimap_mark_color(k);
+                                fc_draw_color(plat.renderer, c.r, c.g, c.b, 255);
+                                SDL_Rect sw = { kx, 442, 7, 7 };
+                                SDL_RenderFillRect(plat.renderer, &sw);
+                                draw_text(plat.renderer, KEY[k], kx + 11, 442, 1, 255, 255, 255);
+                                kx += 11 + text_width(KEY[k], 1) + 16;
+                            }
+                        }
                     }
 
                     if (debug && in.mouse_left_pressed) {   // click to warp: testing only
@@ -2991,6 +3201,8 @@ int main(int argc, char *argv[])
                         {
                             bool victory = battle_scene->get_phase() == BATTLE_PHASE_VICTORY;
                             bool defeat  = battle_scene->get_phase() == BATTLE_PHASE_DEFEAT;
+                            bool escaped = battle_scene->get_phase() == BATTLE_PHASE_ESCAPED;
+                            bool by_charm = battle_scene->escaped_by_charm();
                             if (victory) story_mark_beaten(battle_queue[battle_queue_idx]);   // a story boss down: the stage moves
                             // A dungeon enemy beaten is beaten for good -- each win of a
                             // pack, even one lost later (the user). Not the story's own.
@@ -3021,13 +3233,40 @@ int main(int argc, char *argv[])
                                 battle_scene->carry_spoils(spoils);
                             } else {
                                 post_battle_t = 1.0f;
-                                // Re-activate any queued enemies that were never fought.
-                                for (int qi = battle_queue_idx + 1; qi < battle_queue_count; qi++) {
+                                // Re-activate any queued enemies that were never fought --
+                                // and, got away from, the one fought too: it stays, whole.
+                                // Those stand shy a while (ESCAPE_GRACE), so the player
+                                // can walk off before any of them can start a fight again.
+                                const float ESCAPE_GRACE = 4.0f;
+                                for (int qi = battle_queue_idx + (escaped ? 0 : 1); qi < battle_queue_count; qi++) {
                                     int cidx = battle_queue_chaser_idx[qi];
-                                    if (state_after_battle == STATE_OVERWORLD) {
-                                        if (cidx >= 0 && cidx < num_wild) wild[cidx].active = true;
-                                    } else if (cidx >= 0 && cidx < num_chasers)
-                                        chasers[cidx].active = true;
+                                    DungeonChaser* ch = state_after_battle == STATE_OVERWORLD
+                                        ? (cidx >= 0 && cidx < num_wild    ? &wild[cidx]    : nullptr)
+                                        : (cidx >= 0 && cidx < num_chasers ? &chasers[cidx] : nullptr);
+                                    if (!ch) continue;
+                                    ch->active = true;
+                                    if (escaped) {
+                                        ch->shy = ESCAPE_GRACE;
+                                        ch->chasing = false;
+                                        ch->aggro_timer = 0;
+                                        ch->ax = ch->x; ch->ay = ch->y;
+                                        ch->hx = ch->hy = ch->poll = 0;
+                                    }
+                                }
+                                // The charm in a dungeon: back inside the entrance used,
+                                // every chaser's chase called off, as the charm does outside a fight.
+                                if (escaped && by_charm && state_after_battle == STATE_DUNGEON &&
+                                    dng_arrival_valid &&
+                                    dungeon_escape_to(&dplayer, &player, &dmap, dng_arrival_x, dng_arrival_y)) {
+                                    for (int ci = 0; ci < num_chasers; ci++) {
+                                        auto& ch = chasers[ci];
+                                        ch.chasing = false;
+                                        ch.aggro_timer = 0;
+                                        ch.ax = ch.x; ch.ay = ch.y;
+                                        ch.hx = ch.hy = ch.poll = 0;
+                                    }
+                                    camera_follow(&cam, dplayer.x, dplayer.y, (float)player.width, (float)player.height);
+                                    dungeon_frame_camera(&dmap, &cam);
                                 }
                                 battle_queue_count = 0;
                                 battle_queue_idx   = 0;
@@ -3136,6 +3375,7 @@ int main(int argc, char *argv[])
                     for (int ci = 0; ci < num_chasers; ci++) {
                         DungeonChaser& ch = chasers[ci];
                         if (!ch.active) continue;
+                        if (ch.shy > 0.0f) { ch.shy -= dt; continue; }   // just got away from it: it stands
 
                         // Lost you: it ambles where it stands.
                         if (ch.chasing && !(on_lit(ch) && in_box(ch, LOSE_W, LOSE_H))) {
@@ -3530,6 +3770,11 @@ int main(int argc, char *argv[])
                 fc_draw_color(plat.renderer, 5, 5, 8, 255);
                 SDL_RenderClear(plat.renderer);
 
+                {                                    // a barn's chest stands open once opened
+                    float chx, chy;
+                    interior_set_chest_open(entered_door >= 0 && entered_door < map->num_doors && interior_chest(&imap, &chx, &chy) &&
+                                            persist_barn_chest_has(tilemap_tile_key(map->doors[entered_door].x, map->doors[entered_door].y)));
+                }
                 interior_draw(&imap, plat.renderer, tilemap_get_town_tex());
                 // The opening chest, beside the plant: the makings of the boy's
                 // first knife (he starts with none; the user, 2026-11-08), and
@@ -3652,13 +3897,14 @@ int main(int argc, char *argv[])
                 // overworld's stairs take; the feet arrive clear of the stairs there.
                 else {
                     float sx = iplayer.x + (HB_X1 + HB_X2) * 0.5f, sy = iplayer.y + (HB_Y1 + HB_Y2) * 0.5f, ax, ay;
-                    int to = interior_stairs(&imap, sx, sy, &ax, &ay);
+                    int face = FACE_DOWN;
+                    int to = interior_stairs(&imap, sx, sy, &ax, &ay, &face);
                     if (to >= 0 && room_taken(SFX_STAIRS)) {
                         interior_load(&imap, to);
                         iplayer.x = ax - (HB_X1 + HB_X2) * 0.5f;
                         iplayer.y = ay - (HB_Y1 + HB_Y2) * 0.5f;
                         iplayer.at_exit = 0;
-                        player.facing = FACE_DOWN;
+                        player.facing = face;   // away from the door come in by, into the room
                     }
                 }
 
@@ -3686,10 +3932,13 @@ int main(int argc, char *argv[])
                         else if (const Shop* shop = story_npc_shop(npcs[i])) {  // a shopkeeper: what will it be
                             StoryNpcPos keeper = npcs[i];
                             if (story_npc_can_ask(keeper))      // the dog gone: asking after it in place of his chat (the user)
+                            {
+                                topic_where = where;   // kept past this frame, for the answer
                                 ask(t, { "SHOP", "WHERE'S MY DOG?", "LEAVE" }, [&, shop, keeper](int pick) {
                                     if (pick == 0) game_menu_open_shop(&menu, shop->stock, shop->n);
-                                    if (pick == 1) say(story_npc_dog_answer(keeper));
+                                    if (pick == 1) say(story_npc_dog_answer(keeper, &topic_where));   // and the way to somewhere over the water
                                 });
+                            }
                             else
                                 ask(t, { "SHOP", "TALK", "LEAVE" }, [&, shop](int pick) {
                                     if (pick == 0) game_menu_open_shop(&menu, shop->stock, shop->n);
@@ -3858,6 +4107,19 @@ int main(int argc, char *argv[])
                     draw_text(plat.renderer, nm, 600 - text_width(nm, 1), 3, 1, 220, 220, 220);
                     draw_bar(plat.renderer, 420, 14, 180, 8, foe->hp, foe->max_hp, 220, 60, 60);
                 }
+                // The clock (BATTLE_TIME_LIMIT): out, and the enemy gets away. Shown
+                // only for the last fifteen seconds (the user); red and blinking
+                // for the last ten.
+                float tl = battle_scene->hud_time_left();
+                if (tl >= 0.0f && tl <= 15.0f) {
+                    int left = (int)ceilf(tl);
+                    char clk[12];
+                    SDL_snprintf(clk, sizeof(clk), "%d:%02d", left / 60, left % 60);
+                    bool hurry = left <= 10;
+                    if (!hurry || (SDL_GetTicks() / 250) % 2)
+                        draw_text(plat.renderer, clk, 636 - text_width(clk, 1), 14, 1,
+                                  hurry ? 248 : 188, hurry ? 56 : 188, hurry ? 0 : 188);
+                }
             } else if (state == STATE_DUNGEON && dmap.type == DUNGEON_ENT_OASIS) {
                 // In the oasis the zoom is held, and its air goes where the slider was
                 dungeon_draw_oxygen(plat.renderer, oxygen, 452, 6);
@@ -3926,6 +4188,7 @@ int main(int argc, char *argv[])
                 resident_reset();
                 memset(explored, 0, sizeof(explored));
                 *story_flags() = StoryFlags{};     // nothing done yet: the opening chest unopened, no boss beaten
+                *story_marks_state() = StoryMarks{};   // and nothing marked on the map
                 place_at_start();
                 // A new game opens on the foggy night (docs/story.md): asleep at
                 // home, on foot (no bicycle, as --intro).
@@ -4195,14 +4458,19 @@ int main(int argc, char *argv[])
             // Row 14: the unique places, and its list dropped down over the rows below
             draw_row(14, dbg_poi_open ? "UNIQUE PLACES: PICK ONE" : "UNIQUE PLACES...", dbg_sel == 14);
             if (dbg_poi_open) {
-                const int ROW = 18, x = LST_X + 22, y = LST_Y + 44 + dbg_pos(14) * 24 + 14;
-                draw_nes_panel(plat.renderer, x, y, LST_W - 36, POI_COUNT * ROW + 16);
-                for (int i = 0; i < POI_COUNT; i++) {
+                // a window of VIEW rows that scrolls with the pick
+                const int ROW = 18, VIEW = 15, x = LST_X + 22, y = LST_Y + 44 + dbg_pos(14) * 24 + 14;
+                const int top = SDL_max(0, SDL_min(dbg_poi - VIEW / 2, POI_COUNT - VIEW));
+                draw_nes_panel(plat.renderer, x, y, LST_W - 36, VIEW * ROW + 16);
+                for (int i = top; i < top + VIEW && i < POI_COUNT; i++) {
                     const bool on = i == dbg_poi;
+                    const int ry = y + 12 + (i - top) * ROW;
                     const Uint8 c = !map->pois[i].laid ? 90 : on ? 255 : 180;   // grey: this world has none
-                    if (on) draw_text(plat.renderer, GLYPH_CURSOR, x + 10, y + 12 + i * ROW, 1, 255, 255, 80);
-                    draw_text(plat.renderer, poi_name(i), x + 22, y + 12 + i * ROW, 1, c, c, on && map->pois[i].laid ? 80 : c);
+                    if (on) draw_text(plat.renderer, GLYPH_CURSOR, x + 10, ry, 1, 255, 255, 80);
+                    draw_text(plat.renderer, poi_name(i), x + 22, ry, 1, c, c, on && map->pois[i].laid ? 80 : c);
                 }
+                if (top > 0) draw_text(plat.renderer, "^", x + LST_W - 60, y + 6, 1, 180, 180, 180);
+                if (top + VIEW < POI_COUNT) draw_text(plat.renderer, "V", x + LST_W - 60, y + VIEW * ROW + 2, 1, 180, 180, 180);
             }
 
         }
@@ -4346,6 +4614,26 @@ int main(int argc, char *argv[])
             if (card) draw_text(plat.renderer, card, (640 - text_width(card, 2)) / 2, 232, 2, 255, 255, 255);
         }
 
+        // Ctrl+S: this frame, as drawn, and a note on what is wrong with it
+        // (playtest/feedback/, src/feedback.cpp). The game waits meanwhile.
+        if (want_feedback) {
+            static const char* STATE_NAMES[] = { "title", "overworld", "battle", "dungeon", "interior" };
+            float px = state == STATE_INTERIOR ? iplayer.x : state == STATE_DUNGEON ? dplayer.x : ow.x;
+            float py = state == STATE_INTERIOR ? iplayer.y : state == STATE_DUNGEON ? dplayer.y : ow.y;
+            char context[256];
+            SDL_snprintf(context, sizeof(context), "state %s\nseed %u\nplayer px %d,%d tile %d,%d%s",
+                         (int)state >= 0 && (int)state < 5 ? STATE_NAMES[state] : "?", map_seed,
+                         (int)px, (int)py, (int)(px / TILE_SIZE), (int)(py / TILE_SIZE),
+                         state == STATE_DUNGEON ? " (in the dungeon's own map)" : state == STATE_INTERIOR ? " (in the room)" : "");
+            feedback_take(plat.renderer, frame_tex, LOGICAL_W, LOGICAL_H, context);
+            if (frame_tex) {                            // back to the frame, as the code below expects
+                SDL_SetRenderTarget(plat.renderer, frame_tex);
+                SDL_RenderSetLogicalSize(plat.renderer, LOGICAL_W, LOGICAL_H);
+            }
+            in = Input{};                               // nothing typed carries into play
+            frame_deadline = SDL_GetPerformanceCounter() + FRAME_TICKS;   // no catching up on the wait
+        }
+
         // The one place the window scale is applied. RenderClear ignores the
         // viewport, so this paints the letterbox bars as well.
         if (frame_tex) {
@@ -4369,29 +4657,12 @@ int main(int argc, char *argv[])
         }
     }
 
-    tilemap_cancel_gen();
-    game_menu_free(&menu);
-    gen_thread.join();
-    delete battle_scene;
-    delete map;
-
-    //cleanups textures
-    story_people_free();
-    intro_free();
-    SDL_DestroyTexture(player_sprite);
-    player_sprite = NULL;
-    if (bike_sprite) SDL_DestroyTexture(bike_sprite);
-    for (SDL_Texture* t : { minis_tex, minis_white }) if (t) SDL_DestroyTexture(t);
-    for (SDL_Texture* t : mini_big) if (t) SDL_DestroyTexture(t);
-    for (SDL_Texture* t : mini_big_white) if (t) SDL_DestroyTexture(t);
-
-    if (frame_tex) SDL_DestroyTexture(frame_tex);
-    frame_tex = NULL;
-
-    tilemap_free_tile_cache();
+    // Gone at once. Joining the world builder held the frozen window open for
+    // seconds, and there is nothing left to write: saves, settings and records
+    // are each written and closed as they happen. The map and the textures go
+    // back to the system with the process.
+    SDL_HideWindow(plat.window);
     audio_shutdown();
-    IMG_Quit();
-    platform_shutdown(&plat);
-
-    return 0;
+    tilemap_cancel_gen();
+    platform_exit_now();
 }

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0958-vp08-shelves-repaint-as-classic-nes-rpg-pixel-ar",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 308 characters>",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: tall wooden shelves full of clay pots, jugs and bowls in reds and browns",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "6c0d33d6-8cdc-4505-a561-171115e3fb36",
+    "generation_id": "767732d9-1d7f-4560-b6b5-e0bcd6660519"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp08-shelves.png"
+  ]
+}

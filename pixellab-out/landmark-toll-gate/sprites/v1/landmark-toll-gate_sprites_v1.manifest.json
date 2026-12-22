@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "landmark-toll-gate_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a little wooden toll booth with a red and white striped barrier arm lowered beside it, flat colours, simple bold shape",
+    "image_size": {
+      "width": 96,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAKAAAAAQCAIAAAAeZ+MPAAAAe0lEQVR4nO3RsQ1AUABFUeQrfkktEn8BkUjMYAytgUxgAoXaKHoT6MzwSi/31Le7eSaap1rq+66V+nA8Ul8to9TH+Ep9k5LUl+sm9cN9SX3YT6kvpBq/w2BzDDbHYHMMNsdgcww2x2BzDDbHYHMMNsdgcww2x2BzDM68fQqmCQYLDEJ3AAAAAElFTkSuQmCC",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lm-toll-gate.png"
+  ]
+}

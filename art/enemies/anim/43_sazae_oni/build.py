@@ -1,6 +1,6 @@
 """Sazae-oni, front only, one loop of 5 poses at 260 ms: 0 rest (the approved still), 1 SPINES BRISTLED (the spikes; the still's own spines
-drawn out longer), 2 drawing back with a breath, 3 JAWS WIDE (the bite), 4 SHRUNK INTO ITS SHELL (the ring), eyes and tusks in the dark.
-2-4 are PixelLab's, animating the still (hide-a 2, bite-a 4, hide-a 4; 2026-12-14, 2 generations), colours snapped to the still's.
+drawn out longer), 2 drawing back with a breath, 3 JAWS WIDE (the bite), 4 SHRUNK INTO ITS SHELL (the ring), its face sunk back (the user, 2026-12-14: not the dark face).
+2-4 are PixelLab's, animating the still (hide-a 2, bite-a 4, hide-a 8; 2026-12-14, 2 generations), colours snapped to the still's.
 Run: python -B build.py"""
 import os, sys
 from PIL import Image
@@ -39,7 +39,7 @@ def bristle():
         p = S.crop((x0, y0, x1, y1))
         for k in range(1, 6): o.paste(p, (OX + x0 + dx * k, OY + y0 + dy * k), p)
     return o
-fr = [rest, bristle(), load('hide-a', 2), load('bite-a', 4), load('hide-a', 4)]
+fr = [rest, bristle(), load('hide-a', 2), load('bite-a', 4), load('hide-a', 8)]
 for p in ((18, 29), (18, 28), (60, 27), (60, 28), (60, 29), (60, 26)): fr[3].putpixel(p, (232, 224, 192, 255))          # its horns' tips, joined up
 for x, y in [(x, y) for y in range(22, 32) for x in (*range(14, 24), *range(54, 66))]:                               # and their outline
     if not fr[3].getpixel((x, y))[3] and any(fr[3].getpixel((x + a, y + b))[:3] not in ((0, 0, 0),) and fr[3].getpixel((x + a, y + b))[3] for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))): fr[3].putpixel((x, y), (0, 0, 0, 255))

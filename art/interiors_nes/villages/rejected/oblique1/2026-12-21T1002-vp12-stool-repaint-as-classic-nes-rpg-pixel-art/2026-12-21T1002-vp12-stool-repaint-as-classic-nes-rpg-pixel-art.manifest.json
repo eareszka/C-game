@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1002-vp12-stool-repaint-as-classic-nes-rpg-pixel-art",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAABQAAAAQCAYAAAAWGF8bAAAAcUlEQVR4nGNgGOyAEY/cf2oa+P/6wlKSDNp7/gRDzoTDDEzUMgwGmKhpGLqBFBuGbCBVDAMBFlhsasZ3M5ACphTY4jSQAZckLgCKTVyAiSSTCFvCyERNwxio4cIcJMMoNhDdMIoMxGYYTICsQgBXOQAAEnstLwvReWgAAAAASUVORK5CYII=",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: a low three-legged wooden stool with a half-woven wicker basket beside it",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "2199d7e8-4e22-4955-a258-4cebba06977c",
+    "generation_id": "42c379d9-0b13-4aad-888a-4b00b8d9bfb3"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp12-stool.png"
+  ]
+}

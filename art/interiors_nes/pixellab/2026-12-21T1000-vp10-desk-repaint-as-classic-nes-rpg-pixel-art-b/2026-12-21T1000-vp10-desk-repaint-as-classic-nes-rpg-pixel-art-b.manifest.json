@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1000-vp10-desk-repaint-as-classic-nes-rpg-pixel-art-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAQCAYAAAAMJL+VAAAAe0lEQVR4nGNgoDFgxCP3nxpms+Ay/PrCUrJM3Xv+BEPOhMNwPhO1DUcHTLQ0HN0CqhuObAFNDIdFMji1aMZ3M5ADphTY4pVnIUYRLoCcWnABbKmIqoCJ2gbmQHzFSBMLctAMp6oFOVgMp5oFOTgMp4oF+AyHSVCl1MQFAGyzLTWBcq5RAAAAAElFTkSuQmCC",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: a small wooden school desk with a slate on it",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "18d73c21-a7e0-437d-9a2f-0d0d7a84583d",
+    "generation_id": "7d4a5939-86db-41b9-bffc-b73e249e9081"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp10-desk.png"
+  ]
+}

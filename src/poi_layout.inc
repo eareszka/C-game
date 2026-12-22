@@ -3,6 +3,9 @@
 // bottom left corner from the top left of the place's ground.
 #include "pois.inc"
 
+// Two grounds of the places' own, past the props' biomes: the shore (land a few tiles from the
+// ocean) and the sea just off it (the Lone Chair's island).
+enum { PB_COAST = PB_COUNT, PB_SEA };
 struct PoiInfo { const char* name; int w, h; int ground; int from_home; int lookalike; bool trail; };
 // ground: the biome (PropBiome); from_home: least tiles from the start; lookalike: the prop
 // groups kept POI_LOOKALIKE tiles off it, so the odd one is not lost among its like (-1 none).
@@ -15,14 +18,48 @@ static const PoiInfo POIS[POI_COUNT] = {
     { "LONG TABLE",           22,  8, PB_PLAINS, 200, TH_FARM,   true  },
     { "WAGON RING",           17, 13, PB_DESERT,   0, TH_TRAIL,  false },
     { "CACTUS MAN",            7,  7, PB_DESERT,   0, -1,        false },
-    { "GIANT CHESSBOARD",     10, 11, PB_DESERT,   0, -1,        false },
+    { "GIANT CHESSBOARD",     15,  9, PB_DESERT,   0, -1,        false },
     { "HOT SPRING",           11,  9, PB_SNOW,     0, -1,        true  },
     { "ICE SCULPTOR",         19, 12, PB_SNOW,     0, -1,        true  },
     { "ONE SET OF FOOTPRINTS", 26, 12, PB_SNOW,    0, -1,        false },
     { "RED CONGREGATION",     17, 16, PB_WASTE,    0, TH_REMAINS, false },
     { "LANTERN PATH",         19, 17, PB_WASTE,    0, TH_REMAINS, false },
     { "EYE IN THE POOL",       8,  7, PB_WASTE,    0, -1,        false },
+    { "PIANO",                 8,  6, PB_FOREST, 250, -1,        false },
+    { "BATHTUB",               9,  6, PB_FOREST, 250, -1,        false },
+    { "LAUNDRY LINE",         12,  6, PB_FOREST, 200, TH_CAMP,   false },
+    { "BANDSTAND",             9,  8, PB_PLAINS, 200, -1,        true  },
+    { "GIANT'S BOOT",         10,  7, PB_PLAINS, 250, -1,        true  },
+    { "FALLEN BALLOON",       11,  6, PB_PLAINS, 250, -1,        false },
+    { "BIRDHOUSE POLE",        6,  7, PB_PLAINS, 200, TH_FARM,   false },
+    { "GLASS PATCH",          10,  8, PB_DESERT,   0, -1,        false },
+    { "GIANT HOURGLASS",       6,  6, PB_DESERT,   0, -1,        false },
+    { "RAIN CLOUD",            7,  7, PB_DESERT,   0, -1,        false },
+    { "DOOR IN THE SNOW",      6,  5, PB_SNOW,     0, -1,        false },
+    { "ICE FISHING HOLE",      9,  6, PB_SNOW,     0, TH_ICE,    false },
+    { "SNOW GLOBE",           10,  8, PB_SNOW,     0, TH_EXPEDITION, true },
+    { "STAIRCASE",             8,  8, PB_WASTE,    0, TH_RUBBLE, false },
+    { "THE BLANK",             8,  8, PB_WASTE,    0, -1,        false },
+    { "BOTTLE SHORE",         12,  5, PB_COAST,    0, -1,        true  },
+    { "LONE CHAIR",            7,  7, PB_SEA,      0, -1,        false },
 };
+// The animated pieces: frame 0 is laid, and each cell is drawn as the beat has it.
+static const int POI_ANIM[][3] = {
+    { PA_LAUNDRY_LINE_F0, PA_LAUNDRY_LINE_F1, PA_LAUNDRY_LINE_F2 }, { PA_HOURGLASS_F0, PA_HOURGLASS_F1, PA_HOURGLASS_F2 },
+    { PA_RAIN_CLOUD_F0, PA_RAIN_CLOUD_F1, PA_RAIN_CLOUD_F2 },       { PA_SNOW_GLOBE_F0, PA_SNOW_GLOBE_F1, PA_SNOW_GLOBE_F2 },
+};
+int poi_frame_cell(int id) {
+    const int rel = id - TILE_TOWN0_BASE, row = rel / TOWN0_SHEET_COLS, col = rel % TOWN0_SHEET_COLS;
+    if (rel < 0 || row < POI_BAND_ROW0 || row > POI_BAND_ROW1) return id;
+    for (const auto& a : POI_ANIM) {
+        const PoiArtBlock& b = POI_ART[a[0]];
+        if (col < b.col || col >= b.col + b.w || row < b.row || row >= b.row + b.h) continue;
+        const int f = (int)((world_ms() / AMBIENT_FRAME_MS) % 3);
+        const PoiArtBlock& to = POI_ART[a[f]];
+        return TILE_TOWN0_BASE + (to.row + row - b.row) * TOWN0_SHEET_COLS + to.col + col - b.col;
+    }
+    return id;
+}
 static const int POI_LOOKALIKE = 150;
 
 static uint16_t s_poi_state[POI_COUNT];
@@ -94,13 +131,10 @@ template <class Fn> static void poi_pieces(int id, uint16_t st, Fn fn) {
     case POI_CACTUS:
         if (done) prop("saguaro", 2, 4); else art(PA_CACTUS_MAN, 2, 4);
         break;
-    case POI_CHESS: {       // White to move: the rook up the h file mates. Board square (f, r) at (1 + f, 2 + r), a8 the top left
-        for (int r = 0; r < 8; r++) for (int f = 0; f < 8; f++) art((f + r) & 1 ? PA_SQUARE_DARK : PA_SQUARE_LIGHT, 1 + f, 2 + r);
-        art(PA_KING_W, 2, 4); art(PA_KNIGHT_W, 4, 7); art(PA_KNIGHT_B, 5, 5);
-        if (done) { art(PA_ROOK_W_EDGE, 8, 2); chest(1, 2); }
-        else      { art(PA_KING_B_EDGE, 1, 2); art(PA_ROOK_W, 8, 9); }
+    case POI_CHESS:         // White to move: the rook up the h file mates. One oblique board a state (chess_oblique.py)
+        art(done ? PA_CHESS_BOARD_SOLVED : PA_CHESS_BOARD, 1, 7);
+        if (done) chest(0, 7);   // on the sand by the board's front corner
         break;
-    }
     case POI_SPRING:
         art(PA_HOT_SPRING, 3, 5);
         prop("snow_boulder", 1, 2); prop("snow_boulder", 8, 2); prop("skis", 9, 6); prop("crate", 1, 6);
@@ -139,6 +173,33 @@ template <class Fn> static void poi_pieces(int id, uint16_t st, Fn fn) {
     case POI_EYE:
         art(st & POI_SHUT ? PA_EYE_POOL_SHUT : st & POI_HALF ? PA_EYE_POOL_HALF : PA_EYE_POOL, 2, 4);
         break;
+    case POI_PIANO:      art(PA_PIANO, 3, 4); break;
+    case POI_BATHTUB:    art(PA_BATHTUB, 3, 4); break;
+    case POI_LAUNDRY:    art(PA_LAUNDRY_LINE_F0, 2, 4); break;
+    case POI_BANDSTAND:  art(PA_BANDSTAND, 2, 6); break;
+    case POI_BOOT:       art(PA_GIANT_BOOT, 3, 5); chest(2, 5); break;
+    case POI_BALLOON:    art(PA_FALLEN_BALLOON, 3, 4); break;
+    case POI_BIRDHOUSES: art(PA_BIRDHOUSE_POLE, 2, 5); break;
+    case POI_GLASS:      art(PA_GLASS_PATCH, 2, 6); break;
+    case POI_HOURGLASS:  art(PA_HOURGLASS_F0, 2, 4); if (done) chest(4, 4); break;
+    case POI_RAIN:       art(PA_RAIN_CLOUD_F0, 2, 5); break;
+    case POI_DOOR:       art(PA_SNOW_DOOR, 2, 3); break;
+    case POI_FISHING:    art(PA_FISHING_HOLE, 3, 4); break;
+    case POI_GLOBE:      art(PA_SNOW_GLOBE_F0, 2, 6); break;
+    case POI_STAIRCASE:  art(PA_STAIRCASE, 2, 6); break;
+    case POI_BLANK:
+        for (int j = 1; j < 7; j++) for (int i = 1; i < 7; i++)
+            if (!((i == 1 || i == 6) && (j == 1 || j == 6))) art(PA_BLANK_CELL, i, j);   // its corners left off
+        break;
+    case POI_BOTTLES:
+    {
+        // every bottle with a note in it till it is read (poi.cpp's SPOTS stand at the same cells)
+        static const signed char AT[POI_BOTTLE_COUNT][2] = { {2,2}, {5,3}, {7,2}, {10,3}, {8,3}, {3,3} };
+        for (int k = 0; k < POI_BOTTLE_COUNT; k++)
+            art(st & (POI_BOTTLE_READ << k) ? (k & 1 ? PA_BOTTLE_B : PA_BOTTLE_A) : PA_BOTTLE_LETTER, AT[k][0], AT[k][1]);
+        break;
+    }
+    case POI_CHAIR:      art(PA_ARMCHAIR, 3, 3); break;
     }
 }
 
@@ -204,16 +265,36 @@ static void lay_pois(Tilemap* map, unsigned seed, int ix0, int iy0, int ix1, int
     const int APART = 120, FROM_PLACE = 20;
     for (int i = 0; i < POI_COUNT; i++) map->pois[i] = { 0, 0, 0 };
     auto tree = [](int ov) { return ov == TILE_TREE || ov == TILE_DEAD_TREE; };
+    // Everywhere a villager could walk to from a village street, as poicensus asks: a place
+    // is laid only where its front row is in it, never on ground cut off by cliffs or water.
+    std::vector<uint8_t> reach((size_t)MAP_WIDTH * MAP_HEIGHT, 0);
+    {
+        std::vector<int> q;
+        auto add = [&](int x, int y) {
+            if (!in_world(&x, &y) || reach[(size_t)y * MAP_WIDTH + x] || !tilemap_is_walkable(map, x, y)) return;
+            reach[(size_t)y * MAP_WIDTH + x] = 1;
+            q.push_back(y * MAP_WIDTH + x);
+        };
+        for (int v = 0; v < map->num_villages; v++)
+            for (int j = 0; j < VILLAGE_H; j++) for (int i = 0; i < VILLAGE_W; i++) add(map->villages[v].x + i, map->villages[v].y + j);
+        for (size_t h = 0; h < q.size() && !s_gen_cancel; h++) {
+            const int x = q[h] % MAP_WIDTH, y = q[h] / MAP_WIDTH;
+            add(x + 1, y); add(x - 1, y); add(x, y + 1); add(x, y - 1);
+        }
+    }
     auto on = [&](int t, int ground) {
         switch (ground) {
             case PB_DESERT: return t == TILE_SAND;
             case PB_SNOW:   return t == TILE_SNOW;
             case PB_WASTE:  return t == TILE_WASTELAND;
+            case PB_COAST:  return t == TILE_GRASS || t == TILE_MEADOW || t == TILE_SAND;
+            case PB_SEA:    return t == TILE_WATER;
             default:        return t == TILE_GRASS || t == TILE_MEADOW;
         }
     };
     auto fits = [&](int i, int x, int y, int pass) {
         const PoiInfo& k = POIS[i];
+        const bool sea = k.ground == PB_SEA;
         if (x - 1 < ix0 || y - 1 < iy0 || x + k.w + 1 > ix1 || y + k.h + 2 > iy1) return false;
         const int mx = x + k.w / 2, my = y + k.h / 2;
         if (!on(map->tiles[my][mx], k.ground)) return false;
@@ -247,8 +328,35 @@ static void lay_pois(Tilemap* map, unsigned seed, int ix0, int iy0, int ix1, int
             for (int tx = x - 1; tx <= x + k.w; tx++) {
                 int ov = map->overlay[ty][tx];
                 if (map->tiles[ty][tx] != map->tiles[my][mx] || (ov != 0 && !tree(ov)) || map->route[ty][tx] != ROUTE_NONE
-                    || s_cliff_elev[ty][tx] || tilemap_face_at(tx, ty) || !overlay_site_dry(map, tx, ty)) return false;
+                    || s_cliff_elev[ty][tx] || tilemap_face_at(tx, ty) || (!sea && !overlay_site_dry(map, tx, ty))) return false;
             }
+        if (k.ground == PB_COAST || sea) {
+            // the ocean's own water, not a lake's: within its band off the ocean edge
+            auto ocean = [&](int tx, int ty) {
+                if (!in_bounds(tx, ty) || map->tiles[ty][tx] != TILE_WATER) return false;
+                const int edge = map->ocean_side == 0 ? tx : map->ocean_side == 1 ? MAP_WIDTH - 1 - tx
+                               : map->ocean_side == 2 ? ty : MAP_HEIGHT - 1 - ty;
+                return edge < 460;
+            };
+            if (sea) {
+                // a few tiles off a shore a walker reaches, so a raft can get there
+                bool all = true, shore = false;
+                for (int ty = y - 1; ty <= y + k.h + 1 && all; ty++)
+                    for (int tx = x - 1; tx <= x + k.w; tx++) all &= ocean(tx, ty);
+                for (int ty = my - 9; ty <= my + 9 && all && !shore; ty++)
+                    for (int tx = mx - 9; tx <= mx + 9 && !shore; tx++)
+                        shore = in_bounds(tx, ty) && reach[(size_t)ty * MAP_WIDTH + tx];
+                return all && shore;
+            }
+            bool wet = false;                                    // the shore: the sea within four tiles, whichever side it lies
+            for (int ty = y - 5; ty <= y + k.h + 5 && !wet; ty++)
+                for (int tx = x - 5; tx <= x + k.w + 4 && !wet; tx++) wet = ocean(tx, ty);
+            if (!wet) return false;
+        }
+        if (sea) return true;
+        bool reached = false;
+        for (int tx = x; tx < x + k.w && !reached; tx++) reached = reach[(size_t)(y + k.h) * MAP_WIDTH + tx] != 0;
+        if (!reached) return false;
         const bool wooded = biome_of(map, mx, my) == TILE_TREE;
         return k.ground == PB_FOREST ? wooded : k.ground == PB_PLAINS ? !wooded : true;
     };
@@ -262,6 +370,9 @@ static void lay_pois(Tilemap* map, unsigned seed, int ix0, int iy0, int ix1, int
                     for (int tx = x; tx < x + POIS[i].w; tx++)
                         if (tree(map->overlay[ty][tx])) map->overlay[ty][tx] = 0;
                 map->pois[i] = { (short)x, (short)y, 1 };
+                if (POIS[i].ground == PB_SEA)        // the chair's island: a little sand, the chair in its middle
+                    for (int ty = y + 2; ty <= y + 4; ty++)
+                        for (int tx = x + 2; tx <= x + 4; tx++) map->tiles[ty][tx] = TILE_SAND;
                 poi_refresh(map, i);
                 break;
             }

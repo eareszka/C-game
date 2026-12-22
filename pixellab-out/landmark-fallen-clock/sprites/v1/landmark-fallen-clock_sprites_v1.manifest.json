@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "landmark-fallen-clock_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a huge round clock face lying tilted on the ground, its hands stopped, cracked glass, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAHAAAAAQCAIAAABBdmxGAAAAZklEQVR4nO3QoQ2AQAAEwQeJxKI/GOQHSQEUgKHZr4cmoARyycodfTmxQwm1dkT7Wtfsf36i/bTd0X55e7Tfzyvaj9FavwwKMyjMoDCDwgwKMyjMoDCDwgwKMyjMoDCDwgwKM2hhfdHnBagDj8hFAAAAAElFTkSuQmCC",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lm-fallen-clock.png"
+  ]
+}

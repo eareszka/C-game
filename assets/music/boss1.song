@@ -1,0 +1,61 @@
+; Boss tier 1. sample1, then a brass answer from Army Dillo 2.
+bpm 145
+bar 4
+loop 1
+echo 155 0.19 0.22
+gain 0.78
+
+voice cry pulse25 vol=0.39 gate=0.96 echo=0.30 pan=-0.08
+voice solo fuzz vol=0.65 gate=0.98 echo=0.19 pan=0.08
+voice horns brass vol=0.58 gate=0.76 echo=0.23 pan=0.22
+voice saw fuzz5 vol=0.39 gate=0.65 echo=0.05 pan=-0.28
+voice veil strings vol=0.34 gate=1 echo=0.31 pan=0.16
+voice bass growl vol=0.50 gate=0.91 echo=0.02
+voice kit drums vol=0.76 echo=0.06
+
+; sample1. The second climb changes both key and cadence.
+motif rise: db5:4 | db5:1 eb5 e5 gb5 | ab5:4 | gb5:2 e5:2
+motif hold: eb5:4 | e5:2 gb5:1/2 ab5 e5 eb5 | eb5:4 | eb5:3 r:1
+motif climb: d5:4 | d5:1 e5 f5 g5 | a5:4 | g5:2 f5:1 e5:1
+motif land: f5:4 | f5:2 g5:2 | e5:3 f5:1/2 e5 | d5:7/2 r:1/2
+motif hook: @rise | @hold
+motif crown: @climb | @land
+
+; Army Dillo 2. Leave the first two beats open for the guitar.
+motif call: r:2 ab4:1/2 r:3/2 | c5:1/2 r f4 r f4:2 | r:2 g4:1/2 r:3/2 | c5:1/2 r eb4 r eb4:2
+motif reply: r:2 f4:1/2 r:3/2 | g4:1/2 r f4 r g4 r d4:1 | r:1 g4:1/2 r g4 r:3/2 | d4:1/2 r eb4 r c4:2
+motif caves: @call | @reply
+motif stab: r:2 a3:1/2 a3 r:1 | r:4 | r:2 a3:1/2 a3 r:1 | r:4
+motif rush: d2:1/2 d2:1/4 d2 a2:1/2 d3 d2 d2:1/4 d2 c3:1/2 a2
+motif chop: d3:1/2 r:1/4 d3 d3:1/2 a2 d3:1/2 r d3:1/4 d3 a2:1/2
+motif roots: @rush | @rush | @rush | @rush,t-5 | @rush | @rush,t-2 | @rush,t-5 | @rush,t-5
+motif drive: @chop | @chop | @chop | @chop,t-5 | @chop | @chop,t-2 | @chop,t-5 | @chop,t-5
+motif resolve: @chop | @chop | @chop | @chop,t-5 | @chop | @chop,t-2 | @chop,t-5 | d3:2 r:2
+motif sky: d3+a3:8 | f3+a3:4 | bb3+d4:4 | d3+a3:4 | c3+g3:4 | a2+e3:8
+
+; 1-16. Pulse and guitar in octaves. Brass moves into the gaps.
+cry: @hook | @crown |
+solo: @hook,t-12 | @crown,t-12 |
+horns: r:16 | @stab,t-1 | @stab | r:12 | d4:1 a3:1 d4:1 c4:1 |
+saw: @drive,t-1 | @resolve |
+veil: @sky,t-1 | d3+a3:8 | f3+a3:4 | bb3+d4:4 | d3+a3:4 | c3+g3:4 | a2+e3:4 | d3+a3:4 |
+bass: @roots,t-1 | @rush | @rush | @rush | @rush,t-5 | @rush | @rush,t-2 | @rush,t-5 | d2:2 a1:1 c2:1 |
+kit: k+c:1/4 h k k s+h h k h k h k k s+o h h k | k+h:1/4 h k h s+o h k k h k h h s+h h k h | k+h:1/4 h k h s+o h k k h k h h s+h h k h | k+c:1/4 h k k s+h h k h k h k k s+o h h k | k+h:1/4 h k h s+o h k k h k h h s+h h k h | k+h:1/4 h k h s+o h k k h k h h s+h h k h | k+h:1/4 h k h s+o h k k h k h h s+h h k h | k+h:1/4 h k h s+o h k h t t k t s s s r | k+c:1/4 h k k s+h h k h k h k k s+o h h k | k+h:1/4 h k h s+o h k k h k h h s+h h k h | k+h:1/4 h k h s+o h k k h k h h s+h h k h | k+c:1/4 h k k s+h h k h k h k k s+o h h k | k+h:1/4 h k h s+o h k k h k h h s+h h k h | k+h:1/4 h k h s+o h k k h k h h s+h h k h | k+h:1/4 h k h s+o h k k h k h h s+h h k h | k+h:1/4 h k h s+o h k h t t k t s s s r |
+
+; 17-24. Half-time brass break, then a chromatic pickup.
+cry: r:28 | r:2 g4:1/2 ab4 b4 c5 |
+solo: f4:1 c4:1 r:6 | eb4:1 c4:1 r:6 | d4:1 b3:1 r:6 | g3:1 r:3 | r:4 |
+horns: @caves |
+saw: @chop,t3 | @chop,t3 | @chop,t-2 | @chop,t-2 | @chop,t-7 | @chop,t-7 | @chop,t-2 | c3:2 r:2 |
+veil: f3+c4:8 | c3+g3:8 | g3+d4:8 | c3+g3:6 r:2 |
+bass: @rush,t3 | @rush,t3 | @rush,t-2 | @rush,t-2 | @rush,t-7 | @rush,t-7 | @rush,t-2 | c2:2 g1:1 c2:1 |
+kit: ( k+c:1/2 h k:1/4 k h:1/2 s+o h k h | )x4 k+c:1/4 h k k s+h h k h k h k k s+o h h k | k+h:1/4 h k h s+o h k k h k h h s+h h k h | k+h:1/4 h k h s+o h k k h k h h s+h h k h | k+h:1/4 h k h s+o h k h t t k t s s s r |
+
+; 25-40. Drop the guitar for four bars, then double the final ascent.
+cry: @hook | @crown |
+solo: r:16 | @hold,t-12 | @crown,t-12 |
+horns: @call,t1 | r:12 | ab3:1 b3:1 db4:1 eb4:1 | @climb,t-12 | @land,t-12 |
+saw: r:16 | @chop,t-1 | @chop,t-3 | @chop,t-6 | @chop,t-6 | @resolve |
+veil: @sky,t-1 | d3+a3:8 | f3+a3:4 | bb3+d4:4 | d3+a3:4 | c3+g3:4 | a2+e3:4 | d3+a3:4 |
+bass: @roots,t-1 | @rush | @rush | @rush | @rush,t-5 | @rush | @rush,t-2 | @rush,t-5 | d2:2 a1:1 ab1:1 |
+kit: k+c:1/2 h k:1/4 k h:1/2 s+o h k h | k+c:1/2 h k:1/4 k h:1/2 s+o h k h | k+c:1/2 h k:1/4 k h:1/2 s+o h k h | k+h:1/4 h k h s+o h k h t t k t s s s r | k+c:1/4 h k k s+h h k h k h k k s+o h h k | k+h:1/4 h k h s+o h k k h k h h s+h h k h | k+h:1/4 h k h s+o h k k h k h h s+h h k h | k+h:1/4 h k h s+o h k h t t k t s s s r | k+c:1/4 h k k s+h h k h k h k k s+o h h k | k+h:1/4 h k h s+o h k k h k h h s+h h k h | k+h:1/4 h k h s+o h k k h k h h s+h h k h | k+c:1/4 h k k s+h h k h k h k k s+o h h k | k+h:1/4 h k h s+o h k k h k h h s+h h k h | k+h:1/4 h k h s+o h k k h k h h s+h h k h | k+h:1/4 h k h s+o h k k h k h h s+h h k h | k+h:1/4 h k h s+o h k h t t k t s s s r |

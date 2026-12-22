@@ -1,0 +1,53 @@
+; The starting cave. The bass marks the floor; three unevenly spaced
+; knocks come back from the other side of the passage.
+bpm 97
+bar 4
+loop 1
+echo 309 0.39 0.38
+gain 0.96
+
+voice bass   tri     vol=0.47 gate=0.80 echo=0.06
+voice clay   keys    vol=0.49 gate=0.45 pan=-0.40 echo=0.52
+voice drip   chime   vol=0.27 gate=0.66 pan=0.47  echo=0.66
+voice pipe   pulse50 vol=0.30 gate=0.80 pan=-0.04 echo=0.39
+voice air    pad     vol=0.29 gate=0.96 pan=0.17  echo=0.45
+voice skin   drums   vol=0.24 echo=0.23
+
+motif tread: c2:3/2 r:1/2 c3:1/2 bb2:1/2 g2:1
+motif knock: eb4:1/2 r:1 g3:1/2 r:1 db4:1/2 r:1/2
+motif whistle: r:1 g4:3/4 ab4:1/4 eb4:3/2 r:1/2
+motif glint: r:3/2 g5:1/2 r:3/2 db5:1/2
+
+; Entrance. The bass and hollow keys establish the pace on their own.
+bass: @tread | c2:2 g2:1/2 ab2:1/2 g2:1 | @tread | c2:2 db2:1 b1:1 |
+clay: @knock | @knock,t-2 | @knock | db4:1/2 r:1 g3:1/2 r:2 |
+drip: r:4 | @glint | r:4 | r:5/2 ab4:1/2 g4:1 |
+pipe: r:8 | @whistle | f4:1 eb4:1/2 r:1/2 d4:1 r:1 |
+air: r:4 | g3+db4:4 | g3+c4:4 | ab3+d4:2 g3+b3:2 |
+skin: ( t:1 r:2 h:1 | )x2 k:1 r:1 h:1 t:1 | r:2 t:1/2 r:1 h:1/2 |
+
+; A reply from deeper in. The last knock shifts by an eighth on the repeat.
+bass: @tread | c2:2 bb1:1 b1:1 | @tread | c2:3 g2:1 |
+clay: @knock | db4:1/2 r:1 g3:1/2 r:1/2 c4:1/2 r:1 | @knock | eb4:1/2 r:1 g3:1/2 r:2 |
+drip: r:4 | @glint,t-2 | r:5/2 eb5:1/2 g5:1 | r:4 |
+pipe: @whistle | f4:1 eb4:1/2 r:1/2 db4:3/2 r:1/2 | r:1 g4:1/2 bb4:1/2 a4:3/2 r:1/2 | eb4:2 d4:1 r:1 |
+air: g3+c4:4 | f3+db4:4 | g3+eb4:4 | g3+d4:2 g3+c4:2 |
+skin: ( k:1 r:1 h:1/2 r:1 t:1/2 | t:1 r:2 h:1 | )x2
+
+; The floor drops away for a bar. The short pulses climb while the
+; pad holds still, then the triangle walks back down to its low C.
+bass: r:4 | f2:2 c3:1/2 db3:1/2 c3:1 | eb2:2 bb2:1 a2:1 | db2:2 g2:1 b1:1 |
+clay: @knock,t5 | @knock,t5 | @knock,t3 | db4:1/2 r:1 ab3:1/2 r:1 b3:1 |
+drip: @glint,t5 | r:4 | @glint,t3 | r:4 |
+pipe: r:1/2 c4:1/2 f4:1 r:1/2 g4:1/2 ab4:1 | c5:2 r:1 bb4:1 | g4:3/2 r:1/2 f4:1 eb4:1 | db4:2 r:2 |
+air: ab3+eb4:4 | ab3+eb4:4 | g3+d4:4 | ab3+db4:2 g3+d4:2 |
+skin: r:4 | t:1 r:2 h:1 | k:1 r:1 h:1 t:1 | r:2 t:1/2 t:1/2 h:1 |
+
+; Four notes of Home in the pipe, one register down. The last high
+; drop rings through the first bass note when the passage repeats.
+bass: @tread | c2:2 g2:1/2 ab2:1/2 g2:1 | c2:3 bb1:1 | db2:2 b1:1 r:1 |
+clay: @knock | @knock,t-2 | eb4:1/2 r:1 g3:1/2 r:2 | r:4 |
+drip: r:4 | @glint | r:4 | r:7/2 g5:1/2 |
+pipe: vol=0.84 @home,n4,t-14 | eb4:2 r:2 | @whistle | db4:2 r:2 |
+air: g3+c4:4 | g3+db4:4 | g3+eb4:4 | g3+db4:2 r:2 |
+skin: k:1 r:1 h:1 t:1 | t:1 r:2 h:1 | k:1 r:1 h:1/2 r:1 t:1/2 | t:1 r:3 |

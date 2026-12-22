@@ -1,0 +1,8 @@
+in this situration left and right entrances look good, but the bottom one looks unnecesary and bad
+
+state overworld
+seed 1603
+player px 46334,28408 tile 1447,887
+worldgen 31
+frame 1280x960
+taken 2026-12-18 15:55:12

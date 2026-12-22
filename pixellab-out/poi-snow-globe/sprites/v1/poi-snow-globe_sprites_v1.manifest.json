@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-snow-globe_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a giant glass snow globe dome on a wooden base, inside it a tiny village of three little houses and pine trees under falling snow, flat colours, simple bold shape",
+    "image_size": {
+      "width": 192,
+      "height": 160
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAJAAAAAQCAIAAAB2lGE3AAAAc0lEQVR4nO3RrQ2AMAAF4RYWIChEgygDUMGP6ATVbMBSLMRgzPAUecl9+tzFIGrnKPVDvqS+r4/Up3eT+jlNUh+XW+rXvUj9UbLUd1KN3zHMDMPMMMwMw8wwzAzDzDDMDMPMMMwMw8wwzAzDzDDMDMOClw/OJQUU3LKZCgAAAABJRU5ErkJggg==",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "snow-globe.png"
+  ]
+}

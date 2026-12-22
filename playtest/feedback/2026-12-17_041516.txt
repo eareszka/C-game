@@ -1,0 +1,8 @@
+wrong road gen
+
+state overworld
+seed 1755
+player px 52954,44765 tile 1654,1398
+worldgen 27
+frame 1280x960
+taken 2026-12-17 04:15:16

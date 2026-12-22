@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "landmark-vending-machines_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, two drinks vending machines side by side, glowing, standing on dark empty ground, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAKAAAAAQCAIAAAAeZ+MPAAAAe0lEQVR4nO3RsQ1AQABGYSeUGoVErlBdtNfYwBRqM5hAdGIky5jABGb4S3/eV7/uhUKU4yL1Vf9IfUqj1DdvlvruPqQ+npfUD/Us9WFtpX7aN6kvpRq/w2BzDDbHYHMMNsdgcww2x2BzDDbHYHMMNsdgcww2x2BzDC68fe0DCAYWk6F9AAAAAElFTkSuQmCC",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lm-vending-machines.png"
+  ]
+}

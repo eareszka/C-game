@@ -1,0 +1,35 @@
+; Home motif, candidate A: simple, bouncy, slightly odd. F major.
+; The tune's first bar comes back in bar 3 over a borrowed chord (Db).
+bpm 104
+bar 4
+swing 0.6
+echo 230 0.3 0.3
+
+motif home: c5:1/2 c5 a4 d5:1 c5:1/2 r:1
+motif home: bb4:1/2 d5 f5 e5:1 d5:1/2 r:1
+motif home: c5:1/2 c5 ab4 db5:1 c5:1/2 ab4:1
+motif home: bb4:1 g4 c5:2
+
+voice lead  pulse25 vol=0.50 pan=-0.1 echo=0.5
+voice soft  flute   vol=0.30 pan=0.3  echo=0.6
+voice comp  keys    vol=0.26 pan=0.2  echo=0.3 gate=0.6
+voice pad   pad     vol=0.30 echo=0.4
+voice bass  tri     vol=0.36 echo=0.05 gate=0.7
+voice drums drums   vol=0.40 echo=0.15
+
+lead: @home |
+lead: c5:1/2 c5 a4 d5:1 c5:1/2 r:1 | d5:1/2 f5 g5 a5:1 f5:1/2 r:1 |
+lead: db5:1/2 f5 g5 f5:1 db5:1/2 c5:1 | f5:2 r:2 |
+
+; the second time through, a flute answers underneath
+soft: r:16 | a4:2 f4 | bb4:2 d5 | bb4:2 g4 | a4:1 c5 a4 r |
+
+comp: ( r:1/2 a3+c4+e4 )x4 | ( r:1/2 bb3+d4+f4 )x4 | ( r:1/2 ab3+c4+f4 )x4 | ( r:1/2 bb3+e4+g4 )x4 |
+comp: ( r:1/2 a3+c4+e4 )x4 | ( r:1/2 bb3+d4+f4 )x4 | ( r:1/2 bb3+db4+f4 )x4 | ( r:1/2 a3+c4+f4 )x2 ( r:1/2 bb3+c4+e4 )x2 |
+
+pad: f3+c4:4 | f3+bb3 | f3+ab3 | e3+bb3 | f3+c4 | f3+bb3 | f3+bb3 | f3+a3:2 e3+bb3 |
+
+bass: f2:1 c3 f2 a2:1/2 c3 | bb2:1 f2 bb2 d3:1/2 f3 | db3:1 ab2 db3 f3:1/2 db3 | c3:1 g2 c3 bb2:1/2 g2 |
+bass: f2:1 c3 f2 a2:1/2 c3 | bb2:1 f2 bb2 d3:1/2 f3 | bb2:1 f2 db3 bb2:1/2 f2 | f2:1 c3 c2 e2 |
+
+drums: ( k:1/2 h s h k k s h )x7 | k:1/2 h s h k s s:1/4 s s:1/2 |

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1001-vp11-stand-repaint-as-classic-nes-rpg-pixel-art",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAYCAYAAADzoH0MAAAAaUlEQVR4nGNgoBAwYhH7T4peFnTNLW1T8Oo6fHAvw86d6+F8JlI1owMmSjTD/PGfgQjg7h4IZ0O9gAgDdyRJbADZz+iAiYFCwDRqAMNoGDCMhgEDGWGAnJVJNgBdM0kGYNMMEyCpFEYHABoVIFHhUJ6sAAAAAElFTkSuQmCC",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: a thin black iron music stand holding a sheet of music",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "c02a2151-0858-4498-8857-a98919018c17",
+    "generation_id": "9c268013-2da7-4b78-92a3-3035f62b4a24"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp11-stand.png"
+  ]
+}

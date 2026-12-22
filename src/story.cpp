@@ -27,6 +27,11 @@ static_assert(BOSS_SITE_COUNT == STORY_BOSS_COUNT, "Tilemap::boss_sites is one r
 
 static StoryFlags s_flags;
 StoryFlags* story_flags() { return &s_flags; }
+static StoryMarks s_marks;
+StoryMarks* story_marks_state() { return &s_marks; }
+// Told of a boss's site: it goes on the map.
+static void mark_lead(int boss) { int i = story_boss_index(boss); if (i >= 0) s_marks.leads |= (uint16_t)(1u << i); }
+static void mark_village(int v) { if (v >= 0 && v < 15) s_marks.places |= 1u << (2 + v); }
 
 int story_boss_index(int enemy_id) {
     for (int i = 0; i < STORY_BOSS_COUNT; i++)
@@ -168,8 +173,10 @@ static void dir_text(int dx, int dy, const char* what, char* buf, int n) {
     oct = ((oct % 8) + 8) % 8;
     float d = sqrtf((float)dx * dx + (float)dy * dy);
     const char* how_far = d < 150.0f ? "not far" : d < 400.0f ? "far" : "very far";
-    snprintf(buf, n, "%s, %s, %s.", DIR8[oct], how_far, what);
+    if (what) snprintf(buf, n, "%s, %s, %s.", DIR8[oct], how_far, what);
+    else      snprintf(buf, n, "%s, %s", DIR8[oct], how_far);
 }
+void story_dir_short(int dx, int dy, char* buf, int n) { dir_text(dx, dy, nullptr, buf, n); }
 
 void story_lead(const Tilemap* map, int from_tx, int from_ty, int boss, char* buf, int n) {
     int i = story_boss_index(boss);
@@ -235,6 +242,7 @@ static void keeper_line(const StoryWhere& w, char* buf, int n) {
         char sea[96];
         int fx = w.map->wharf_tip.x >= 0 ? w.map->wharf_tip.x : tx, fy = w.map->wharf_tip.x >= 0 ? w.map->wharf_tip.y : ty;
         story_lead(w.map, fx, fy, 49, sea, sizeof(sea));
+        mark_lead(49);
         snprintf(buf, n, "She is ready at the end of the wharf. Out there something sinks boats. %s Go and see what it is.", sea);
     } else {
         snprintf(buf, n, "You came back. Nobody comes back from that. The sea is yours, boy.");
@@ -356,6 +364,23 @@ static void worm_line(const StoryWhere& w, int village, char* buf, int n) {
     }
 }
 
+// ── Boss 30's lead: the walking hill ─────────────────────────────────────────
+
+int story_dajna_village(const Tilemap* map) {
+    const BossSite& s = map->boss_sites[3];
+    if (s.x < 0) return -1;
+    int wv = story_worm_village(map), best = -1;
+    long best_d2 = 0;
+    for (int v = 0; v < map->num_villages; v++) {
+        if (v == wv) continue;
+        int tx, ty;
+        story_village_npc_tile(map, v, &tx, &ty);
+        long dx = wrap_dx(s.x - tx), dy = wrap_dy(s.y - ty), d2 = dx * dx + dy * dy;
+        if (best < 0 || d2 < best_d2) { best = v; best_d2 = d2; }
+    }
+    return best;
+}
+
 // ── People ───────────────────────────────────────────────────────────────────
 
 // Where a person stands: a room (arg = interior id, tx/ty its tile), or every
@@ -404,9 +429,9 @@ static const StoryNpc NPCS[] = {
         "You killed it. Why would you do that. It was meant to be there. Everything is.",
         "What comes is meant to come. It is written. Go home, boy.",
         "Do I know you? The farms? The farms are fine. They have always been fine." } },
-    // The lighthouse keeper, coastal town, room 4 until the lighthouse has one:
+    // The lighthouse keeper, coastal town, in the lighthouse's own room (LIGHTHOUSE_ROOM):
     // the errand (keeper_line) in the first arc, these after
-    { SP_INTERIOR, 4, 1, 12, 8, 49, "LIGHTHOUSE", {
+    { SP_INTERIOR, LIGHTHOUSE_ROOM, 1, 8, 10, 49, "LIGHTHOUSE", {
         "",
         "",
         "You took my boat out and killed it. It was meant to sink us. Everything is meant.",
@@ -476,11 +501,53 @@ bool story_npc_can_ask(const StoryNpcPos& p) {
     return !npc_busy(p);
 }
 
-const char* story_npc_dog_answer(const StoryNpcPos& p) {
+// ── Finding the way: the sailor's marks, the book shop owner's pointer ───────
+
+bool story_bookshop_pick(const Tilemap* map, int* village, int* tx, int* ty) {
+    // The port town and the villages, one of them by the lie of this world
+    // (where its settlements fell), so the same one every time he is asked.
+    int n = map->num_villages + (map->towns[1].x >= 0 ? 1 : 0);
+    if (n <= 0) return false;
+    unsigned h = 2166136261u;
+    for (int v = 0; v < map->num_villages; v++) h = (h ^ (unsigned)(map->villages[v].x * 3001 + map->villages[v].y)) * 16777619u;
+    h = (h ^ (unsigned)(map->towns[1].x * 3001 + map->towns[1].y)) * 16777619u;
+    int k = (int)((h >> 8) % (unsigned)n);
+    if (map->towns[1].x >= 0 && k == n - 1) {
+        *village = -1; *tx = map->towns[1].x + TOWN_W / 2; *ty = map->towns[1].y + TOWN_H / 2;
+    } else {
+        *village = k; *tx = map->villages[k].x + VILLAGE_W / 2; *ty = map->villages[k].y + VILLAGE_H / 2;
+    }
+    return true;
+}
+
+static const StorySailorStep SAILOR_STEPS[STORY_SAILOR_STEPS] = {
+    { "Your dog? Since when do you have a dog? Never seen you with one.",
+      { "Maybe I dreamed it.", "He's real. I'm going to find him.", "Forget it." }, 1 },
+    { "Find him where? There's no dog on this island. I'd have seen it from the water.",
+      { "Then he's across the water.", "Someone here is hiding him.", "I don't know." }, 0 },
+    { "Across the water, on a raft. And what will you do when you run out of people you know?",
+      { "Fight whatever took him.", "Ask everyone I meet.", "Come home." }, 1 },
+};
+static bool sailor_marked() { return (s_marks.places & 1u) != 0 && (s_marks.places & 2u) != 0; }
+bool story_sailor_open(const StoryNpcPos& p) {
+    return p.idx == SAILOR_FISHER_ID && story_npc_can_ask(p) && !sailor_marked();
+}
+const StorySailorStep* story_sailor_step(int k) { return k >= 0 && k < STORY_SAILOR_STEPS ? &SAILOR_STEPS[k] : nullptr; }
+const char* story_sailor_wrong() { return "Hm. Go home, kid."; }
+const char* story_sailor_mark(const Tilemap* map) {
+    // bit 1: he has done it (the port town's own bit, 0, can come from the
+    // book shop's owner too)
+    s_marks.places |= 1u | 2u;
+    for (int v = 0; v < map->num_villages; v++) mark_village(v);
+    return "Stubborn. Fine. Give me that map. Here is the port, where the big boats stop. These are the villages, each by its well. Somebody out there has seen something.";
+}
+
+const char* story_npc_dog_answer(const StoryNpcPos& p, const StoryWhere* w) {
     switch (p.idx) {    // the island's people: he never had a dog
     case BOOKSHOP_CLERK_ID: return "A dog? You've been coming in here since you were small. Never once with a dog.";
     case GRANDMOTHER_ID:    return "A dog, dear? You've never had a dog. Are you feeling alright?";
-    case SAILOR_FISHER_ID:  return "Your dog? Since when do you have a dog? Never seen you with one.";
+    case SAILOR_FISHER_ID:  return sailor_marked() ? "I marked your map. The rest is your legs."
+                                                   : "Your dog? Since when do you have a dog? Never seen you with one.";
     case COURIER_ID:        return "I know every house on this island and who lives in it. No dog at yours. Never was.";
     case GARDENER_ID:       return "A dog would have dug up my plants. I'd remember a dog. You never had one.";
     case FISHER_ID:         return "A dog? You never had a dog. Now hush.";
@@ -490,7 +557,22 @@ const char* story_npc_dog_answer(const StoryNpcPos& p) {
     }
     if (p.idx < 0 || p.idx >= NPC_COUNT) return "A dog? You never had a dog.";
     const StoryNpc& n = NPCS[p.idx];
-    if (n.shop)              return "A dog? In all my years I've never seen you with a dog, boy.";
+    if (n.shop) {
+        // The book shop's owner: and the way to one settlement over the
+        // water, whichever this world gave him, from his own door.
+        int village, tx, ty;
+        if (!w || !w->map || !story_bookshop_pick(w->map, &village, &tx, &ty))
+            return "A dog? In all my years I've never seen you with a dog, boy.";
+        int fx = w->map->towns[0].x + TOWN_W / 2, fy = w->map->towns[0].y + TOWN_H / 2;
+        if (w->door >= 0 && w->door < w->map->num_doors) { fx = w->map->doors[w->door].x; fy = w->map->doors[w->door].y; }
+        char where[96];
+        static char line[320];
+        dir_text(wrap_dx(tx - fx), wrap_dy(ty - fy), "over the water", where, sizeof(where));
+        if (village < 0) s_marks.places |= 1u; else mark_village(village);
+        snprintf(line, sizeof(line), "A dog? In all my years I've never seen you with a dog, boy. If you mean to go looking out there, there are people %s "
+                                     "I sent a crate of books that way once. Never heard back.", where);
+        return line;
+    }
     if (n.skin == 1)         return "A dog? I watch everyone come through town. Never saw you with a dog.";
     if (n.skin == 2)         return "I notice everything around here. I've never noticed a dog with you.";
     // Past the island: dogs are the monsters out there.
@@ -531,7 +613,7 @@ const StoryNpcConversation* story_npc_conversation(const StoryNpcPos& p) {
 const char* story_npc_answer(const StoryNpcPos& p,const StoryWhere& w,const char* choice) {
     const StoryNpcConversation* c=story_npc_conversation(p);
     if(!c||!choice)return nullptr;
-    if(choice==STORY_DOG_ASK)return story_npc_dog_answer(p);
+    if(choice==STORY_DOG_ASK)return story_npc_dog_answer(p,&w);
     if(choice==WHERE_AM_I)return story_where_am_i(p,w);
     if(choice==c->choices[0]) {
         if(is_hermit(p))return poi_hermit_trade(w.player);
@@ -936,6 +1018,7 @@ const char* story_note_take(int idx, const StoryWhere& w) {
     else story_note_world_tile(w.map, idx, &tx, &ty);
     char lead[96];
     story_lead(w.map, tx, ty, p.lead, lead, sizeof(lead));
+    mark_lead(p.lead);
     snprintf(buf, sizeof(buf), "%s %s", p.text, lead);
     return buf;
 }
@@ -957,22 +1040,48 @@ const char* story_npc_line(const StoryNpcPos& pos, const StoryWhere& w) {
     if (st == STORY_ARC1 && p.lead == 49) { keeper_line(w, buf, sizeof(buf)); return buf; }
     // The worm: the sand village nearest it sets the errand; every other
     // village sends the boy there.
+    // The walking hill (30): the village nearest it tells of it, and that
+    // is its whole lead. Every other village sends the boy to whichever of
+    // the two is nearer and still has something to tell.
+    if (pos.village >= 0) mark_village(pos.village);   // he has been here: it is on his map
     if (st == STORY_ARC1 && p.lead == 23 && pos.village >= 0) {
-        int wv = story_worm_village(w.map);
-        if (wv >= 0 && story_beaten(23)) {
-            snprintf(buf, sizeof(buf), "%s", pos.village == wv ? "The sand is still again. The herder's bell can rest with him. Thank you." : p.lines[1]);
+        int wv = story_worm_village(w.map), dv = story_dajna_village(w.map);
+        int fx, fy;
+        story_village_npc_tile(w.map, pos.village, &fx, &fy);
+        if (dv >= 0 && pos.village == dv) {
+            if (story_beaten(30)) { snprintf(buf, sizeof(buf), "The thunder has stopped. The hill is only a hill now. Thank you."); return buf; }
+            char lead[96];
+            story_lead(w.map, fx, fy, 30, lead, sizeof(lead));
+            mark_lead(30);
+            snprintf(buf, sizeof(buf), "There is a hill in the dunes with a stone house on its back. It was not there last year, and it is not where it was last week. "
+                                       "When it walks, it thunders. Go and see what it is. %s", lead);
             return buf;
         }
-        if (wv == pos.village) { worm_line(w, wv, buf, sizeof(buf)); return buf; }
-        if (wv >= 0) {
-            int fx, fy, tx, ty;
-            story_village_npc_tile(w.map, pos.village, &fx, &fy);
-            story_village_npc_tile(w.map, wv, &tx, &ty);
+        if (wv >= 0 && pos.village == wv) {
+            if (story_beaten(23)) snprintf(buf, sizeof(buf), "The sand is still again. The herder's bell can rest with him. Thank you.");
+            else worm_line(w, wv, buf, sizeof(buf));
+            return buf;
+        }
+        // A rumour: the nearer of the two villages with a beast still standing.
+        int to = -1; long to_d2 = 0;
+        for (int v : { wv, dv }) {
+            if (v < 0 || story_beaten(v == wv ? 23 : 30)) continue;
+            int tx, ty;
+            story_village_npc_tile(w.map, v, &tx, &ty);
+            long dx = wrap_dx(tx - fx), dy = wrap_dy(ty - fy), d2 = dx * dx + dy * dy;
+            if (to < 0 || d2 < to_d2) { to = v; to_d2 = d2; }
+        }
+        if (to >= 0) {
+            int tx, ty;
+            story_village_npc_tile(w.map, to, &tx, &ty);
             char where[96];
             dir_text(wrap_dx(tx - fx), wrap_dy(ty - fy), "by their well", where, sizeof(where));
-            snprintf(buf, sizeof(buf), "Something under the sand has been taking goats. Not ours: the sand village's. Ask there, %s", where);
+            mark_village(to);
+            snprintf(buf, sizeof(buf), to == wv ? "Something under the sand has been taking goats. Not ours: the sand village's. Ask there, %s"
+                                                : "The traders say a hill got up and walked, out in the dunes. Not near us. Ask the village that can see it, %s", where);
             return buf;
         }
+        if (wv >= 0 || dv >= 0) { snprintf(buf, sizeof(buf), "%s", p.lines[1]); return buf; }
     }
     if (st == STORY_ARC1) {
         if (p.lead >= 0 && !story_beaten(p.lead)) {
@@ -983,6 +1092,7 @@ const char* story_npc_line(const StoryNpcPos& pos, const StoryWhere& w) {
             else if (w.door >= 0 && w.door < w.map->num_doors) { tx = w.map->doors[w.door].x; ty = w.map->doors[w.door].y; }
             char lead[96];
             story_lead(w.map, tx, ty, p.lead, lead, sizeof(lead));
+            mark_lead(p.lead);
             snprintf(buf, sizeof(buf), "%s %s", p.lines[0], lead);
         } else
             snprintf(buf, sizeof(buf), "%s", p.lines[p.lead >= 0 ? 1 : 0]);
@@ -1004,11 +1114,52 @@ const char* story_npc_line(const StoryNpcPos& pos, const StoryWhere& w) {
             else if (w.door >= 0 && w.door < w.map->num_doors) { tx = w.map->doors[w.door].x; ty = w.map->doors[w.door].y; }
             char where[96];
             story_lead(w.map, tx, ty, STORY_BOSSES[STORY_TIER1 + k], where, sizeof(where));
+            mark_lead(STORY_BOSSES[STORY_TIER1 + k]);
             size_t len = strlen(buf);
             snprintf(buf + len, sizeof(buf) - len, " It is written that %s waits for you. %s", EPITHET[k], where);
         }
     }
     return buf;
+}
+
+// ── The marks on the map ─────────────────────────────────────────────────────
+
+int story_marks(const Tilemap* map, const Player* player, MapMark out[], int max) {
+    int n = 0;
+    auto add = [&](int tx, int ty, int kind, const char* name) {
+        if (n < max && tx >= 0) out[n++] = { tx, ty, (uint8_t)kind, name };
+    };
+    if ((s_marks.places & 1u) && map->towns[1].x >= 0)
+        add(map->towns[1].x + TOWN_W / 2, map->towns[1].y + TOWN_H / 2, MARK_TOWN, "PORT TOWN");
+    for (int v = 0; v < map->num_villages && v < 15; v++)
+        if (s_marks.places & (1u << (2 + v)))
+            add(map->villages[v].x + VILLAGE_W / 2, map->villages[v].y + VILLAGE_H / 2, MARK_VILLAGE, "VILLAGE");
+    // The errands' own places, while each step is the one to do.
+    if (story_stage() == STORY_ARC1) {
+        if ((s_flags.quest & STORY_Q_SAIL_TOLD) && player && player->sail <= 0)
+            if (int t = story_quest_tree(map); t >= 0)
+                add(map->dungeon_entrances[t].x, map->dungeon_entrances[t].y, MARK_LEAD, "THE BAT'S TREE");
+        uint8_t q = s_flags.worm;
+        if (!story_beaten(23)) {
+            int tx, ty;
+            if ((q & STORY_W_ASKED) && !(q & STORY_W_GLANDS)) {
+                if (int d = story_worm_den(map); d >= 0)
+                    add(map->dungeon_entrances[d].x, map->dungeon_entrances[d].y, MARK_LEAD, "THE ASPS' NEST");
+            } else if ((q & STORY_W_GLANDS) && !(q & STORY_W_CLUE3)) {
+                int k = !(q & STORY_W_CLUE1) ? 0 : !(q & STORY_W_CLUE2) ? 1 : 2;
+                if (story_worm_clue_tile(map, k, &tx, &ty)) add(tx, ty, MARK_LEAD, "THE HERDER'S TRAIL");
+            } else if (q & STORY_W_BELL) {
+                add(map->boss_sites[1].x, map->boss_sites[1].y, MARK_LEAD, "THE SOFT SAND");
+            }
+        }
+    }
+    // The beasts he has been told of, each until it falls.
+    static const char* const LEAD_NAME[STORY_BOSS_COUNT] = {
+        "THE FARMS", nullptr, "THE SEA", "THE WALKING HILL", "THE ONE THAT STARES", "THE HAND", "THE RIVER SNAKE", nullptr, nullptr };
+    for (int i = 0; i < STORY_BOSS_COUNT; i++)
+        if (LEAD_NAME[i] && (s_marks.leads & (1u << i)) && story_site_active(map, i))
+            add(map->boss_sites[i].x, map->boss_sites[i].y, MARK_LEAD, LEAD_NAME[i]);
+    return n;
 }
 
 // ── Debug: the dialogue list ─────────────────────────────────────────────────
@@ -1018,7 +1169,12 @@ const char* story_npc_line(const StoryNpcPos& pos, const StoryWhere& w) {
 // beaten, 2 the turn, 3 the descent, 4 amnesia), the keeper's errand at step
 // b (in place of his stage 0), the worm's errand at step b (the villager's
 // stage 0: the sand village's steps, then another village's rumour), or note a.
-enum { DLG_PERSON, DLG_ERRAND, DLG_WORM, DLG_NOTE };
+// DLG_WAY: finding the way (b: 0 the walking hill's lead, 1 it beaten, 2 its
+// rumour from another village, 3-5 the sailor's questions, 6 a wrong answer,
+// 7 he marks the map, 8 asked again after, 9 the book shop's owner).
+enum { DLG_PERSON, DLG_ERRAND, DLG_WORM, DLG_NOTE, DLG_WAY };
+static const char* const DLG_WAY_NAME[10] = { "HILL LEAD", "HILL BEATEN", "HILL RUMOUR", "SAILOR ASKS 1", "SAILOR ASKS 2", "SAILOR ASKS 3",
+                                              "SAILOR WRONG", "SAILOR MARKS", "SAILOR AFTER", "BOOK SHOP DOG" };
 struct DlgCase { int kind, a, b; };
 static const char* const DLG_STAGE[5]   = { "ARC1", "ARC1 DONE", "TURN", "DESCENT", "AMNESIA" };
 static const char* const DLG_STEP[4]    = { "BRING WOOD", "WOOD ENOUGH", "THE SAIL", "BOAT READY" };
@@ -1036,6 +1192,7 @@ static int dlg_cases(DlgCase out[DLG_MAX]) {
         }
     }
     for (int i = 0; i < NOTE_COUNT + STORY_WORM_CLUES; i++) add(DLG_NOTE, i, 0);
+    for (int b = 0; b < 10; b++) add(DLG_WAY, 0, b);
     return n;
 }
 static DlgCase s_dlg[DLG_MAX];
@@ -1052,9 +1209,36 @@ const char* story_dialogue(int i, const StoryWhere& w, const char** label, bool*
     // put back after: taking the keeper's wood, a villager marking the first
     // village and a note's taken bit all undo
     StoryFlags keep_flags  = s_flags;
+    StoryMarks keep_marks  = s_marks;
     Player     keep_player = *w.player;
     const char* text;
-    if (c.kind == DLG_NOTE) {
+    if (c.kind == DLG_WAY) {
+        snprintf(lbl, sizeof(lbl), "%s", DLG_WAY_NAME[c.b]);
+        story_set_stage(STORY_ARC1);
+        s_flags.worm = 0;
+        int villager = 0;
+        while (villager < NPC_COUNT && NPCS[villager].place != SP_VILLAGE) villager++;
+        int wv = story_worm_village(w.map), dv = story_dajna_village(w.map);
+        if (c.b <= 2) {
+            int v = dv;
+            if (c.b == 1) story_mark_beaten(30);
+            if (c.b == 2) {   // a third village, the worm fallen: the hill is what is left to tell of
+                story_mark_beaten(23);
+                for (v = 0; v < w.map->num_villages && (v == wv || v == dv); v++) {}
+                if (v >= w.map->num_villages) v = -1;
+            }
+            StoryNpcPos pos = { villager, 0.0f, 0.0f, v };
+            text = v >= 0 && dv >= 0 ? story_npc_line(pos, w) : "(this world has no village for it)";
+        } else if (c.b <= 5) text = SAILOR_STEPS[c.b - 3].prompt;
+        else if (c.b == 6)   text = story_sailor_wrong();
+        else if (c.b == 7)   text = story_sailor_mark(w.map);
+        else if (c.b == 8) { story_sailor_mark(w.map); text = story_npc_dog_answer({ SAILOR_FISHER_ID, 0.0f, 0.0f, -1 }, &w); }
+        else {
+            int keeper = 0;
+            while (keeper < NPC_COUNT && !NPCS[keeper].shop) keeper++;
+            text = story_npc_dog_answer({ keeper, 0.0f, 0.0f, -1 }, &w);
+        }
+    } else if (c.kind == DLG_NOTE) {
         if (c.a < NOTE_COUNT) { snprintf(lbl, sizeof(lbl), "NOTE %d", c.a); *strike = NOTES[c.a].strike; }
         else snprintf(lbl, sizeof(lbl), "WORM CLUE %d", c.a - NOTE_COUNT + 1);
         text = story_note_take(c.a, w);
@@ -1085,6 +1269,7 @@ const char* story_dialogue(int i, const StoryWhere& w, const char** label, bool*
         text = p.place == SP_DEBUG ? p.lines[0] : story_npc_line(pos, w);
     }
     s_flags     = keep_flags;
+    s_marks     = keep_marks;
     *w.player   = keep_player;
     return text;
 }

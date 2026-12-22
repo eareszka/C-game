@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0946-nes-8-bit-mother-game-style-simple-flat-colors-b-3",
+  "provider": "pixellab",
+  "route": "create-image-pixen",
+  "arguments": {
+    "description": "NES 8-bit Mother game style, simple flat colors, black outline, a small iron oil lantern hanging from a hook, glowing yellow, front view",
+    "image_size": {
+      "width": 16,
+      "height": 16
+    },
+    "outline": "single color black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "ba-lantern.png"
+  ]
+}

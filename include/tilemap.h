@@ -12,7 +12,7 @@
 // The world a seed grows. Bump it whenever generation changes what a seed
 // grows: a save names the version it was played in, and one from another is
 // refused (save.cpp), since its dungeons, landmarks and ground have moved.
-enum { WORLDGEN_VERSION = 20 };   // 3: the props (2026-10-26); 4: the snow's props (2026-10-27); 5: the wasteland overhaul, void pools and volcanoes (2026-10-27); 6: its stage 2, walls, mazes, the gate, rubble; 7: wasteland rivers are void; 8: their change cut across the river; 9: the wasteland's roster filled out, its remains; 10: town 2 (Xuelin) on the snow's edge; 11: trails from the roads to some dungeons, the wasteland's trail network gone; 12: trails reach further, branching; 13: small graveyards trailed, spurs to camps, farms and old trails; 14: trails without rings, folds or fat stretches; 15: barns in four farmsteads in five, eight designs kept apart; 16: barns in half the farmsteads, farm spurs to the barn door only; 17: a third of the farmsteads, a third of those with a lane, trails one even width; 18: trails wind more (drawn as half-size roads); 19: trails wind as much as roads; 20: the unique places (2026-12-13)
+enum { WORLDGEN_VERSION = 39 };   // 3: the props (2026-10-26); 4: the snow's props (2026-10-27); 5: the wasteland overhaul, void pools and volcanoes (2026-10-27); 6: its stage 2, walls, mazes, the gate, rubble; 7: wasteland rivers are void; 8: their change cut across the river; 9: the wasteland's roster filled out, its remains; 10: town 2 (Xuelin) on the snow's edge; 11: trails from the roads to some dungeons, the wasteland's trail network gone; 12: trails reach further, branching; 13: small graveyards trailed, spurs to camps, farms and old trails; 14: trails without rings, folds or fat stretches; 15: barns in four farmsteads in five, eight designs kept apart; 16: barns in half the farmsteads, farm spurs to the barn door only; 17: a third of the farmsteads, a third of those with a lane, trails one even width; 18: trails wind more (drawn as half-size roads); 19: trails wind as much as roads; 20: the unique places (2026-12-13); 21: their batch 2, and only where a walker can reach (2026-12-15); 22: roads and trails curve gently, no ruled straights (2026-12-15); 23: trails are roads (2026-12-16); 24: roads laid in straight and 45-degree pieces (2026-12-16); 25: one country-road network (2026-12-16); 26: pieces dodge obstacles, lanes take small props (2026-12-16); 27: lanes laid as designed dead ends (2026-12-16); 28: no lumpy lanes, roads come to doors and gates by a designed approach (2026-12-17); 29: graveyard yards and pyramid courts paved as road (2026-12-17); 30: the road runs on into a yard's gate (2026-12-17); 31: yards have one to three gates, roads leave them in the yard's projection (2026-12-17); 32: pyramids without courts, yard gates as country roads, redundant gates shut, seamless side gates (2026-12-18); 33: yards on level ground, floors follow the shore, shut gates' roads taken up, east gate seam (2026-12-18); 34: one gate per yard, on the side its road comes from, the road a branch to it; a yard no road reaches gets a bare opening (2026-12-18); 35: yards have no court, the road ends in the gate, gravestones inside, the fence closed and moved in round what it cannot stand on (2026-12-19); 36: sixty landmark designs, the same one not again within 300 tiles (2026-12-20); 37: a road ring round the starting island, joined to the network (2026-12-21); 38: villages capped per room pool, their doors dealt rooms of their own (2026-12-21); 39: barns' doors open their rooms (2026-12-21)
 
 // The shape of the world. Two opposite edges are hard borders -- the ocean and
 // the mountain edge across from it -- and the other two are joined: walk off
@@ -238,6 +238,10 @@ typedef struct {
     // exterior of some archetypes depends on where they stand — an oasis in
     // snow is not dressed like one in sand.
     int biome;
+    // A large graveyard's or catacombs' gates, which of its walls are open
+    // and have a road out (tilemap.cpp, yard_gate: 1 south, 2 west, 4 east,
+    // 8 the south open with no road). 0 on everything else.
+    int yard_gates;
 } DungeonEntrance;
 
 // The two dungeons of the starting island, the cave and the small graveyard.
@@ -254,7 +258,7 @@ typedef struct {
     int index;   // which of the hand-crafted towns this is
 } TownPlacement;
 
-#define MAX_INTERIOR_DOORS 128
+#define MAX_INTERIOR_DOORS 1024   // towns, villages, places, and every barn (about 330 a world, 2026-12-21)
 
 typedef struct {
     int x, y;        // world tile of the door's left tile (bottom row of the building sprite)
@@ -298,6 +302,7 @@ enum RouteKind { ROUTE_NONE = 0, ROUTE_TRAIL = 1, ROUTE_ROAD = 2 };
 // and whether more than one edge did.
 const uint16_t* tilemap_debug_route_owner();
 const uint8_t*  tilemap_debug_route_multi();
+const uint8_t*  tilemap_debug_old_stroke();   // PIECE_TRACE: tiles laid by the old stroke, and why
 
 // A landmark: a small place out in the country with one cache to strike open
 // (src/landmarks.inc, tilemap.cpp "Landmarks"; the user, 2026-10-13: "we need
@@ -471,14 +476,34 @@ uint8_t* tilemap_landmarks_opened(void);
 // The landmark whose cache was struck open since this was last asked, or -1.
 int tilemap_take_opened_landmark(void);
 
+// A place marked on the player's map (the story's: story_marks): its tile,
+// what it is, and its name for the list beside the map.
+enum { MARK_TOWN, MARK_VILLAGE, MARK_LEAD };
+struct MapMark { int tx, ty; uint8_t kind; const char* name; };
+// marks: drawn on the spot inside the window, as an arrow on the frame toward
+// one outside it. A settlement already walked to is drawn dim.
 void minimap_draw_local(const Tilemap* map, SDL_Renderer* renderer,
                         int screen_w, int screen_h, float player_x, float player_y,
                         int px,
-                        const uint8_t explored[EXPLORE_H][EXPLORE_W]);
-// The whole world at once (test mode).
+                        const uint8_t explored[EXPLORE_H][EXPLORE_W],
+                        const MapMark* marks = nullptr, int num_marks = 0);
+// The player's map at its widest: the whole world, 8 tiles a pixel, black
+// where they have not been, with the marks and the player on it.
+void minimap_draw_world(const Tilemap* map, SDL_Renderer* renderer,
+                        int screen_w, int screen_h, float player_x, float player_y,
+                        const uint8_t explored[EXPLORE_H][EXPLORE_W],
+                        const MapMark* marks, int num_marks);
+// A mark's colour (the key under the map uses the same).
+SDL_Color minimap_mark_color(int kind);
+// The whole world at once (test mode): every kind of thing laid on it, a layer each, the
+// bits of `layers` saying which are shown (keys 1-8 in main.cpp). seed: the world's, which
+// keys the cached ground picture.
+enum { MAP_LAYER_TOWN, MAP_LAYER_CASTLE, MAP_LAYER_VILLAGE, MAP_LAYER_BOSS, MAP_LAYER_DUNGEON,
+       MAP_LAYER_LANDMARK, MAP_LAYER_POI, MAP_LAYER_PROPS, MAP_LAYER_COUNT };
 void minimap_draw(const Tilemap* map, SDL_Renderer* renderer,
                   int screen_w, int screen_h,
-                  float player_x, float player_y);
+                  float player_x, float player_y,
+                  unsigned seed, unsigned layers);
 
 bool tilemap_is_walkable(const Tilemap* map, int tile_x, int tile_y);
 // TileSolidFn-compatible wrapper: returns true if pixel (px,py) is on a non-walkable tile.
@@ -544,6 +569,16 @@ int   wrap_y(int y);
 bool  in_world(int* x, int* y);
 // Which village's footprint tile (x, y) lies in, or -1 (src/tilemap.cpp).
 int   village_at(const Tilemap* map, int x, int y);
+// A village's room pool (src/village_rooms.inc): its doors open rooms of that
+// pool only, no room twice in a world. Plains and forest share the grass set's
+// houses but not their rooms. VILLAGE_CAP: the most villages a world has of each.
+enum VillagePool { VP_PLAINS, VP_MEADOW, VP_FOREST, VP_SAND, VP_SNOW, VP_WASTE, VP_COUNT };
+extern const int VILLAGE_CAP[VP_COUNT];
+int   village_pool(const VillagePlacement* v);
+const char* village_pool_name(int pool);
+// How many rooms the pool is to have (VILLAGE_CAP x its most doors) and how many it has.
+int   village_pool_target(int pool);
+int   village_pool_rooms(int pool);
 int   wrap_dx(int dx);
 int   wrap_dy(int dy);
 float wrap_dpx(float dx);     // the same, in pixels

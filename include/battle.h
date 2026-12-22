@@ -165,7 +165,16 @@ enum BattlePhase {
     BATTLE_PHASE_VICTORY,
     BATTLE_PHASE_DEFEAT,
     BATTLE_PHASE_TRIAL_END,  // a difficulty trial's time is up: the rating card
+    BATTLE_PHASE_ESCAPED,    // no winner: the Escape Charm used, or the clock ran out and it got away
 };
+
+// Every fight has a clock, like a Touhou time-out: when it runs out the enemy
+// gets away -- nothing is won, it stays where it was, and a share of the gold
+// is dropped (ESCAPE_GOLD_DIV). The Escape Charm ends a fight the same way.
+// Not the intro's fight, nor a trial. BATTLE_TIME_LIMIT=secs overrides the
+// clock in test mode.
+static const float BATTLE_TIME_LIMIT = 180.0f;
+static const int   ESCAPE_GOLD_DIV   = 4;     // a quarter of the gold, rounded down
 
 // ── Difficulty trial ──────────────────────────────────────────────────────────
 
@@ -290,6 +299,7 @@ public:
     bool  hud_poisoned() const { return _trial ? _trial_poisoned : _player_ref->poisoned != 0; }
     // Test mode only: the keys that cheat (R: drop the enemy to its next stage).
     static inline bool debug_keys = false;
+    static inline bool real_gear = false;  // --raft: test keys, but fights use the save's arsenal, not the tier knife
     float hud_swap_t()   const { return _swap_t; }    // seconds since the weapon was swapped
     void  sync_weapon();                               // after the TAB menu: fire as the equipped weapon
     // EXP earned this fight so far, not yet paid: the top bar adds it to the
@@ -307,7 +317,16 @@ public:
     void  set_intro();
     bool  is_intro() const { return _intro; }
     int   hud_hit_bars() const { return _hit_bars; }  // how many bars that hit took
-    const Enemy* hud_enemy() const { return _phase == BATTLE_PHASE_VICTORY || _phase == BATTLE_PHASE_TRIAL_END ? nullptr : _enemy; }
+    const Enemy* hud_enemy() const { return _gone() ? nullptr : _enemy; }
+    // The Escape Charm, used from the TAB menu mid-fight: the fight ends with
+    // no winner. False when it can't (not fighting, the intro, a trial).
+    bool  request_escape();
+    bool  can_escape() const { return _phase == BATTLE_PHASE_FIGHTING && !_intro && !_trial; }
+    // Ended by the charm (not the clock): a dungeon puts the player back
+    // inside its entrance.
+    // Seconds left on the clock while fighting; -1 with no clock (the intro, a trial).
+    float hud_time_left() const { return _time_limit > 0.0f && _phase == BATTLE_PHASE_FIGHTING ? (_fight_t < _time_limit ? _time_limit - _fight_t : 0.0f) : -1.0f; }
+    bool  escaped_by_charm() const { return _phase == BATTLE_PHASE_ESCAPED && !_timed_out; }
     float player_y() const { return _bp.y; }
     // A textbox goes near the top, where it covers least of the dodging --
     // unless the player is up there, when it mirrors to the bottom.
@@ -326,6 +345,11 @@ public:
 
 private:
     BattlePhase  _phase;
+    // The enemy is out of the fight: beaten, a trial's end, or got away.
+    bool         _gone() const { return _phase == BATTLE_PHASE_VICTORY || _phase == BATTLE_PHASE_TRIAL_END || _phase == BATTLE_PHASE_ESCAPED; }
+    float        _time_limit = BATTLE_TIME_LIMIT; // 0: no clock (the intro, a trial)
+    bool         _timed_out  = false;             // ESCAPED by the clock, not the charm
+    void         _escape(bool timed_out);
     BattlePlayer _bp;
     Enemy*       _enemy;
     Player*      _player_ref;

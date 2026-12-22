@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1109-vf11-fern-repaint-this-exact-drawing-as-nes-8-bi",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 388 characters>",
+      "format": "png"
+    },
+    "description": "<elided 381 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "70e9bcb5-eaeb-42f7-a0bd-6292f8d849cd",
+    "generation_id": "da083c1d-5b15-4855-8681-130bbca88e99"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vf11-fern.png"
+  ]
+}

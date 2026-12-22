@@ -1,0 +1,55 @@
+; Home motif, candidate D: written after the user's two references, with its own
+; tune and chords. F major.
+;   Main reference ("Self Portrait"): a steady pulse near 125, hope and despair
+;   at once, a bass that keeps stepping down, a quiet start that then opens up.
+;   Second ("Pigs on the Wing 1"): the bare two-chord strum it opens on -- home.
+; The bass walks down eight bars, Bb A G F Eb D Db C; Eb and Db are borrowed.
+bpm 124
+bar 4
+loop 5
+echo 242 0.38 0.38
+
+motif home: d5:1 f5:1/2 a5:3/2 g5:1 | g5:1/2 e5:5/2 c5:1 | d5:1 f5:1/2 bb5:3/2 a5:1 | f5:1/2 c5:5/2 a4:1
+motif home_ask:    bb4:1 d5:1/2 g5:3/2 f5:1 | d5:3 bb4:1 | c5:1 ab4:1/2 f5:3/2 eb5:1 | f5:2 e5
+motif home_answer: bb4:1 d5:1/2 g5:3/2 f5:1 | e5:1 g5:1/2 bb5:3/2 a5:1 | ab5:1 f5:1/2 c5:3/2 eb5:1 | f5:3 r:1
+
+voice strum pluck   vol=0.34 pan=-0.25 echo=0.4
+voice piano keys    vol=0.44 pan=0.05  echo=0.5
+voice lead  pulse25 vol=0.40 pan=-0.05 echo=0.55
+voice arp   pulse12 vol=0.12 pan=0.4   echo=0.6 gate=0.5
+voice pad   strings vol=0.30 echo=0.4
+voice bass  tri     vol=0.36 echo=0.05 gate=0.8
+voice vox   vox     vol=0.26 pan=0.3   echo=0.5
+voice drums drums   vol=0.36 echo=0.12
+
+; bars 1-4: the strum alone, then eight bars of the tune, then eight fuller
+strum: ( a3+c4+f4:1 a3+c4+f4:1/2 a3+c4+f4:1 a3+c4+f4:1/2 a3+c4+f4:1 | bb3+d4+f4:1 bb3+d4+f4:1/2 bb3+d4+f4:1 bb3+d4+f4:1/2 a3+c4+f4:1 | )x2
+strum: r:32 |
+strum: bb3+d4+f4:3/2 bb3+d4+a4:3/2 bb3+d4+f4:1 | a3+c4+g4:3/2 a3+c4+e4:3/2 a3+c4+g4:1 | bb3+d4+g4:3/2 bb3+d4+f4:3/2 bb3+d4+g4:1 | a3+c4+f4:3/2 a3+c4+f4:3/2 a3+c4+f4:1 |
+strum: bb3+d4+g4:3/2 bb3+d4+f4:3/2 bb3+d4+g4:1 | bb3+e4+g4:3/2 bb3+e4+g4:3/2 bb3+e4+g4:1 | ab3+c4+f4:3/2 ab3+c4+f4:3/2 ab3+c4+f4:1 | a3+c4+f4:3/2 a3+c4+f4:3/2 a3+c4+f4:1 |
+
+; the piano has the tune first; the pulse takes it over, the piano an octave under
+piano: r:16 | @home | @home_ask | @home,t-12 | @home_answer,t-12 |
+lead:  r:48 | @home | @home_answer |
+
+arp: r:16 |
+arp: ( bb4:1/2 f4 d5 f4 )x2 | ( a4:1/2 e4 c5 e4 )x2 | ( g4:1/2 d4 bb4 d4 )x2 | ( a4:1/2 f4 c5 f4 )x2 |
+arp: ( g4:1/2 eb4 bb4 eb4 )x2 | ( f4:1/2 d4 bb4 d4 )x2 | ( ab4:1/2 f4 c5 f4 )x2 | ( g4:1/2 f4 c5 f4 )x1 ( g4:1/2 e4 c5 e4 )x1 |
+arp: ( bb4:1/2 f4 d5 f4 )x2 | ( a4:1/2 e4 c5 e4 )x2 | ( g4:1/2 d4 bb4 d4 )x2 | ( a4:1/2 f4 c5 f4 )x2 |
+arp: ( g4:1/2 d4 bb4 d4 )x2 | ( g4:1/2 e4 c5 e4 )x2 | ( ab4:1/2 f4 c5 f4 )x2 | ( a4:1/2 f4 c5 f4 )x2 |
+
+pad: r:16 |
+pad: vol=0.6 f3+d4:4 | e3+c4 | f3+bb3 | f3+a3 | eb3+bb3 | f3+bb3 | f3+ab3 | f3+bb3:2 e3+bb3 |
+pad: f3+a3+d4:4 | e3+g3+c4 | f3+bb3+d4 | f3+a3+c4 | f3+bb3+d4 | e3+bb3+c4 | f3+ab3+c4 | f3+a3+c4 |
+
+bass: r:16 |
+bass: bb2:3 bb2:1 | a2:3 a2:1 | g2:3 g2:1 | f2:3 f2:1 | eb2:3 eb2:1 | d2:3 d2:1 | db2:3 db2:1 | c2:3 c2:1 |
+bass: bb2:3/2 bb2:1/2 f2:1 bb2 | a2:3/2 a2:1/2 e2:1 a2 | g2:3/2 g2:1/2 d3:1 g2 | f2:3/2 f2:1/2 c3:1 f2 |
+bass: g2:3/2 g2:1/2 d3:1 g2 | c3:3/2 c3:1/2 g2:1 c3 | db3:3/2 db3:1/2 ab2:1 db3 | f2:3/2 f2:1/2 c3:1 f2 |
+
+; the chopped "ah", answering in the gaps of the second eight
+vox: r:48 | r:4 | r:5/2 g4:1/4 g4 c5:1/2 g4 | r:4 | r:5/2 f4:1/4 f4 a4:1/2 c5 |
+vox: r:4 | r:4 | r:5/2 f4:1/4 f4 ab4:1/2 f4 | r:3/2 c5:1/4 c5 a4:1/2 f4:1/4 f4 f4:1/2 r |
+
+drums: r:16 | ( vol=0.7 k:1 h k h )x7 | vol=0.8 k:1 h s:1/2 s s s:1/4 s |
+drums: ( vol=1 k:1/2 h s h k k s h )x7 | k:1/2 h s h k o:1 h:1/2 |

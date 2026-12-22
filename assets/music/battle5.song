@@ -1,0 +1,119 @@
+; Battle 5. Elite tier. The same two riffs, note for note, one at a time.
+; What they now share: one key (KXRVD sits a tone lower, on Kerosene's Ab), one
+; gallop in the guitars, one drum groove, and one closing lick (KXRVD's last two
+; beats), so every section is 9 bars and ends the same way.
+bpm 130
+bar 2
+loop 10
+echo 115 0.17 0.17
+gain 0.80
+
+; The 8-bit half of "Pokey Means Business!": square waves in two parts over a
+; square bass. Its band half: dark fuzz guitars and a growling bass.
+voice lead pulse50 vol=0.46 pan=-0.08 gate=0.90 echo=0.18
+voice chip pulse50 vol=0.34 pan=0.10  gate=0.86 echo=0.18
+voice root pulse50 vol=0.49 pan=0     gate=0.80 echo=0.06
+voice bass growl   vol=0.50 gate=0.94 glide=28 echo=0.02
+voice solo fuzz    vol=0.78 pan=0.04  gate=0.97 echo=0.22
+voice left fuzz5   vol=0.40 pan=-0.30 gate=0.72 echo=0.06
+voice right fuzz5  vol=0.40 pan=0.30  gate=0.72 echo=0.06 detune=-6
+voice kit  drums   vol=0.74 echo=0.06
+
+; Kerosene, untouched.
+motif hook: db4:1/2 gb4:1 b4:1/2 bb4 b4 bb4 ab4 | bb4:1/2 eb5:1 b4:1/2 b4 bb4:1 ab4:1/2
+motif turn: f4:1/2 d4 f4 ab4 d4:1/2 f4 bb4 ab4 | eb4:1/2 gb4:1 a4:1/2 gb4 eb4 gb4 eb4
+motif theme: @hook | @turn
+motif crest: ab4:1 gb4:1/2 bb4 bb4:1/2 ab4 db5:1 | bb4:1/2 eb5:1 b4:1/2 bb4:3/2 ab4:1/2
+motif fall: db5:3 eb5:1 | gb4:2 g4:1 gb4:1
+motif refrain: @crest | @fall
+motif pulse: ab2:3/4 ab2 ab2 ab2 ab2:1
+motif low: @pulse,t-12 | @pulse,t-5 | @pulse,t-10 | @pulse,t-9
+
+; KXRVD, untouched.
+motif a: c5:2 | r:1/2 g4 e5:1/4 b4 g4:1/2
+motif b: eb5:7/4 r:1/4 | r:1/2 f5 g5:1/4 f5 eb5:1/2
+motif c: c5:2 | r:1/2 g4 e5:1/4 g4 bb4:1/2
+motif d: g4:1 g4:1/2 g4 | g5:1/4 r gb5 r f5 r eb5:1/2
+motif e: gb4:1/4 g4 eb5 f5 r f5 eb5:1/2
+motif line: @a | @b | @c | @d | @e
+motif sub: bb1:2 | bb1:1 c2:1/4 eb2 f2:1/2 | db2:2 | db2:3/4 d2:1/4 eb2:1 | bb1:2 | bb1:3/2 a1:1/4 ab1 | f1:1 f1 | bb1:3/2 ab1:1/2 | bb1:1/2 ab1:3/4 f1:3/4
+
+; The shared parts: the closing lick, the gallop, the turn home, the groove.
+motif tail: @e,t-2
+motif cut: ab2:1/2 ab2:1/4 ab2:1/2 ab2:1/4 ab2:1/2 r:1/2 ab2:1/2 ab2:1/4 ab2:1/2 ab2:1/4
+motif cut2: ab2:1/2 ab2:1/4 ab2:1/2 ab2:1/4 ab2:1/2
+motif home: ab2:1/2 gb2:3/4 eb2:3/4
+motif palm: @cut | @cut,t-5 | @cut,t2 | @cut,t3 | @home
+motif palmk: @cut | @cut,t3 | @cut | @cut2,t-5 | @cut2 | @home
+
+; Bars 1-9, once: KXRVD alone on the square waves. It eases in: the tune starts
+; on its own and very soft, then the bass, the second voice and the hats slip in
+; under it. Everything is in by 3.7 s, and the tune never stops.
+lead: vol=0.22 bb4:2 | vol=0.36 r:1/2 f4 d5:1/4 a4 f4:1/2 | vol=0.52 db5:7/4 r:1/4 | vol=0.66 r:1/2 eb5 f5:1/4 eb5 db5:1/2 | vol=0.80 @c,t-2 | @d,t-2 | @e,t-2 |
+chip: r:4 | vol=0.24 ab4:7/4 r:1/4 | vol=0.42 r:1/2 bb4 c5:1/4 bb4 ab4:1/2 | vol=0.62 @c,t-7 | @d,t-7 | @e,t-7 |
+root: vol=0.10 @cut2 | vol=0.18 r:1/2 ab2:1/2 ab2:1/4 ab2:1/2 ab2:1/4 | vol=0.28 @cut2,t3 | vol=0.40 r:1/2 b2:1/2 b2:1/4 b2:1/2 b2:1/4 | vol=0.55 @cut | @cut2,t-5 | @cut2 | @home |
+bass: r:18 |
+solo: r:18 |
+left: r:18 |
+right: r:18 |
+kit: r:4 | vol=0.45 h:1/4 h o:1/2 h:1/4 h o:1/2 | vol=0.75 h:1/4 h o:1/2 h:1/4 h o:1/2 | vol=1.1 h:1/4 h o:1/2 h:1/4 h o:1/2 | vol=1.35 h:1/4 h o:1/2 h:1/4 h o:1/2 | vol=1.5 h:1/4 h o:1/2 h:1/4 h o:1/2 | vol=1.5 h:1/4 h o:1/2 h:1/4 h o:1/2 | vol=0.6 t:1/4 t t t vol=0.9 s s r:1/2 |
+
+; 10-18: the guitar takes KXRVD.
+lead: r:18 |
+chip: r:18 |
+root: r:18 |
+bass: @sub,t-2 |
+solo: @line,t-14 |
+left: @palmk |
+right: @palmk |
+kit: k+c:1/4 h k k s+h k h k | h:1/4 h k h s+o k h k | ( k:1/4 h k k s+h k h k | h:1/4 h k h s+o k h k | )x3 k:1/4 k t t s s t t |
+
+; 19-27: Kerosene over the same gallop, ending on the shared lick.
+lead: r:18 |
+chip: r:18 |
+root: r:18 |
+bass: @low | ab1:1/2 gb1:3/4 eb1:3/4 |
+solo: @theme | @tail,t-12 |
+left: @palm |
+right: @palm |
+kit: k+c:1/4 h k k s+h k h k | h:1/4 h k h s+o k h k | ( k:1/4 h k k s+h k h k | h:1/4 h k h s+o k h k | )x3 k:1/4 k t t s s t t |
+
+; 28-36: KXRVD again, the square wave on top in octaves.
+lead: vol=0.42 @line,t-2 |
+chip: r:18 |
+root: r:18 |
+bass: @sub,t-2 |
+solo: @line,t-14 |
+left: @palmk |
+right: @palmk |
+kit: k+c:1/4 h k k s+h k h k | h:1/4 h k h s+o k h k | ( k:1/4 h k k s+h k h k | h:1/4 h k h s+o k h k | )x3 k:1/4 k t t s s t t |
+
+; 37-45: Kerosene's higher refrain, the square wave on top in octaves.
+lead: vol=0.42 @refrain | @tail |
+chip: r:18 |
+root: r:18 |
+bass: @low | ab1:1/2 gb1:3/4 eb1:3/4 |
+solo: @refrain,t-12 | @tail,t-12 |
+left: @palm |
+right: @palm |
+kit: k+c:1/4 h k k s+h k h k | h:1/4 h k h s+o k h k | ( k:1/4 h k k s+h k h k | h:1/4 h k h s+o k h k | )x3 k:1/4 k t t s s t t |
+
+; 46-54: the guitars drop out. KXRVD on the square waves, as it began.
+lead: vol=0.85 @line,t-2 |
+chip: vol=0.66 @line,t-7 |
+root: vol=0.62 @palmk |
+bass: @sub,t-2 |
+solo: r:18 |
+left: ab2:2 r:16 |
+right: ab2:2 r:16 |
+kit: c:1 r vol=1.50 ( h:1/4 h o:1/2 h:1/4 h o:1/2 )x7 vol=0.6 t:1/4 t t t vol=0.9 s s r:1/2 |
+
+; 55-63: everyone on Kerosene, and the shared lick leads back to KXRVD.
+lead: vol=0.42 @theme,t12 | @tail |
+chip: r:18 |
+root: r:18 |
+bass: @low | ab1:1/2 gb1:3/4 eb1:3/4 |
+solo: @theme | @tail,t-12 |
+left: @palm |
+right: @palm |
+kit: k+c:1/4 h k k s+h k h k | h:1/4 h k h s+o k h k | ( k:1/4 h k k s+h k h k | h:1/4 h k h s+o k h k | )x3 k:1/4 k t t s s t t |

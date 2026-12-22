@@ -24,7 +24,7 @@ static const int   SYNTH_VOICES = 40;   // notes sounding at once: chords and ta
 
 // ── The instruments ──────────────────────────────────────────────────────────
 
-enum Source { S_PULSE, S_TRI, S_SAWS, S_FM, S_FLUTE, S_CHOIR, S_AMP, S_DRUMS };
+enum Source { S_PULSE, S_TRI, S_SAWS, S_FM, S_FLUTE, S_CHOIR, S_AMP, S_DRUMS, S_BIPOLAR };
 
 struct Inst {
     const char* name;
@@ -43,6 +43,9 @@ struct Inst {
 };
 
 static const Inst INSTS[] = {
+    // Untitled.wav has strong odd harmonics, especially on the low sustained voice.
+    { "reed8", S_BIPOLAR, 0.108f, 0, 0, 0.008f, 0.36f, 0.62f, 0.105f, 4300, 0, 0, 0, 1, 0.51f },
+    { "pipe8", S_BIPOLAR, 0.057f, 0, 0, 0.012f, 0.48f, 0.76f, 0.090f, 3200, 0, 0, 0, 1, 0.63f },
     // The NES: the leads, and the bass
     { "pulse12", S_PULSE, 0.125f, 0,    0,     0.004f, 0.25f, 0.60f, 0.07f, 6500, 0,    0,     0.006f, 1, 0.50f },
     { "pulse25", S_PULSE, 0.25f,  0,    0,     0.004f, 0.25f, 0.60f, 0.07f, 6000, 0,    0,     0.006f, 1, 0.45f },
@@ -510,6 +513,13 @@ static float tone_sample(Tone& t) {
     float x = 0.0f;
     switch (in.src) {
     case S_PULSE: x = pulse(step(t.ph[0], dt), dt, in.shape); break;
+    case S_BIPOLAR: {
+        // Opposite pulses half a cycle apart cancel the even harmonics.
+        float p = step(t.ph[0], dt);
+        float q = p < 0.5f ? p + 0.5f : p - 0.5f;
+        x = 0.5f * (pulse(p, dt, in.shape) - pulse(q, dt, in.shape));
+        break;
+    }
     case S_TRI: {                                      // the NES's own: 16 levels up and down
         float v = 1.0f - fabsf(step(t.ph[0], dt) - 0.5f) * 2.0f;
         x = floorf(v * 15.99f) / 7.5f - 1.0f;

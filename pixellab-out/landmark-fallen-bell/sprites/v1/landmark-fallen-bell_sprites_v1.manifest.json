@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "landmark-fallen-bell_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a big bronze church bell lying tipped on its side in the grass, a broken wooden beam beside it, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAGAAAAAQCAIAAABm2O2uAAAAXElEQVR4nO3QoQ2AMAAF0cIIBIFompBU1YDD49h/ITbg8jX39KmbSui5lqg/9hb1rW5RX8ca9ffZo36O6h9yEHAQcBBwEHAQcBBwEHAQcBBwEHAQcBBwEHBQ+fYCtpgCYm3ENNgAAAAASUVORK5CYII=",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lm-fallen-bell.png"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1048-vp11-stand-repaint-this-exact-drawing-as-nes-8-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 268 characters>",
+      "format": "png"
+    },
+    "description": "<elided 367 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "f76303cf-db78-40fa-b639-a088e07d1e68",
+    "generation_id": "7cfb8e84-f6ae-48c6-afce-ddbd54fa9777"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp11-stand.png"
+  ]
+}

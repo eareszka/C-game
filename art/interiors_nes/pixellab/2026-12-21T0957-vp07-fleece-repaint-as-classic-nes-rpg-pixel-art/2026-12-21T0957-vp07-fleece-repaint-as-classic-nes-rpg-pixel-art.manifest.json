@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0957-vp07-fleece-repaint-as-classic-nes-rpg-pixel-art",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAQCAYAAAB3AH1ZAAAAdUlEQVR4nGNkIAz+M9AQMBKy/NiZWzSz3MpEjYFpoCyHAaaBtByXA+hmOTYH0NVydAfQ3XJkBwyI5SDASOt8jstjoCwIsp8FnyJKAdQSnJaDCHzlAE0AsuV0dwC65XR1ADbL6eYAXJbTxQH4LIdJ0DQbEqpxAVviJR0N9dAVAAAAAElFTkSuQmCC",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: a heap of fluffy white and cream sheep fleeces",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "789bd24f-5908-4037-bae3-fe50f0ef9b0a",
+    "generation_id": "f67ed101-248a-4578-8ac3-820079712e7b"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp07-fleece.png"
+  ]
+}

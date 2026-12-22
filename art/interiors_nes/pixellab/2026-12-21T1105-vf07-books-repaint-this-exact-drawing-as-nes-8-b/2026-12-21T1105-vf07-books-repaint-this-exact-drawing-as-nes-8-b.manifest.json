@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1105-vf07-books-repaint-this-exact-drawing-as-nes-8-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 372 characters>",
+      "format": "png"
+    },
+    "description": "<elided 389 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "a749ac70-77a3-46c7-a5d4-6cc51b1444c6",
+    "generation_id": "1bec3cab-3d9e-451e-86f1-0dd0696f917c"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vf07-books.png"
+  ]
+}

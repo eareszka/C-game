@@ -2437,7 +2437,7 @@ int dungeon_pick_enemy(DungeonEntranceType type, float difficulty, uint32_t* rng
                                 type == DUNGEON_ENT_RUINS || difficulty >= ELITE_DIFFICULTY, difficulty, rng);
 }
 
-int pick_enemy_in_region(int region, bool elites, float difficulty, uint32_t* rng) {
+int pick_enemy_in_region(int region, bool elites, float difficulty, uint32_t* rng, bool even) {
     int home = 0;
     while (home < 4 && difficulty >= TIER_CUTS[home]) home++;
     // Weighted pool: the band's tier, the region's own enemies weighing most;
@@ -2455,7 +2455,7 @@ int pick_enemy_in_region(int region, bool elites, float difficulty, uint32_t* rn
             if (!enemy_ready(e)) continue;
             EnemyTier t = enemy_tier(e);
             bool native = enemy_region(e) == region;
-            int w = t == tier ? (native ? 4 : 2) : t == below ? 1 : (t == T_ELITE && elites) ? 2 : 0;
+            int w = t == tier ? (even ? 3 : native ? 4 : 2) : t == below ? 1 : (t == T_ELITE && elites) ? 2 : 0;
             if (w) { pick[n] = e; weight[n] = w; n++; total += w; }
         }
         if (total > 0) break;

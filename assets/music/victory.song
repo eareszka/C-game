@@ -1,0 +1,48 @@
+; Victory. A one-time bell jingle, then the riff and its four-bar answer.
+bpm 136
+bar 4
+loop 2
+gain 0.76
+echo 221 0.30 0.31
+
+voice neck   crunch  vol=0.48 pan=-0.56 echo=0.26 gate=0.94
+voice bridge guitar  vol=0.48 pan=0.58  echo=0.38 gate=1
+voice top    pulse25 vol=0.27 pan=-0.06 echo=0.28 gate=0.94
+voice body   guitar  vol=0.25 pan=-0.20 echo=0.16 gate=0.87
+voice chime  bell    vol=0.57 pan=0.04  echo=0.44 gate=0.96
+voice pad    strings vol=0.24 pan=-0.15 echo=0.38 gate=0.98
+voice bass   tri     vol=0.50 echo=0.03 gate=0.91
+voice kit    drums   vol=0.40 echo=0.12
+
+; Strike on the win. The high E rings across beat three, then the guitars
+; answer on beat four. Only the riff repeats on the rewards screen.
+chime: b4+e5:3/4 g#5:1/4 b5:1/2 e5+e6:3/2 r:1 |
+pad: vol=0.82 e4+g#4:3 r:1 |
+bass: vol=0.74 e2:2 r:1 vol=0.80 b2:1 |
+bridge: r:3 vol=0.74 g#4+b4:2/3 e4+b4:1/3 |
+kit: r:3 vol=0.65 t:2/3 h:1/3 |
+body: r:3 vol=0.68 e3+b3:1 |
+neck: r:3 vol=0.62 b3:2/3 e4:1/3 |
+top: r:4 |
+
+; First two statements in the supplied recording, starting at 1.32 and 8.40.
+; Keep the changes on the last triplet of the beat. The guitar on the right
+; trails the pick by 1/24 beat. The low E continues underneath the A chord.
+motif pick: e4:2/3 vol=0.70 e4:1/3 vol=1 e4:1 vol=0.85 e4:2/3 vol=1 d4:1/3 d4:1 | vol=0.78 d4:2/3 vol=1 c#4:4/3 vol=0.76 c#4:2/3 vol=1 b3:1/3 b3:1 | vol=0.77 b3:2/3 vol=1 a3:7/3 gate=0.56 a3:1/3 vol=0.66 a3 vol=0.48 a3
+motif strum: r:1/24 g#4+b4:5/8 vol=0.66 g#4+b4:1/3 vol=1 g#4+b4:1 g#4+b4:17/24 f#4+a4:7/24 f#4+a4:1 | f#4+a4:17/24 e4+g#4:31/24 vol=0.82 e4+g#4:17/24 vol=1 d#4+f#4:7/24 d#4+f#4:1 | d#4+f#4:17/24 c#4+e4:55/24 gate=0.54 c#4+e4:1/3 vol=0.69 c#4+e4 vol=0.52 c#4+e4
+motif line: e4:8/3 d4:4/3 | d4:2/3 c#4:2 b3:4/3 | b3:2/3 a3:7/3 r:1
+motif low: b3+e4:1 b3+e4:5/3 a3+d4:4/3 | a3+d4:2/3 g#3+c#4:2 f#3+b3:4/3 | f#3+b3:2/3 e3+a3:7/3 r:1
+motif pedal: e2:1 e2:2/3 vol=0.68 e2:1/3 vol=1 e2:1 e2:2/3 vol=0.74 e3:1/3
+
+; The pulse follows the fretted notes in their own octave. Leave the
+; turnaround to the guitars, with a lighter upstroke the second time.
+neck: vol=1.19 @pick | vol=0.94 e4:1 e4:2/3 d4:1/3 e4:2 |
+neck: vol=1.19 @pick | vol=0.94 e4:1 d4:2/3 e4:1/3 e4:5/3 vol=0.62 b3:1/3 |
+bridge: vol=1.14 @strum | g#4+b4:1 g#4+b4:2/3 f#4+a4:1/3 g#4+b4:2 |
+bridge: vol=1.14 @strum | g#4+b4:1 f#4+a4:2/3 g#4+b4:1/3 g#4+b4:2 |
+top: vol=0.50 ( @line | r:4 | )x2
+body: ( @low | b3+e4:2 b3+e4:2 | )x2
+pad: vol=0.62 ( e3+b3:4 | e3+b3:4 | e3+a3:3 r:1 | e3+b3:4 | )x2
+bass: ( vol=1 @pedal | vol=1 @pedal | vol=1 @pedal | vol=1 e2:1 e2:1 e2:2/3 e3:1/3 e2:1 | )x2
+kit: ( k+h:2/3 h:1/3 s+h:2/3 h:1/3 k+h:2/3 h:1/3 s+o:2/3 h:1/3 | k+h:1 s+h:2/3 h:1/3 k+h:1 s+h:1 | k+h:2/3 h:1/3 s+h:1 k+h:1 s:1/3 t t | k+h:1 s+h:1 k+h:2/3 h:1/3 k+s:1 | )x2
+chime: r:32 |

@@ -1,0 +1,118 @@
+; Battle 5. KXRVD and Kerosene (slowed), square waves into overdriven guitars.
+bpm 130
+bar 2
+loop 10
+echo 115 0.17 0.17
+gain 0.80
+
+voice lead pulse50 vol=0.49 pan=-0.11 gate=0.89 echo=0.18
+voice chip pulse50 vol=0.44 pan=0.11  gate=0.81 echo=0.18
+voice root pulse50 vol=0.49 pan=0     gate=0.80 echo=0.08
+voice bass tri     vol=0.42 gate=0.94 glide=28 echo=0.02
+voice solo crunch  vol=0.70 pan=0.06 gate=0.97 echo=0.25
+voice left crunch  vol=0.54 pan=-0.44 gate=0.69 echo=0.11
+voice right crunch vol=0.48 pan=0.44 gate=0.89 echo=0.11 detune=-6
+voice kit  drums   vol=0.60 echo=0.08
+
+; The high line pushes against the syncopated bass attacks.
+motif hook: db4:1/2 gb4:1 b4:1/2 bb4 b4 bb4 ab4 | bb4:1/2 eb5:1 b4:1/2 b4 bb4:1 ab4:1/2
+motif turn: f4:1/2 d4 f4 ab4 d4:1/2 f4 bb4 ab4 | eb4:1/2 gb4:1 a4:1/2 gb4 eb4 gb4 eb4
+motif theme: @hook | @turn
+
+; Higher sustained voices in the later refrain, around 1:25.
+motif crest: ab4:1 gb4:1/2 bb4 bb4:1/2 ab4 db5:1 | bb4:1/2 eb5:1 b4:1/2 bb4:3/2 ab4:1/2
+motif fall: db5:3 eb5:1 | gb4:2 g4:1 gb4:1
+motif refrain: @crest | @fall
+motif pulse: ab2:3/4 ab2 ab2 ab2 ab2:1
+motif roots: @pulse | @pulse,t-5 | @pulse,t2 | @pulse,t3
+motif cut: ab2:1/2 ab2:1/4 ab2:1/2 ab2:1/4 ab2:1/2 r:1/2 ab2:1/2 ab2:1/4 ab2:1/2 ab2:1/4
+motif palm: @cut | @cut,t-5 | @cut,t2 | @cut,t3
+motif drive: ab2:3/2 ab2:1 eb3:3/2 | eb3:3/2 eb3:1 bb2:3/2 | bb2:3/2 bb2:1 f3:3/2 | b2:3/2 b2:1 gb3:3/2
+motif low: @pulse,t-12 | @pulse,t-5 | @pulse,t-10 | @pulse,t-9
+
+; KXRVD. Keep the two extra beats at the end of the phrase.
+motif a: c5:2 | r:1/2 g4 e5:1/4 b4 g4:1/2
+; 16, 26, 28, 29, 30. Cut the sustained Eb off one sixteenth early.
+motif b: eb5:7/4 r:1/4 | r:1/2 f5 g5:1/4 f5 eb5:1/2
+; 32, 42, 44, 45, 46. The second answer ends on Bb.
+motif c: c5:2 | r:1/2 g4 e5:1/4 g4 bb4:1/2
+; 48, 52, 54, 56, 58, 60, 62. Three separated chromatic hits.
+motif d: g4:1 g4:1/2 g4 | g5:1/4 r gb5 r f5 r eb5:1/2
+; 64, 65, 66, 67, 69, 70. Leave step 68 empty.
+motif e: gb4:1/4 g4 eb5 f5 r f5 eb5:1/2
+motif line: @a | @b | @c | @d | @e
+
+; Bass slides and rhythm guitar.
+motif sub: bb1:2 | bb1:1 c2:1/4 eb2 f2:1/2 | db2:2 | db2:3/4 d2:1/4 eb2:1 | bb1:2 | bb1:3/2 a1:1/4 ab1 | f1:1 f1 | bb1:3/2 ab1:1/2 | bb1:1/2 ab1:3/4 f1:3/4
+motif rhythm: bb2:2 | bb2:1 c3:1/4 eb3 f3:1/2 | db3:2 | db3:3/4 d3:1/4 eb3:1 | bb2:2 | bb2:3/2 a2:1/4 ab2 | f2:1 f2 | bb2:3/2 ab2:1/2 | bb2:1/2 ab2:3/4 f2:3/4
+
+
+; Chip pickup. Let KXRVD play through once before the guitars answer.
+lead: @line |
+chip: @line,t-5 |
+root: @rhythm |
+bass: r:18 |
+solo: r:18 |
+left: r:18 |
+right: r:18 |
+kit: vol=2.10 ( h:1/4 h o:1/2 h:1/4 h o:1/2 )x8 h:1/4 h o h t t s s |
+
+; Kerosene takes the first guitar pass.
+lead: r:16 |
+chip: r:16 |
+root: r:16 |
+bass: @low |
+solo: @theme |
+left: @palm |
+right: @drive |
+kit: k+c:1/4 k k+s+o+h k k k k+s+o+h k ( k:1/4 k k+s+o+h k k k k+s+o+h k )x6 k:1/4 k k+s+o+h k t t s s |
+
+; The guitar takes KXRVD. High Kerosene notes answer its long downbeats.
+lead: vol=0.72 db5:1/2 gb5:1 b5:1/2 r:2 | bb5:1/2 eb5:1 b5:1/2 r:2 | r:10 |
+chip: r:18 |
+root: r:18 |
+bass: @sub |
+solo: @line,t-12 |
+left: @rhythm |
+right: @rhythm |
+kit: ( k+c:1/4 k h k s+o+h k h k k:1/4 k h k s+o h k k )x4 k:1/4 k s+o k t t s s |
+
+; Trade the two hooks every four beats over the Kerosene bass.
+lead: r:4 | @b,t-2 | r:4 | @d,t-2 |
+chip: r:16 |
+root: r:16 |
+bass: @low |
+solo: db4:1/2 gb4:1 b4:1/2 bb4 b4 bb4 ab4 | r:4 | bb4:1/2 eb5:1 b4:1/2 b4 bb4:1 ab4:1/2 | r:4 |
+left: @palm |
+right: @drive |
+kit: ( k+c:1/2 h k+s o k:1/4 k h:1/2 k+s h | k:1/4 k h k s+o h k k k:1/2 h k+s o | )x2
+
+; Short chip break. Kerosene sings above the KXRVD bass pickup.
+lead: @crest,t12 |
+chip: @crest,t7 |
+root: bb2:2 | bb2:1 c3:1/4 eb3 f3:1/2 | db3:2 | db3:3/4 d3:1/4 eb3:1 |
+bass: r:8 |
+solo: r:8 |
+left: ab2:2 r:6 |
+right: ab2:2 r:6 |
+kit: c:1 r vol=1.95 ( h:1/4 h o:1/2 h:1/4 h o:1/2 )x2 t:1/4 t t t s s r:1/2 |
+
+; Both lines together. Shift KXRVD down a tone to fit the guitar's Bb and Db.
+lead: vol=0.78 @line,t-2 |
+chip: r:18 |
+root: r:18 |
+bass: @low | bb1:1/2 ab1:3/4 f1:3/4 |
+solo: @refrain,t-12 | r:2 |
+left: @palm | bb2:1/2 ab2:3/4 f2:3/4 |
+right: @drive | f2:1 r:1 |
+kit: ( k+c:1/4 k k+s+o+h k k k k+s+o+h k | k:1/4 k h k s+o h k k | )x4 k:1/4 k t t s s t t |
+
+; Reverse the roles and leave the last two beats to the guitar.
+lead: vol=0.75 @hook,t12 | @turn,t12 | r:2 |
+chip: r:18 |
+root: r:18 |
+bass: @low | bb1:1/2 ab1:3/4 f1:3/4 |
+solo: @line,t-14 |
+left: @palm | bb2:1/2 ab2:3/4 f2:3/4 |
+right: @drive | f2:1 r:1 |
+kit: ( k+c:1/4 k h k s+o+h k h k | k:1/4 k k+s+o+h k k k k+s+o+h k | )x4 t:1/4 t t t s s r:1/2 |

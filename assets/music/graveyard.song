@@ -1,0 +1,77 @@
+; Graveyards, catacombs and Stonehenge. Each toll sets the low keys
+; moving again. The second half leaves holes for the room to ring.
+bpm 120
+bar 4
+loop 1
+echo 250 0.36 0.36
+gain 0.96
+
+voice keys   keys    vol=0.46 gate=0.83 pan=-0.27 echo=0.36
+voice bass   tri     vol=0.38 gate=0.91 echo=0.04
+voice toll   bell    vol=0.34 gate=1 pan=0.13 echo=0.58
+voice arch   strings vol=0.35 gate=0.99 pan=-0.12 echo=0.44
+voice pipe   pulse50 vol=0.27 gate=0.86 pan=0.04 echo=0.32
+voice choir  choir   vol=0.21 gate=0.94 pan=0.28 echo=0.45
+voice clock  chime   vol=0.38 gate=0.86 pan=0.39 echo=0.50
+
+; 1-8. A small turn in the middle of the low figure changes each answer.
+motif tread: c3:1/2 g3 c4 g3 eb3 bb3 g3 d4
+motif shadow: c3:1/2 g3 eb4 c4 bb3 g3 eb3 g3
+motif open: c3:1/2 a3 c4 g3 f3 c4 a3 eb4
+motif close: g2:1/2 d3 bb3 f3 d4 bb3 g3 b3
+motif tower: c5+g5:2 r:2 | r:12
+motif ground: c2:3 g2:1 | c3:2 bb2:1 g2:1 | f2:3 c3:1 | g2:2 r:1 b1:1
+motif call: r:1 g4:3/2 eb4:1/2 d4:1 | bb4:2 g4:1 r:1
+motif answer: a4:1/2 c5:3/2 g4:1 f4:1 | d4:2 r:1 b3:1
+
+keys: ( @tread | @shadow | @open | @close | )x2
+bass: vol=0.68 @ground | @ground |
+toll: @tower | @tower |
+clock: r:6 g5:1 eb5:1 | r:4 | r:2 d5:1 b4:1 | r:10 c5:1 a4:1 | r:4 |
+arch: r:16 | g3+eb4:4 | bb3+d4:4 | a3+eb4:4 | g3+d4:3 r:1 |
+pipe: r:16 | @call | @answer |
+choir: r:24 | f4:4 | d4:3 r:1 |
+
+; 9-16. The low C gives way to Eb. The choir holds the last pitch
+; of each short melody, like an echo that outlasts the player.
+keys: @tread,t3 | @shadow,t3 | @open | @close | @tread | @shadow | @open | @close |
+bass: eb2:3 bb2:1 | eb3:2 d3:1 bb2:1 | f2:2 a2:2 | g2:3 b1:1 | @ground |
+toll: @tower,t3 | @tower |
+clock: r:4 | r:1 bb4:1 d5:1 f5:1 | r:6 g4:2 | r:8 | r:2 a4:1 c5:1 | g4:2 r:2 |
+arch: g3+bb3:4 | bb3+f4:4 | a3+c4:4 | bb3+d4:2 b3+d4:2 |
+arch: g3+eb4:4 | g3+bb3:4 | f3+a3:4 | g3+b3:4 |
+pipe: @call,t3 | c5:3 a4:1 | bb4:1 g4:1 r:2 | @call | c5:1 eb5:1/2 d5:3/2 a4:1 | b4:2 r:2 |
+choir: r:3 f4:1 | bb4:3 r:1 | r:3 a4:1 | g4:3 r:1 | r:3 d4:1 | g4:3 r:1 | a4:2 f4:2 | d4:3 r:1 |
+
+; 17-20. The bell hangs over a final broad chord, then a breath.
+keys: @tread | @shadow | @tread | c3+g3+eb4:2 r:2 |
+bass: c2:4 | bb1:4 | ab1:2 g1:2 | c2:2 r:2 |
+toll: @tower |
+arch: g3+c4:4 | g3+bb3:4 | ab3+eb4:2 g3+d4:2 | g3+c4+eb4:2 r:2 |
+pipe: c5:2 g4:1 eb4:1 | d4:1 g4:2 r:1 | eb4:1 c4:1 d4:2 | c4:2 r:2 |
+clock: r:4 | r:2 d5:1 bb4:1 | r:4 | g5:2 r:2 |
+choir: eb4:4 | d4:4 | c4:2 b3:2 | c4:2 r:2 |
+
+; 21-28. Dry, clipped steps on the left and soft chimes on the right.
+motif stair: gate=0.36 r:1/2 d4:1/2 g3 bb3 f#4 g4 d4 r
+motif landing: gate=0.42 bb3+d4:1/2 r g3 f4 d4 r:3/2
+motif knock: gate=0.40 c4+eb4:1/2 r g3 bb3 d4 r eb4 c4
+motif hollow: g2:1 r:1 d3:1 r:1 | g2:3/2 f2:1/2 r:2 | c2:2 g2:1 r:1 | g2:1 d3:1 r:2
+keys: @stair | @landing | @knock | @landing | @stair | @landing | @knock | @shadow |
+bass: ( @hollow | )x2
+toll: r:8 | c6:2 r:2 | r:4 | b5:2 r:2 | r:4 | c6:2 r:2 | r:4 |
+clock: r:2 d5:1 g4:1 | r:2 f5:1 d5:1 | r:6 bb4:1 d5:1 |
+clock: r:2 d5:1 g4:1 | r:2 f5:1 d5:1 | r:4 | r:2 eb5:1 g5:1 |
+arch: r:8 | c4+g4:2 r:2 | r:4 | b3+f#4:2 r:2 | r:4 | c4+g4:4 | eb4+bb4:3 r:1 |
+pipe: r:8 | g4:1 eb4:1/2 f4:1/2 r:2 | r:4 | f#4:1 b3:1 r:2 | r:4 | g4:1 eb4:1/2 f4:1/2 g4:2 | bb4:1 c5:2 r:1 |
+choir: r:24 | eb4:4 | g4:3 r:1 |
+
+; 29-36. Home briefly comes through the clock. A natural third
+; brightens the last chord before the opening minor third returns.
+keys: @stair | @landing | @knock | @shadow | @open | @landing | @knock | c3+g3+e4:3 r:1 |
+bass: @hollow | f2:3 c3:1 | g2:2 d3:1 r:1 | c2:2 g2:2 | c3:2 g2:1 r:1 |
+toll: r:8 | c6:2 r:2 | r:4 | f5:2 r:2 | r:4 | c5+g5:2 r:2 | r:4 |
+clock: r:8 | @home,n4,t-2 | r:4 | r:2 c5:1 a4:1 | r:2 bb4:1 g4:1 | r:4 | g5:2 r:2 |
+arch: r:8 | g3+eb4:4 | bb3+eb4:4 | a3+eb4:4 | g3+d4:3 r:1 | c4+eb4+g4:4 | c4+e4+g4:3 r:1 |
+pipe: r:12 | r:2 g4:1 bb4:1 | c5:3/2 a4:1/2 f4:1 c4:1 | d4:1 g4:2 r:1 | eb5:2 d5:1 g4:1 | c5:3 r:1 |
+choir: r:12 | eb4:4 | f4:4 | d4:2 r:2 | g4:4 | e4:3 r:1 |

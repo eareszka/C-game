@@ -1,0 +1,118 @@
+; Battle 3. Upper tier. Replayed fragments from the two supplied recordings.
+; 1-8 Pepper Steak cuts, 9-16 the recording's descending bass and high line,
+; 17-24 brass over the pedal, 25-32 half-time, 33-40 pursuit,
+; 41-48 the high line in octaves, 49-56 clipped brass into the downbeat.
+bpm 148
+bar 4
+loop 1
+echo 203 0.26 0.29
+gain 0.76
+
+voice lead  pulse25 vol=0.47 pan=0.05  echo=0.44 gate=0.93
+voice horns brass   vol=0.60 pan=0.26  echo=0.35 gate=0.90
+voice crun  crunch  vol=0.50 pan=-0.34 echo=0.10 gate=0.72
+voice bowed strings vol=0.40 pan=-0.14 echo=0.42 gate=1
+voice keys  keys    vol=0.65 pan=0.10  echo=0.58 gate=0.91
+voice shade choir   vol=0.30 pan=0.32  echo=0.45 gate=0.97
+voice bass  tri     vol=0.48 echo=0.02 gate=0.86
+voice kit   drums   vol=0.70 echo=0.10
+
+; Pepper Steak, 0:00.83-0:09. Short horn cuts, D natural against D sharp.
+motif cut: g#4:1/4 d#5 f4 d#5 g#4:1/2 d#4:1/4 d4
+motif chop: g#4:1/4 d#5 f4 d#5 g#4:1/2 b4:1/4 d4
+motif knife: @cut @chop | @cut g#4:1/4 d#5 f4 b4 r:1/2 b4 | @cut g#4:1/4 d#5 b4:3/4 g#4:1/4 c#4:1/2 | g#5:1/4 g5 b5:1/2 r:1/4 g5 g#5:1/2 e5:3/4 r:1/4 g#4:1/2 a#4
+motif rag: g#4:1/2 r f#4 a#4 r a#4:1/4 r a4:1/2 a#4 | g#4:1/2 r f#4 a#4 g4:1/4 r a#4:1/2 a#4:1/4 r a#4:1/2
+motif press: a#4:1/2 a#4:1/4 r a#4:1/2 r a#4:1/2 r a#4:1/4 r a#4:1/2 | a#4:1/2 r a#4 a4:1/4 r a4:1/2 f#5 g#4 a#4
+motif brass: @knife | @rag | @press
+motif slice: g#2:3/4 d#3:1/4 r g#2 b2:1/2 g#2:3/4 d#3:1/4 r g#2 f#2:1/2
+motif grind: f#2:1/2 c#3:1/4 f#2 r c#3 f#2:1/2 f#2:1/2 c#3:1/4 f#2 r c#3 f#2:1/2
+motif gears: @slice | @slice | @slice | e2:1 b2:1/2 g2 g#2:1 r:1 | @grind | @grind | @grind | f#2:1/2 c#3 f#2 a2 e2:1/2 f#2 g2 g#2
+motif mute: g#2:3/4 r:1/2 g#2:1/4 b2:1/2 g#2:3/4 r:1/2 g#2:1/4 f#2:1/2
+motif iron: @mute | @mute | @mute | e3:1 r g#2 r | @mute,t-2 | @mute,t-2 | @mute,t-2 | f#2:1/2 r f#2 a2 e3:1/2 f#3 g3 g#3
+motif stab: r:1/2 f3+g#3+d#4:1/4 r g#3+d4:1/2 f3+d#4:1/4 r
+motif shadow: g#3+d#4:4 | g#3+b3:4 | g#3+d#4:4 | e3+b3:2 d#3+g#3:1 r:1 | f#3+c#4:4 | f#3+a#3:4 | f#3+c#4:4 | e3+a3:2 d#3+g#3:2
+
+; Screen recording 0:00-0:15.3. Keep the high C# and its octave drop.
+motif rise3: e5:7/2 r:1/2 | g#5:2 b5:2 | b5:2 c#6:2 | c#5:3 d#5:1
+motif fall3: f#5:2 c#5:2 | c#5:3/2 b4:1/2 b4:1 f#4:1 | e5:1 g#4:2 e4:1 | f#4:3/2 d#4:1/2 b4:1 g#4:1
+motif film: @rise3 | @fall3
+motif pulse: c#2:3/4 c#3:1/4 c#2:1/2 g#2 c#2:1/2 c#3:1/4 c#2 r c#2 g#2:1/2
+motif stairs: @pulse | @pulse,t-2 | @pulse,t-4 | @pulse,t-5 | @pulse,t5 | d#2:3/2 a#2:1/2 b1:1 f#2:1 | @pulse,t3 | d#2:1 b1:1 g#1:1/2 d#2 g#2 b2
+motif tread: c#3:3/4 c#3:1/4 r c#3 g#3:1/2 c#3:3/4 c#3:1/4 r c#3 c#3:1/2
+motif march: @tread | @tread,t-2 | @tread,t-4 | @tread,t-5 | @tread,t5 | d#3:1 r b2:1/2 b2 f#3 b2 | @tread,t3 | d#3:1 b2 g#2:1/2 g#2 g#2 r
+motif veil: e4+g#4:4 | d#4+f#4:4 | c#4+e4:4 | b3+d#4:4 | a3+c#4:4 | f#3+a#3:2 f#3+b3:2 | g#3+b3:4 | f#3+b3:2 d#3+g#3:2
+motif coil: c#4:1/4 g#4 c#5 e5 c#5 g#4 e4 g#4
+motif major: c#4:1/4 g#4 c#5 f5 c#5 g#4 f4 g#4
+motif spin: @coil @coil | @major,t-2 @major,t-2 | @major,t-4 @major,t-4 | @coil,t-5 @coil,t-5 | @coil,t5 @coil,t5 | @coil,t2 @major,t-2 | @major,t3 @major,t3 | @major,t-2 @coil,t-5
+motif reply3: r:2 g#4:1/2 b4 c#5 e5 | r:2 f#4:1/2 g#4 b4 d#5 | r:2 e4:1/2 a4 b4 c#5 | r:2 d#4:1/2 f#4 g#4 b4
+motif chase: c#5:3/4 d#5:1/4 e5:1 g#5:3/2 e5:1/2 | f#5:1 d#5:1/2 b4 d#5:1 f#5 | e5:1/2 c#5 a4 c#5 e5:3/4 f#5:1/4 e5:1 | d#5:3/2 b4:1/2 g#4:1 d#5 | a5:3/2 g#5:1/2 f#5 e5 c#5 a4 | a#4:1 d#5:1 f#5:1/2 d#5 b4 f#4 | g#4:1 b4:1/2 e5 g#5:2 | f#5:1/2 d#5 b4 f#4 g#4:1 r:1
+
+; Bars 1-8
+lead: r:12 | g#5:1/4 g5 b5:1/2 r:1 g#5:1 r:1 | r:8 | @press,t-12 |
+horns: @brass |
+crun: @iron |
+bowed: vol=0.73 @shadow |
+keys: ( @stab @stab | )x3 r:4 | ( r:1/2 f#3+c#4:1/2 )x16 |
+shade: r:16 | f#3:8 | c#4:4 | a3:2 g#3:2 |
+bass: @gears |
+kit: ( k:3/4 k:1/4 s:1/2 h k k:1/4 k s:1/2 h | k:1/2 h s k:1/4 k h:1/2 k s o | )x3 k:3/4 k:1/4 s:1/2 h k k:1/4 k s:1/2 h | k:1/2 h s k t:1/4 t s s k:1/2 r |
+
+; Bars 9-16
+lead: @film |
+horns: @reply3 | r:8 | b3:1 e4:1/2 g#4 b4:2 | f#4:1 d#4 g#3:2 |
+crun: @march |
+bowed: @veil |
+keys: vol=0.64 @spin |
+shade: r:16 | @fall3,t-12 |
+bass: @stairs |
+kit: ( k:1/2 h s k:1/4 k h:1/2 k s o | k:1/2 k s h k:1/4 k h:1/2 s k | )x3 k:1/2 h s k:1/4 k h:1/2 k s o | k:1/2 h s k t:1/4 t s s k:1/2 r |
+
+; Bars 17-24
+lead: @rag | @press | @knife |
+horns: @knife,t-12 | @rag | @press |
+crun: @iron |
+bowed: @shadow |
+keys: ( @stab @stab | )x3 r:4 | ( r:1/2 f#3+c#4:1/2 )x16 |
+shade: g#3:12 | e3:2 d#3:1 r:1 | r:16 |
+bass: @gears |
+kit: ( k:1/2 k s h k:1/4 k h:1/2 s k | k:3/4 k:1/4 s:1/2 h k k:1/4 k s:1/2 h | )x3 k:3/4 k:1/4 s:1/2 h k k:1/4 k s:1/2 h | k:1/2 h s k t:1/4 t s s k:1/2 r |
+
+; Bars 25-32
+lead: r:24 | g#4:1 b4 e5 g#5 | f#5:1 d#5 b4 g#4 |
+horns: r:16 | @fall3,t-12 |
+crun: r:16 | @tread,t5 | d#3:2 b2:2 | @tread,t3 | d#3:1 b2 g#2 r |
+bowed: @veil |
+keys: @home,n4,t-1 | @home,n4,t-3 | @home,n4,t-5 | g#4:1 b4:1/2 d#5:3/2 b4:1 | @coil,t5 @coil,t5 | @coil,t2 @major,t-2 | @major,t3 @major,t3 | @major,t-2 @coil,t-5 |
+shade: @rise3,t-24 | a3:4 | a#3:2 b3:2 | e4:4 | d#4:2 g#3:2 |
+bass: c#2:4 | b1:4 | a1:4 | g#1:4 | @pulse,t5 | d#2:2 b1:2 | @pulse,t3 | d#2:1 b1 g#1:1/2 d#2 g#2 b2 |
+kit: ( vol=0.7 k:1/2 h h k s h k h | )x4 vol=1 k:1/2 h h k s h k h | k:1/2 h h k s h k h | k:3/4 k:1/4 s:1/2 h k k:1/4 k s:1/2 h | k:1/2 h s k t:1/4 t s s k:1/2 r |
+
+; Bars 33-40
+lead: @chase |
+horns: @film,t-12 |
+crun: @march |
+bowed: @veil |
+keys: vol=0.72 @spin |
+shade: r:16 | a3:4 | a#3:2 b3:2 | e4:4 | d#4:2 g#3:2 |
+bass: @stairs |
+kit: ( k:1/2 k s h k:1/4 k h:1/2 s k | k:1/2 h s k:1/4 k h:1/2 k s o | )x3 k:1/2 k s h k:1/4 k h:1/2 s k | k:1/2 h s k t:1/4 t s s k:1/2 r |
+
+; Bars 41-48
+lead: @film |
+horns: @chase,t-12 |
+crun: @march |
+bowed: @film,t-12 |
+keys: vol=0.68 @spin |
+shade: vol=0.68 @veil |
+bass: @stairs |
+kit: ( k:3/4 k:1/4 s:1/2 h k k:1/4 k s:1/2 h | k:1/2 k s h k:1/4 k h:1/2 s k | )x3 k:1/2 k s h k:1/4 k h:1/2 s k | k:1/2 h s k t:1/4 t s s k:1/2 r |
+
+; Bars 49-56
+lead: @knife | @rag | @press |
+horns: @brass,t-12 |
+crun: @iron |
+bowed: @shadow |
+keys: ( @stab @stab | )x3 r:4 | ( r:1/2 f#3+c#4:1/2 )x12 | r:2 e4:1/4 f#4 g4 g#4 a#4 b4 c#5 d#5 |
+shade: g#3:12 | e3:2 d#3:1 r:1 | f#3:8 | c#4:4 | a3:2 g#3:2 |
+bass: @gears |
+kit: ( k:3/4 k:1/4 s:1/2 h k k:1/4 k s:1/2 h | k:1/2 h s k:1/4 k h:1/2 k s o | )x3 k:3/4 k:1/4 s:1/2 h k k:1/4 k s:1/2 h | k:1/2 k s k t:1/4 t s s r:1 |

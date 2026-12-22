@@ -1,0 +1,8 @@
+uneeded dead ends since no trail connecting
+
+state overworld
+seed 1603
+player px 42648,65602 tile 1332,2050
+worldgen 33
+frame 640x480
+taken 2026-12-18 20:50:21

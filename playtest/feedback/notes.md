@@ -1,0 +1,38 @@
+- 2026-12-16 19:18:58 `2026-12-16_191858.png` -- good example
+- 2026-12-16 19:19:23 `2026-12-16_191923.png` -- bad example
+- 2026-12-16 19:19:37 `2026-12-16_191937.png` -- perfect example
+- 2026-12-16 19:19:51 `2026-12-16_191951.png` -- bad example
+- 2026-12-16 19:20:01 `2026-12-16_192001.png` -- bad example
+- 2026-12-16 19:20:30 `2026-12-16_192030.png` -- bad example
+- 2026-12-17 04:11:54 `2026-12-17_041154.png` -- needs fixed
+- 2026-12-17 04:12:51 `2026-12-17_041251.png` -- too wide/not correct road format
+- 2026-12-17 04:13:00 `2026-12-17_041300.png` -- not correct road format
+- 2026-12-17 04:13:25 `2026-12-17_041325.png` -- not correct road format
+- 2026-12-17 04:13:59 `2026-12-17_041359.png` -- wobbly problem/not correct road format
+- 2026-12-17 04:14:23 `2026-12-17_041423.png` -- road problem again
+- 2026-12-17 04:14:55 `2026-12-17_041455.png` -- too wide/not correct
+- 2026-12-17 04:15:16 `2026-12-17_041516.png` -- wrong road gen
+- 2026-12-17 04:16:32 `2026-12-17_041632.png` -- oasis "pool" should use hot spring rock poi sprite 
+- 2026-12-17 06:40:21 `2026-12-17_064021.png` -- catacombs/graveyards large ground should be replaced with trail blob
+- 2026-12-17 19:20:42 `2026-12-17_192042.png` -- trail and ground should connect using same logic as bridge connecting
+- 2026-12-17 19:21:53 `2026-12-17_192153.png` -- ground should have darker brown outline exactly like roads
+- 2026-12-18 15:54:22 `2026-12-18_155422.png` -- ground surrounding the pyramid should be oblique projection box
+- 2026-12-18 15:55:12 `2026-12-18_155512.png` -- in this situration left and right entrances look good, but the bottom one looks unnecesary and bad
+- 2026-12-18 15:55:21 `2026-12-18_155521.png` -- transition should be seamless
+- 2026-12-18 15:55:33 `2026-12-18_155533.png` -- transition should be seemless
+- 2026-12-18 15:57:21 `2026-12-18_155721.png` -- bottom entrances should be exactly like diagonal country roads instead of this thinner perfect outline road
+- 2026-12-18 16:11:36 `2026-12-18_161136.png` -- cliff island prevents me from entering graveyard
+- 2026-12-18 19:02:54 `2026-12-18_190254.png` -- if graveyard is mixed with water or any surrounding obsticle the ground/trail should only take up the grass area needed percisely instead of forming these 1x1 boxes by accident.
+- 2026-12-18 19:03:35 `2026-12-18_190335.png` -- the south trail looks like its about to reach the graveyard but stops on the way. uneeded. it shouldnt even exist
+- 2026-12-18 19:03:48 `2026-12-18_190348.png` -- left side if seemlessly perfect. right side is not.
+- 2026-12-18 20:47:13 `2026-12-18_204713.png` -- uneeded dead end
+- 2026-12-18 20:47:45 `2026-12-18_204745.png` -- uneeded dead end
+- 2026-12-18 20:47:54 `2026-12-18_204754.png` -- bad trail blob
+- 2026-12-18 20:49:13 `2026-12-18_204913.png` -- uneeded dead ends
+- 2026-12-18 20:50:21 `2026-12-18_205021.png` -- uneeded dead ends since no trail connecting
+- 2026-12-18 22:48:11 `2026-12-18_224811.png` -- south entrance is messed up still should appear seemless
+- 2026-12-19 23:36:20 `2026-12-19_233620.png` -- need 45degree oblique projected ground 
+- 2026-12-19 23:36:28 `2026-12-19_233628.png` -- same as previous note
+- 2026-12-20 00:39:42 `2026-12-20_003942.png` -- (no note)
+- 2026-12-21 01:25:23 `2026-12-21_012523.png` -- road going into bridge should be the country side 45 degree angle instead of sharp. also bridge/trail is missing peices at transition part
+- 2026-12-21 01:36:47 `2026-12-21_013647.png` -- (no note)

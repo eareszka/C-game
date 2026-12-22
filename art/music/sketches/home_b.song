@@ -1,0 +1,30 @@
+; Home motif, candidate B: a slow, wistful lullaby in three. D major.
+; Bar 4's chord is borrowed (Gm) under a held F#: that is the ache in it.
+bpm 84
+bar 3
+echo 240 0.42 0.42
+
+motif home: a4:1 d5 f#5 | e5:2 d5:1 | b4:1 d5 g5 | f#5:2 d5:1
+
+voice lead  flute   vol=0.55 pan=-0.05 echo=0.6
+voice echo  pulse12 vol=0.18 pan=0.4  echo=0.7
+voice harp  pluck   vol=0.36 pan=0.25 echo=0.6
+voice str   strings vol=0.30 pan=-0.2 echo=0.5
+voice bass  tri     vol=0.34 echo=0.1
+voice bell  bell    vol=0.40 pan=0.35 echo=0.8
+
+lead: @home |
+lead: a4:1 d5 a5 | g5:2 e5:1 | c#5:1 e5:1/2 d5 c#5:1 | d5:3 |
+
+; a thin pulse doubles the tune the second time
+echo: r:12 | a4:1 d5 a5 | g5:2 e5:1 | c#5:1 e5:1/2 d5 c#5:1 | d5:3 |
+
+; D  Bm  G  Gm  D/F#  Em  A7  D
+harp: d4:1/2 f#4 a4 d5 a4 f#4 | b3:1/2 d4 f#4 b4 f#4 d4 | g3:1/2 b3 d4 g4 d4 b3 | g3:1/2 bb3 d4 g4 d4 bb3 |
+harp: f#3:1/2 a3 d4 f#4 d4 a3 | e3:1/2 g3 b3 e4 b3 g3 | a3:1/2 c#4 e4 g4 e4 c#4 | d4:1/2 f#4 a4 d5 r:1 |
+
+str: f#3+a3+d4:3 | f#3+b3+d4 | g3+b3+d4 | g3+bb3+d4 | f#3+a3+d4 | g3+b3+e4 | g3+a3+c#4 | f#3+a3+d4 |
+
+bass: d3:3 | b2 | g2 | g2 | f#2 | e2 | a2 | d2 |
+
+bell: r:9 | r:2 bb5:1 | r:9 | r:1 a5:1 d6 |

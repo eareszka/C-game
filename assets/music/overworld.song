@@ -1,0 +1,114 @@
+; Overworld. The first octave leap is the downbeat on every trip outside.
+; 12 bars of the riff, 8 in G, 8 for piano, 8 passed between the two
+; sides, 8 climbing back, 12 for the full band. The pickup closes the loop.
+bpm 149
+bar 4
+loop 1
+echo 201 0.27 0.29
+gain 0.94
+
+voice lead  pulse25 vol=0.41 gate=0.94 echo=0.32
+voice low   guitar  vol=0.49 gate=1 pan=-0.35 echo=0.36
+voice pluck pluck   vol=0.32 gate=0.68 pan=0.34 echo=0.28
+voice bell  chime   vol=0.39 gate=0.95 pan=0.24 echo=0.48
+voice bed   strings vol=0.30 gate=1 pan=-0.12 echo=0.42
+voice piano keys    vol=0.43 gate=0.92 pan=0.15 echo=0.38
+voice bass  tri     vol=0.44 gate=0.85 echo=0.03
+voice kit   drums   vol=0.31 echo=0.10
+
+; The approved riff. The house chime picks out the fifth and octave.
+motif pickup: b4:1/2 g5:2 f#5:1 e5:1/2
+motif first: @rise | d5:3 b4:1 | c5:2 a4:3/2 f4:1/2 | g4:3 e4:1
+motif high: @rise | g5:3 f#5:1/2 e5:1/2 | f5:3 e5:1/2 eb5:1/2 | e5:5/2 g4:1 d4:1/2
+motif turn: @rise | d5:2 c5:1 b4:1 | c#5:1 e5:1/2 a5:1 d5:1 d#5:1/2 | b4:4
+motif major: r:1 g3+b3+d4:1 r:1 vol=0.80 g3+b3+d4:1
+motif minor: r:1 g3+b3+e4:1 r:1 vol=0.80 g3+b3+e4:1
+motif walk: e2:3/2 b2:1/2 e3:1 b2:1
+motif road: @walk | @walk,t3 | @walk,t1 | c2:2 g2:1 d2:1
+motif strum: @minor | @major | @major,t-2 | @major,t5
+motif ring: r:2 b4:1 e5:1 | d5:2 r:2
+
+; 1-12. Hit the low E together, then leave a gap for the climb.
+lead: @first | @high | @turn |
+low: @first,t-12 | @high,t-12 | @turn,t-12 |
+bell: @ring | r:8 | r:4 | b4:2 d5:1 r:1 | a4:2 c5:1 r:1 | g4:2 r:2 | r:12 | r:3 d#5:1/2 f#5:1/2 |
+pluck: e3+g3+b3:1 r:1/2 b3:1/2 r:2 | @major | @major,t-2 | @major,t5 | @strum |
+pluck: @minor | @major | @major,t2 | @major,t4 |
+bed: r:4 | b3+d4:4 | a3+c4:4 | g3+c4:4 | g3+b3:4 | b3+d4:4 | a3+c4:4 | g3+c4:4 |
+bed: g3+b3:4 | b3+d4:4 | a3+c#4:4 | b3+d#4:4 |
+piano: e3+b3+g4:1 r:3 | r:2 g4:1/2 a4:1/2 b4:1 | r:2 c5:1/2 a4:1/2 r:1 | r:2 e5:1/2 d5:1/2 c5:1 |
+piano: r:12 | r:2 g3:1/2 c4 e4 g4 | r:4 | r:2 g4:1 d4:1 | e4:2 r:2 | r:1 f#4:1 a4:1 b4:1 |
+bass: @road | @road | @walk | @walk,t3 | @walk,t5 | b2:2 f#2:1 d#2:1 |
+kit: k:1 r:1 t:1 h:1 | ( k+h:1 h:1 s+h:1 h:1 | )x2 k:1 h:1 s:1 t:1/2 t:1/2 |
+kit: ( k+h:1 s:1 k:1/2 h:1/2 s:1 | )x3 k+h:1 s:1 k:1 o:1 |
+kit: k:1 h:1 s:1 h:1 | k+h:1 s:1 k:1 s:1 | k+h:1 s:1 k:1/2 h:1/2 s:1 | k:1 h:1 t:1/2 t:1/2 s:1 |
+
+; 13-20. A second tune in G. Repeat the question over a different bass.
+motif question: b4:1/2 d5:1/2 g5:3/2 d5:1/2 b4:1 | a4:1 d5:2 r:1
+motif pick: g3:1/2 d4 b3 d4 g4:1 d4:1
+motif pickm: e3:1/2 b3 g3 b3 e4:1 b3:1
+lead: @question | g4:1/2 b4:1/2 e5:3/2 b4:1/2 g4:1 | a4:2 g4:1 r:1 |
+lead: @question | c5:1/2 b4:1/2 a4:1 e5:1 d5:1 | b4:3 r:1 |
+low: @pick | @pick,t-5 | @pickm | @pick,t5 | @pick | @pick,t-5 | @pickm,t5 | @pick,t5 |
+pluck: @major | @major,t-5 | @minor | @major,t5 | @major | @major,t-5 | @minor,t5 | @major,t5 |
+bed: b3+d4:4 | a3+d4:4 | g3+b3:4 | g3+c4:4 | g3+b3:4 | f#3+a3:4 | e3+c4:4 | e3+b3:4 |
+piano: r:4 | r:3 f#4:1/2 a4 | r:4 | r:2 e4:1/2 g4 a4 c5 | r:4 | r:3 d4:1/2 f#4 | r:4 | g4:1 e4:1 d4:1 b3:1 |
+bell: r:12 | e5:2 r:2 | r:12 | r:2 g5:2 |
+bass: g2:2 d3:1 g2:1 | f#2:2 a2:1 d3:1 | e2:2 b2:1 d3:1 | c3:2 g2:1 a2:1 |
+bass: b2:2 d3:1 g2:1 | a2:2 d3:1 f#2:1 | a2:2 e3:1 g2:1 | c3:2 g2:1 r:1 |
+kit: ( k+h:1 s:1 k:1/2 h:1/2 s+h:1 | )x3 k:1 s:1 k:1 o:1 |
+kit: ( k:1 s+h:1 k:1 h:1/2 s:1/2 | )x3 k:1 h:1 t:1 r:1 |
+
+; 21-28. The drums give way to fingerpicking. Home floats over Cmaj7.
+lead: r:32 |
+piano: @home,n4,t-10 | b4:2 g4:1 e4:1 | a4:3/2 g4:1/2 e4:1 c4:1 | d4:3 r:1 |
+piano: e4:1/2 g4:1/2 b4:2 g4:1 | f#4:1 d4:2 a3:1 | c4:1 e4:1 g4:3/2 f#4:1/2 | e4:2 d#4:1 r:1 |
+low: vol=0.76 @pick,t5 | @pickm | @pickm,t5 | @pick,t-5 |
+low: vol=0.76 @pick | @pick,t-5 | c3:1 g3:1 e4:1 g3:1 | b2:1 f#3:1 b3:1 d#4:1 |
+bed: vol=0.66 g3+b3:4 | g3+b3:4 | a3+c4:4 | f#3+a3:4 | g3+b3:4 | a3+d4:4 | g3+c4:4 | f#3+b3:4 |
+bell: r:6 e5:2 | r:4 | r:2 a4:1 d5:1 | r:8 | r:4 | b4:2 r:2 |
+pluck: r:24 | vol=0.60 @major,t5 | @major,t4 |
+bass: vol=0.78 c3:3 g2:1 | b2:3 g2:1 | a2:3 e2:1 | d2:3 a2:1 |
+bass: vol=0.82 g2:3 d3:1 | f#2:3 d2:1 | c3:2 g2:1 c3:1 | b2:2 f#2:1 d#2:1 |
+kit: r:16 | vol=0.62 k:2 h:2 | k:2 h:2 | k:1 h:1 t:1 h:1 | k:1 t:1 s:1/2 t:1/2 h:1 |
+
+; 29-36. Guitar and piano take the lower line, pulse answers in the gaps.
+low: @first,t-12 | @high,t-12 |
+piano: @first | r:4 | d4:1/2 g4 b4 d5 b4:1 g4:1 | c4:1/2 f4 a4 c5 a4:1 f4:1 | e4:1 g4:1 c5:2 |
+lead: r:4 | vol=0.78 r:2 b4:1/2 a4:1/2 g4:1 | r:4 | vol=0.78 r:2 e5:1/2 d5:1/2 c5:1 |
+lead: r:2 b4:1 e5:1 | g5:3 f#5:1/2 e5:1/2 | f5:3 e5:1/2 eb5:1/2 | e5:3 r:1 |
+pluck: vol=0.75 @strum | @strum |
+bell: @ring | r:8 | r:12 | r:2 g4:1 c5:1 |
+bed: r:8 | f3+a3:4 | e3+g3:4 | g3+b3:4 | g3+d4:4 | a3+c4:4 | g3+e4:4 |
+bass: @road | e2:1 b2:1 e3:1 f#2:1 | g2:2 d3:1 g2:1 | f2:2 c3:1 a2:1 | e2:2 g2:1 c3:1 |
+kit: ( k:1 h:1 s:1 h:1 | )x3 k:2 t:1 h:1 | ( k+h:1 s:1 k:1/2 h:1/2 s:1 | )x3 k:1 s:1 t:1 o:1 |
+
+; 37-44. The guitar climbs against a falling bass. C major slips to C minor.
+motif lift: r:1/2 e4:1/2 a4:1 b4:1 c5:1 | d5:2 a4:1 r:1
+lead: @lift | b4:1/2 d5:1/2 g5:2 f#5:1 | e5:2 b4:2 |
+lead: @lift | e5:3/2 d5:1/2 eb5:3/2 c5:1/2 | b4:2 r:1 d#5:1 |
+low: a3:1 e4:1 a4:2 | a3:1 d4:1 f#4:2 | b3:1 d4:1 g4:2 | b3:1 e4:1 g4:2 |
+low: @pickm,t5 | @pick,t-5 | c3+g3:1 e4:1 c3+g3:1 eb4:1 | b2+f#3:2 b3+d#4:2 |
+pluck: @minor,t5 | @major,t-5 | @major | @minor | @minor,t5 | @major,t-5 | r:1 g3+c4+e4:1 r:1 g3+c4+eb4:1 | @major,t4 |
+bed: c4+e4:4 | a3+d4:4 | b3+d4:4 | g3+b3:4 | a3+c4:4 | a3+d4:4 | g3+e4:2 g3+eb4:2 | f#3+d#4:4 |
+piano: r:4 | r:2 d4:1/2 f#4 a4 d5 | r:4 | r:2 g4:1/2 e4 d4 b3 |
+piano: r:4 | r:2 f#4:1/2 a4 d5 f#5 | g4:2 g4:2 | f#4:1 b4:1 d#5:1 r:1 |
+bell: r:8 | g5:2 r:2 | r:12 | e5:2 eb5:2 | r:4 |
+bass: a2:2 e3:1 g2:1 | f#2:2 d3:1 a2:1 | g2:2 d3:1 f#2:1 | e2:2 b2:1 g2:1 |
+bass: a2:2 c3:1 e3:1 | d3:2 a2:1 d3:1 | c3:2 g2:2 | b2:2 f#2:1 r:1 |
+kit: ( k:1 h:1 s+h:1 k:1/2 h:1/2 | )x4 ( k+h:1 s:1 k:1/2 h:1/2 s:1 | )x2 k:1 s:1 k:1 s:1 | k:1 t:1/2 t:1/2 s:1 r:1 |
+
+; 45-56. Strings harmonize the riff. Hand the pickup back to the lead.
+lead: @first | @high | @rise | d5:2 c5:1 b4:1 | c#5:1 e5:1/2 a5:1 d5:1 d#5:1/2 | @pickup |
+low: @first,t-12 | @high,t-12 | @turn,t-12 |
+pluck: @strum | @strum | @minor | @major | @major,t2 | r:4 |
+bell: @ring | r:8 | r:4 | g5:2 r:2 | f5:2 r:2 | e5:2 r:2 | r:12 | b4:1 r:3 |
+bed: b3:2 g4:2 | b3+g4:3 d4:1 | a3+f4:2 f3+c4:2 | e3+c4:3 g3:1 |
+bed: b3+e4:4 | b3+g4:4 | a3+f4:4 | g3+e4:4 | g3+b3:4 | b3+d4:4 | a3+e4:4 | b3+f#4:2 r:2 |
+piano: r:2 g4:1/2 b4 e5 g5 | r:2 g4:1/2 a4 b4 d5 | r:2 f4:1/2 a4 c5 f5 | e5:1 d5:1 c5:2 |
+piano: e4:1 g4:1 b4:2 | d4:1 g4:1 b4:2 | c4:1 f4:1 a4:2 | g4:1 e4:1 c4:2 |
+piano: r:4 | r:2 g4:1/2 d4 b3 g3 | a3+e4:2 c#4+e4:2 | b3+d#4:1 r:3 |
+bass: @road | @road | @walk | @walk,t3 | @walk,t5 | b2:2 f#2:1 d#2:1 |
+kit: k+c:1 s:1 k:1 h:1 | ( k+h:1 s:1 k:1/2 h:1/2 s:1 | )x2 k+h:1 s:1 k:1 o:1 |
+kit: ( k+h:1 s:1 k:1/2 h:1/2 s:1 | )x3 k:1 s:1 t:1 h:1 |
+kit: k:1 h:1 s:1 h:1 | k:1 s:1 k:1 s:1 | k:1 h:1 t:1 s:1 | k:1 r:2 h:1 |

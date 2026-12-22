@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1000-vp10-teacher-repaint-as-classic-nes-rpg-pixel-ar",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 288 characters>",
+      "format": "png"
+    },
+    "description": "<elided 258 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "bff2a5b7-da08-47da-906f-04071b62a05a",
+    "generation_id": "93368fef-bd4f-43cd-9f0b-48e7cf63a392"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp10-teacher.png"
+  ]
+}

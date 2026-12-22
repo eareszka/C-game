@@ -76,7 +76,7 @@ DEP = $(OBJ:.o=.d)
 
 TARGET = game$(EXE)
 
-.PHONY: all run clean tile_editor dngshot dngcensus spawncensus battlecensus oreprof dngportals shot coastprobe sheetcensus cliffprobe sfxdump musicdump biomecensus propcheck poicensus wildcensus chasecheck tumblecheck cliff_leak_check movecensus
+.PHONY: all run clean tile_editor dngshot dngcensus spawncensus battlecensus oreprof dngportals shot coastprobe sheetcensus cliffprobe sfxdump musicdump biomecensus propcheck poicensus roomcensus wildcensus chasecheck tumblecheck cliff_leak_check movecensus
 
 all: $(TARGET)
 
@@ -192,6 +192,13 @@ wildcensus: wildcensus$(EXE)
 
 wildcensus$(EXE): tools/wildcensus.cpp $(HEADLESS_OBJ)
 	$(HEADLESS_CXX) tools/wildcensus.cpp $(HEADLESS_OBJ) -o $@ $(HEADLESS_LIBS) -lm -lpthread
+
+# The villages' rooms over 200 worlds: caps held, no room twice in a world (src/village_rooms.inc).
+# Stops each world after the villages, on the traced tilemap object (see coastprobe).
+roomcensus: roomcensus$(EXE)
+
+roomcensus$(EXE): tools/roomcensus.cpp src/tilemap_trace.o $(TRACE_OBJ)
+	$(HEADLESS_CXX) -DGEN_TRACE tools/roomcensus.cpp src/tilemap_trace.o $(TRACE_OBJ) -o $@ $(HEADLESS_LIBS) -lm -lpthread
 
 # The props break as they should: blows, cells cleared and kept gone, drops paid.
 # The unique places over eight worlds: each laid once, whole, on its ground, reachable.

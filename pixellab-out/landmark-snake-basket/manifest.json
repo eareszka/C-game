@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "subject": "landmark-snake-basket",
+  "generated": "2026-12-20T07:14:52Z",
+  "spent": {
+    "calls": 1,
+    "generations": 1.0,
+    "usd": 0.0
+  },
+  "characters": [],
+  "loose": [
+    {
+      "kind": "sprites",
+      "route": "create-image-pixflux",
+      "run": "landmark-snake-basket_sprites_v1",
+      "directory": "sprites/v1",
+      "files": [
+        "lm-snake-basket.png"
+      ],
+      "ids": {}
+    }
+  ]
+}

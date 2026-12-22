@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-staircase_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a straight flight of dark grey stone steps climbing up into the air and stopping, nothing at the top, no walls, no railing, flat colours, simple bold shape",
+    "image_size": {
+      "width": 128,
+      "height": 160
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAEAAAAAQCAIAAAAphe5+AAAARklEQVR4nNXOsQ2AMBDAQONdIhZInY79V2KGFwXy1S58MbT3GfVr3aP+nGfUS5zESZzESZzESZzESZzESZzESZzE+ffAVy9SBwH4Fvn6JAAAAABJRU5ErkJggg==",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "staircase.png"
+  ]
+}

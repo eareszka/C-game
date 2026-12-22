@@ -1,0 +1,8 @@
+need 45degree oblique projected ground 
+
+state overworld
+seed 2148
+player px 38899,38634 tile 1215,1207
+worldgen 34
+frame 640x480
+taken 2026-12-19 23:36:20

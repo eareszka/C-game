@@ -271,209 +271,6 @@ static SDL_Texture* s_shore_in_tex[256][EDGE_VARIANTS]  = {};  // shallows insid
 // they are first asked for.
 static SDL_Texture* s_track_tex[2][2][256] = {};
 static bool s_track_on[2][2][256][256];
-// A trail's (ROUTE_TRAIL) are the road's own, eroded (trail_mask): one per
-// distinct mask, and which one each tile and tone takes, worked out once.
-static std::vector<std::array<bool, 256>> s_tmask;
-static std::vector<SDL_Texture*> s_tmask_tex;
-static std::unordered_map<uint64_t, int> s_tmask_at;         // tile and tone -> s_tmask
-static std::unordered_map<std::string, int> s_tmask_same;    // a mask's bits -> s_tmask
-// Bumped when the trails are laid: a new world's trails lie elsewhere, so
-// which mask a tile takes is asked again (s_tmask_at). The masks themselves
-// keep.
-static std::atomic<unsigned> s_trail_world{0};
-static unsigned s_tmask_world = 0;
-// Each trail's centre line, as it was laid (route_network), in tiles (a tile
-// spans [t, t + 1]): the trail is drawn from it, one even width (trail_mask),
-// not from its tiles, whose stroke is two tiles thick here and three there
-// (the user, 2026-11-17: the trails "shrink and grow in width"). Bucketed by
-// TSEG_CHUNK-tile chunk.
-struct TrailSeg { float ax, ay, bx, by; };
-static std::vector<TrailSeg> s_trail_segs;
-static std::unordered_map<int, std::vector<int>> s_trail_seg_at;
-static const int TSEG_CHUNK = 8;
-// The trails' stroke on a grid of half-tile cells, (2 MAP_WIDTH) x (2 MAP_HEIGHT),
-// laid from the lines with the road's two-by-two brush (trail_seg_index), and a
-// cell's masks by its eight neighbours, the road's at half size
-// (build_track_textures): [0 beside the stroke, 1 on it][band, paving][config].
-static std::vector<uint8_t> s_trail_sub;
-static inline bool trail_sub_at(int sx, int sy) {
-    int tx = (int)floorf(sx / 2.0f), ty = (int)floorf(sy / 2.0f);
-    const int ox = sx - 2 * tx, oy = sy - 2 * ty;
-    if (s_trail_sub.empty() || !in_world(&tx, &ty)) return false;
-    return s_trail_sub[(size_t)(2 * ty + oy) * (2 * MAP_WIDTH) + 2 * tx + ox] != 0;
-}
-static float wrap_dt(float d, bool y) { return (y ? wrap_dpy(d * TILE_SIZE) : wrap_dpx(d * TILE_SIZE)) / TILE_SIZE; }
-static void trail_seg_add(float ax, float ay, float bx, float by) {
-    // b kept beside a across the world's seam
-    s_trail_segs.push_back({ ax, ay, ax + wrap_dt(bx - ax, false), ay + wrap_dt(by - ay, true) });
-}
-static const float BARN_LANE_END = 1.0f;   // a barn lane's line ends this many tiles below the doors' row
-// Once the trails are laid: the lines of trail since taken away (a scrap no
-// network reached) go, and the rest are bucketed by every chunk they cross.
-static void trail_seg_index(const Tilemap* map) {
-    std::vector<TrailSeg> kept;
-    for (const TrailSeg& s : s_trail_segs) {
-        int mx = (int)floorf((s.ax + s.bx) * 0.5f), my = (int)floorf((s.ay + s.by) * 0.5f);
-        if (in_world(&mx, &my) && map->route[my][mx] != ROUTE_NONE) kept.push_back(s);
-    }
-    s_trail_segs.swap(kept);
-    s_trail_seg_at.clear();
-    const int CW = (MAP_WIDTH + TSEG_CHUNK - 1) / TSEG_CHUNK;
-    auto chunk_of = [&](float fx, float fy) {
-        int tx = (int)floorf(fx), ty = (int)floorf(fy);
-        if (!in_world(&tx, &ty)) return -1;
-        return (ty / TSEG_CHUNK) * CW + tx / TSEG_CHUNK;
-    };
-    auto bucket = [&](int i) {
-        const TrailSeg& s = s_trail_segs[i];
-        int x0 = (int)floorf(fminf(s.ax, s.bx)) / TSEG_CHUNK - 1, x1 = (int)floorf(fmaxf(s.ax, s.bx)) / TSEG_CHUNK + 1;
-        int y0 = (int)floorf(fminf(s.ay, s.by)) / TSEG_CHUNK - 1, y1 = (int)floorf(fmaxf(s.ay, s.by)) / TSEG_CHUNK + 1;
-        for (int cy = y0; cy <= y1; cy++)
-            for (int cx = x0; cx <= x1; cx++) {
-                int tx = cx * TSEG_CHUNK, ty = cy * TSEG_CHUNK;
-                if (!in_world(&tx, &ty)) continue;
-                std::vector<int>& v = s_trail_seg_at[(ty / TSEG_CHUNK) * CW + tx / TSEG_CHUNK];
-                if (v.empty() || v.back() != i) v.push_back(i);
-            }
-    };
-    const int laid = (int)s_trail_segs.size();
-    for (int i = 0; i < laid; i++) bucket(i);
-
-    // A branch's line ends where its path did, beside the track it joins: the
-    // stroke's tiles filled the gap, the line does not. Each loose end -- no
-    // other line starts or ends there -- is carried on to the nearest point of
-    // another track within JOIN_R tiles, where the way there is all track's
-    // tiles: a line not its own (more than OWN tiles back along its chain) or
-    // a road tile's middle. A true end -- a dungeon's door, a barn's lane --
-    // has no track round it and stays as it is.
-    const float JOIN_R = 3.0f, OWN = 4.0f;
-    auto key = [](float fx, float fy) {
-        return (int64_t)lroundf(fx * 16.0f) * 1000003LL + (int64_t)lroundf(fy * 16.0f);
-    };
-    std::unordered_map<int64_t, std::vector<int>> ends;   // an end's spot -> the lines that end there
-    for (int i = 0; i < laid; i++) {                       // (a dot, where a path starts, is no line)
-        const TrailSeg& s = s_trail_segs[i];
-        if (key(s.bx, s.by) == key(s.ax, s.ay)) continue;
-        ends[key(s.ax, s.ay)].push_back(i);
-        ends[key(s.bx, s.by)].push_back(i);
-    }
-    auto on_track = [&](float ax, float ay, float bx, float by) {
-        float dx = bx - ax, dy = by - ay;
-        int n = (int)ceilf(sqrtf(dx * dx + dy * dy) * 4.0f) + 1;
-        for (int j = 0; j <= n; j++) {
-            int tx = (int)floorf(ax + dx * j / n), ty = (int)floorf(ay + dy * j / n);
-            if (!in_world(&tx, &ty) || map->route[ty][tx] == ROUTE_NONE) return false;
-        }
-        return true;
-    };
-    std::vector<TrailSeg> joins;
-    std::unordered_set<int> own;
-    for (int i = 0; i < laid; i++)
-        for (int e = 0; e < 2; e++) {
-            const TrailSeg& s = s_trail_segs[i];
-            const float ex = e ? s.bx : s.ax, ey = e ? s.by : s.ay;
-            if (key(s.bx, s.by) == key(s.ax, s.ay)) continue;   // a dot
-            if (ends[key(ex, ey)].size() != 1) continue;     // joined to another line
-            { int tx = (int)floorf(ex), ty = (int)floorf(ey);
-              if (in_world(&tx, &ty) && map->route[ty][tx] == ROUTE_ROAD) continue; }   // ends on a road: drawn over
-            // its own chain, OWN tiles back
-            own.clear();
-            std::vector<std::pair<int, float>> walk{ { i, 0.0f } };
-            own.insert(i);
-            for (size_t h = 0; h < walk.size(); h++) {
-                const TrailSeg& w = s_trail_segs[walk[h].first];
-                float len = walk[h].second + sqrtf((w.bx - w.ax) * (w.bx - w.ax) + (w.by - w.ay) * (w.by - w.ay));
-                if (len > OWN) continue;
-                for (int p = 0; p < 2; p++) {
-                    auto it = ends.find(p ? key(w.bx, w.by) : key(w.ax, w.ay));
-                    if (it == ends.end()) continue;
-                    for (int o : it->second)
-                        if (own.insert(o).second) walk.push_back({ o, len });
-                }
-            }
-            float best = JOIN_R * JOIN_R, bx = 0, by = 0;
-            bool found = false;
-            int c = chunk_of(ex, ey);
-            auto at = c >= 0 ? s_trail_seg_at.find(c) : s_trail_seg_at.end();
-            if (at != s_trail_seg_at.end())
-                for (int o : at->second) {
-                    if (own.count(o)) continue;
-                    const TrailSeg& t = s_trail_segs[o];
-                    if (key(t.ax, t.ay) == key(t.bx, t.by)) continue;     // a dot is no track
-                    float ux = wrap_dt(ex - t.ax, false), uy = wrap_dt(ey - t.ay, true);
-                    float sx = t.bx - t.ax, sy = t.by - t.ay, sl = sx * sx + sy * sy;
-                    float u = sl > 1e-6f ? fminf(1.0f, fmaxf(0.0f, (ux * sx + uy * sy) / sl)) : 0.0f;
-                    float qx = ex - ux + u * sx, qy = ey - uy + u * sy;     // the nearest point, beside the end
-                    float d2 = (qx - ex) * (qx - ex) + (qy - ey) * (qy - ey);
-                    if (d2 < best && on_track(ex, ey, qx, qy)) { best = d2; bx = qx; by = qy; found = true; }
-                }
-            for (int dy = -3; dy <= 3; dy++)                            // or a road tile's middle
-                for (int dx = -3; dx <= 3; dx++) {
-                    int tx = (int)floorf(ex) + dx, ty = (int)floorf(ey) + dy;
-                    if (!in_world(&tx, &ty) || map->route[ty][tx] != ROUTE_ROAD) continue;
-                    float qx = (int)floorf(ex) + dx + 0.5f, qy = (int)floorf(ey) + dy + 0.5f;
-                    float d2 = (qx - ex) * (qx - ex) + (qy - ey) * (qy - ey);
-                    if (d2 < best && on_track(ex, ey, qx, qy)) { best = d2; bx = qx; by = qy; found = true; }
-                }
-            if (found && best > 1e-3f) joins.push_back({ ex, ey, bx, by });   // (none where it already lies on one)
-        }
-    for (const TrailSeg& j : joins) {
-        s_trail_segs.push_back(j);
-        bucket((int)s_trail_segs.size() - 1);
-    }
-
-    // The stroke, laid on the half-tile grid as a road's is on the tiles: the
-    // two-by-two brush with its middle on the line, a cell at a time along it.
-    // Within TRAIL_FLARE tiles of a road it widens, to TRAIL_FLARE_R cells at
-    // the road's edge, so it opens into the road as one road opens into
-    // another (the user, 2026-11-17: "transition from roads to trails should
-    // be seemless").
-    const float TRAIL_FLARE = 1.25f, TRAIL_FLARE_R = 2.1f;
-    s_trail_sub.assign((size_t)(2 * MAP_WIDTH) * (2 * MAP_HEIGHT), 0);
-    auto set_cell = [&](int sx, int sy) {
-        int tx = (int)floorf(sx / 2.0f), ty = (int)floorf(sy / 2.0f);
-        const int ox = sx - 2 * tx, oy = sy - 2 * ty;
-        if (!in_world(&tx, &ty)) return;
-        s_trail_sub[(size_t)(2 * ty + oy) * (2 * MAP_WIDTH) + 2 * tx + ox] = 1;
-    };
-    auto stamp = [&](float px, float py) {                 // the line's point, in tiles
-        int sx0 = (int)floorf(2.0f * px - 1.0f), sy0 = (int)floorf(2.0f * py - 1.0f);
-        for (int k = 0; k < 4; k++) set_cell(sx0 + (k & 1), sy0 + (k >> 1));
-        // how far the road's edge is, in tiles: outside its tiles, the way to
-        // the nearest; inside, less how deep in (the band lies a quarter tile in)
-        const int bx = (int)floorf(px), by = (int)floorf(py);
-        auto square = [&](int dx, int dy) {
-            float ex = fmaxf(fmaxf((float)(bx + dx) - px, px - (float)(bx + dx + 1)), 0.0f);
-            float ey = fmaxf(fmaxf((float)(by + dy) - py, py - (float)(by + dy + 1)), 0.0f);
-            return sqrtf(ex * ex + ey * ey);
-        };
-        float to_road = 1e9f, to_off = 1e9f;
-        for (int dy = -2; dy <= 2; dy++)
-            for (int dx = -2; dx <= 2; dx++) {
-                int tx = bx + dx, ty = by + dy;
-                if (!in_world(&tx, &ty)) continue;
-                if (map->route[ty][tx] == ROUTE_ROAD) to_road = fminf(to_road, square(dx, dy));
-                else to_off = fminf(to_off, square(dx, dy));
-            }
-        const float e = to_road > 0.0f ? to_road : -to_off;
-        if (e >= TRAIL_FLARE || e < -0.5f) return;       // far off, or well inside the road
-        float f = 1.0f - fmaxf(e, 0.0f) / TRAIL_FLARE;
-        f = f * f;
-        const float r = 1.0f + (TRAIL_FLARE_R - 1.0f) * f;     // in cells, round the point
-        const float cx = 2.0f * px, cy = 2.0f * py;
-        for (int sy = (int)floorf(cy - r) - 1; sy <= (int)ceilf(cy + r); sy++)
-            for (int sx = (int)floorf(cx - r) - 1; sx <= (int)ceilf(cx + r); sx++) {
-                float ex = sx + 0.5f - cx, ey = sy + 0.5f - cy;
-                if (ex * ex + ey * ey <= r * r) set_cell(sx, sy);
-            }
-    };
-    for (const TrailSeg& s : s_trail_segs) {
-        float dx = s.bx - s.ax, dy = s.by - s.ay;
-        int steps = std::max(1, (int)ceilf(fmaxf(fabsf(dx), fabsf(dy)) * 2.0f));
-        for (int j = 0; j <= steps; j++) stamp(s.ax + dx * j / steps, s.ay + dy * j / steps);
-    }
-    if (getenv("ROUTE_STATS")) fprintf(stderr, "trail lines: %d, loose ends joined: %d%c", laid, (int)joins.size(), 10);
-}
 // And the track drawn slanted, the run-up to a bridge lying back: [its left
 // sliver, its middle, its right part][the band, the paving].
 static SDL_Texture* s_slant_tex[3][2] = {};
@@ -775,6 +572,48 @@ int village_at(const Tilemap* map, int x, int y) {
     return -1;
 }
 
+// The villages' rooms, a pool a biome (the user, 2026-12-21: "make each
+// interior unique ... so no two are the same"): every door of a village opens
+// a room of its pool, and no room opens from two doors in one world. The caps
+// bound how many villages a world has of each, so a pool's size is exact:
+// cap x the most doors a village of it holds (house_row's width: 4, the
+// meadow's barn taking one of its 3 places; the wasteland's touching huts too,
+// the third past the well a tile short -- roomcensus over 200 worlds agrees).
+#include "village_rooms.inc"
+const int VILLAGE_CAP[VP_COUNT] = { 4, 2, 3, 3, 3, 2 };
+static const int VILLAGE_MOST_DOORS[VP_COUNT] = { 4, 3, 4, 4, 4, 4 };
+static int pool_of(int set, int biome) {
+    return set == VS_MEADOW ? VP_MEADOW : set == VS_SAND ? VP_SAND : set == VS_SNOW ? VP_SNOW
+         : set == VS_WASTE ? VP_WASTE : biome == TILE_TREE ? VP_FOREST : VP_PLAINS;
+}
+int village_pool(const VillagePlacement* v) { return pool_of(v->set, v->biome); }
+const char* village_pool_name(int pool) {
+    static const char* N[VP_COUNT] = { "plains", "meadow", "forest", "desert", "snow", "wasteland" };
+    return pool >= 0 && pool < VP_COUNT ? N[pool] : "?";
+}
+int village_pool_target(int pool) { return VILLAGE_CAP[pool] * VILLAGE_MOST_DOORS[pool]; }
+int village_pool_rooms(int pool) {
+    int n = 0;
+    for (const VillageRoom& r : VILLAGE_ROOMS) n += r.pool == pool;
+    return n;
+}
+// A pool deals its own rooms only once all of them are drawn; until then its
+// doors open the start town's rooms as before (2..6).
+static bool pool_dealt(int pool) { return village_pool_rooms(pool) >= village_pool_target(pool); }
+// A room of the pool for a house `w` tiles wide that no door in the world opens
+// yet: how many there are, and with `pick` in [0, n) that one's id.
+static int free_rooms(const Tilemap* map, int pool, int w, int pick = -1) {
+    int n = 0;
+    for (const VillageRoom& r : VILLAGE_ROOMS) {
+        if (r.pool != pool || r.w != w) continue;
+        bool used = false;
+        for (int d = 0; d < map->num_doors && !used; d++) used = map->doors[d].interior_id == r.id;
+        if (used) continue;
+        if (n++ == pick) return r.id;
+    }
+    return pick < 0 ? n : -1;
+}
+
 // Whether tile (x, y) lies on a boss site's patch (the Boss sites stage: 7
 // wide, 5 tall above its feet, and a row more for a piece whose top cell is
 // drawn a tile up): what keeps the later stages' pieces off the ground a boss
@@ -797,9 +636,9 @@ static bool boss_site_at(const Tilemap* map, int x, int y) {
 //   S: (L, B) ------[gate]------- (R, B)
 //
 // `inside(x, y)` lays whatever the yard holds on each tile within, `fence(x,
-// y)` a fence cell: the graveyards' yard (path inside, their own safe
-// stamping, the gate south), and a farm's fields (the field's cell inside,
-// the gate on the street).
+// y)` a fence cell: a farm's fields (the field's cell inside, the gate on
+// the street). The graveyards' yards were laid by this too; theirs is
+// yard_layout now, the same parallelogram closed round what it meets.
 template <class Inside, class Fence>
 static void lay_yard(int L, int T, int span, int H, Inside inside, Fence fence, bool gate_north = false) {
     const int R = L + span, B = T + H;
@@ -1077,7 +916,7 @@ static int art_cells_at(const Tilemap* map, int x, int y, ArtAt out[3]) {
             ov += (int)((world_ms() / AMBIENT_FRAME_MS + (unsigned)(ox * 7 + oy * 13)) % p.frames) * p.w;
         out[n++] = { ov, ox, oy };
     } else if (entrance_art_role(ov) != ART_NONE) {
-        if (int id = xuelin_frame(ov)) out[n++] = { id, x, y };
+        if (int id = xuelin_frame(ov)) out[n++] = { poi_frame_cell(id), x, y };   // and the unique places' animated pieces
     }
     else if (is_node(ov))
         out[n++] = { node_cell(ov, x, y), x, y };
@@ -1150,7 +989,10 @@ static void clear_overlays_near_liquid(Tilemap* map) {
             // A structure entrance's art is a building, not a tree: it stands
             // whole beside water rather than losing a cell to it.
             // Nor is the wharf's: its sheds overhang the sea and its posts stand in it.
-            if (ov == 0 || entrance_art_role(ov) != ART_NONE || is_oasis_mark(ov) || is_coast_art(ov)) continue;
+            // A yard's wall stands where its layout put it, clear of the
+            // bank already (yard_cell_open): water come after it must not
+            // open its ring.
+            if (ov == 0 || entrance_art_role(ov) != ART_NONE || is_oasis_mark(ov) || is_coast_art(ov) || is_yard_wall(ov)) continue;
             bool dry = overlay_site_dry(map, x, y);
             // A tree's canopy is drawn one tile up, so that tile needs the same
             // clearance or the crown hangs out over the water.
@@ -2472,7 +2314,7 @@ static void stamp_town_pier(Tilemap* map, int tx, int ty, bool lay) {
             if (art) map->overlay[wy][wx] = TILE_TOWN0_BASE + (art - 6);
             if (art == LIGHTHOUSE_DOOR && map->num_doors < MAX_INTERIOR_DOORS) {
                 map->lighthouse_door = map->num_doors;
-                map->doors[map->num_doors++] = { wx, wy, 2, 4 };
+                map->doors[map->num_doors++] = { wx, wy, 2, LIGHTHOUSE_ROOM };   // its own room (poi.h)
             }
             // The deck's floor: its most seaward tile is the tip, where the
             // boat is boarded (src/story.cpp, main.cpp).
@@ -2710,7 +2552,9 @@ static void street_tee(Tilemap* map, int k, int y) { put_street(map, k - y, y, "
 // gate's far end. The grass's and the snow's fence the row's ends; the
 // meadow's are farms, a barn among the houses and fields fenced south of the
 // street; the wasteland's huts stand shoulder to shoulder. Every door opens
-// one of the start town's rooms (2..6). All of it from the seed and the
+// a room of the village's pool no other door in the world opens (village_pool;
+// one of the start town's rooms, 2..6, while the pool is still being drawn).
+// All of it from the seed and the
 // village's index, so a world rebuilds the same from its save.
 static void stamp_village(Tilemap* map, int tx, int ty, int biome, unsigned int seed) {
     const int vi = map->num_villages;
@@ -2785,10 +2629,13 @@ static void stamp_village(Tilemap* map, int tx, int ty, int biome, unsigned int 
     const int gap = set == VS_WASTE ? 0 : 1;                  // the wasteland's huts shoulder to shoulder
     struct Spot { int x, y, w, h, dx, dw; };                  // a house laid: its block, its door
     Spot laid[12]; int nl = 0;
+    const int pool = pool_of(set, biome);
+    const bool dealt = pool_dealt(pool);
     auto lay_house = [&](const VillageHouse& h, int x, int y) {
         lay_art_block(map, h.col, h.row, h.w, h.h, x, y);
         if (h.door_w > 0 && map->num_doors < MAX_INTERIOR_DOORS)
-            map->doors[map->num_doors++] = { x + h.door_x, y + h.door_y, h.door_w, 2 + roll(5) };
+            map->doors[map->num_doors++] = { x + h.door_x, y + h.door_y, h.door_w,
+                                             dealt ? free_rooms(map, pool, h.w, roll(free_rooms(map, pool, h.w))) : 2 + roll(5) };
         if (nl < 12) laid[nl++] = { x, y, h.w, h.h, x + h.door_x, h.door_w };
     };
     // a row of houses, their bottoms on row `bottom`, from x0 to no further
@@ -2803,6 +2650,7 @@ static void stamp_village(Tilemap* map, int tx, int ty, int biome, unsigned int 
                 for (int i = 0; i < nh; i++) {
                     if (first && n == 0 && hs[i] != first) continue;
                     if (hs[i]->door_w == 0 && hs[i] != first) continue;   // the barn only where the farm puts it
+                    if (dealt && hs[i]->door_w > 0 && !free_rooms(map, pool, hs[i]->w)) continue;   // no room left its size
                     int hx = at;
                     if (round_well && hx + hs[i]->w > WX - 1 && hx < WX + 3) hx = WX + 3;
                     if (hx + hs[i]->w <= rx1 + 1) fit[nf++] = hs[i];
@@ -3041,9 +2889,6 @@ static void apply_destroyed(Tilemap* map);   // below tilemap_strike
 
 void tilemap_build_overworld_phase1(Tilemap* map, unsigned int seed) {
     s_world_done = false;
-    s_trail_segs.clear();
-    s_trail_sub.clear();
-    s_trail_seg_at.clear();
     // Which edge the ocean takes (0=W, 1=E, 2=N, 3=S), and with it which pair
     // of edges joins: the ocean and the edge across from it are the borders,
     // the other two wrap. Rolled here rather than in phase 2 so the runtime
@@ -3328,6 +3173,243 @@ static void graveyard_yard_size(DungeonEntranceType type, int& span, int& H) {
     else                               { span = 17; H = 14; }
 }
 
+// A yard's gate (the user, 2026-12-18): one, in the middle of its south wall,
+// of its left side or of its right side -- the north is the mausoleum's --
+// the one on the side its road comes from (the Roads choose it among the
+// sides whose ground takes a road). Its road leaves it in the yard's own
+// projection: from the south gate a country road's 45-degree run down and
+// back along the walls' slant, from a side gate level, YARD_RUN tiles
+// straight out on its two rows. The road ends in the gap (yard_gate_end);
+// the yard has no court (2026-12-19). A yard no road reaches has a bare
+// opening.
+// Bits on DungeonEntrance::yard_gates.
+enum { GATE_SOUTH = 1, GATE_WEST = 2, GATE_EAST = 4, GATE_BARE = 8 };
+static int s_yard_gate_stats[2];        // ROUTE_STATS: yards a road reaches, candidate gates shut
+static int s_yard_gate_epoch = 0;       // bumped when a gate is shut again (court_at's cache)
+static const int YARD_RUN = 6;
+// What the gates' roads out cleared (tile -> overlay), while the world is
+// made: a gate shut again gets its trees back (shut_gate).
+static std::unordered_map<int, int> s_stub_overlay;
+// ROUTE_STATS: yards with their fence open, road tiles inside, yards nearly
+// empty; fence cells moved in off the outline, and the yards that have any.
+static int s_yard_census[5];
+// The yards no road reaches (entrance index -> their candidate gates), walled
+// in while the roads are laid and given one bare opening after (open_remote_yards).
+static std::unordered_map<int, int> s_remote_yards;
+struct YardGate {
+    int gap[2][2];          // the two tiles of the wall left open
+    int ax, ay;             // where the network's road comes to it, and from
+    int8_t dir;             //   which way (route_network's node_entry)
+    int n;                  // its approach: its tiles, all plain road (part 2)
+    int tile[4 * (YARD_RUN + 2)][2];
+    int8_t part[4 * (YARD_RUN + 2)];
+};
+// Gate `which` (0 south, 1 west, 2 east) of the yard of the entrance at
+// (ex, ey) of this type.
+static void yard_gate(int type, int ex, int ey, int which, YardGate* g) {
+    int span, H;
+    graveyard_yard_size((DungeonEntranceType)type, span, H);
+    const int L = ex - span / 2 - H, T = ey - 1, B = T + H, R = L + span;
+    auto lx = [&](int ty) { return L + (B - ty); };
+    auto rx = [&](int ty) { return R + (B - ty); };
+    g->n = 0;
+    auto add = [&](int x, int y, int part) { g->tile[g->n][0] = x; g->tile[g->n][1] = y; g->part[g->n++] = (int8_t)part; };
+    if (which == 0) {
+        const int gx = (L + R) / 2;                 // lay_yard's own gate
+        g->gap[0][0] = gx;     g->gap[0][1] = B;
+        g->gap[1][0] = gx + 1; g->gap[1][1] = B;
+        // A country road's 45-degree run (the user, 2026-12-18: "exactly
+        // like diagonal country roads"): two by two blocks from the gap, a
+        // column back each row, down along the walls' slant, YARD_RUN of them
+        // after the gap's own; the network's road goes on the same way.
+        for (int j = 0; j <= YARD_RUN; j++)
+            for (int c = 0; c < 4; c++) {
+                const int x = gx - j + (c & 1), y = B + j + (c >> 1);
+                bool dup = false;
+                for (int i = 0; i < g->n && !dup; i++) dup = g->tile[i][0] == x && g->tile[i][1] == y;
+                if (!dup) add(x, y, 2);
+            }
+        g->ax = gx - YARD_RUN - 1; g->ay = B + YARD_RUN + 1; g->dir = 3;
+    } else {
+        const int tm = T + H / 2;
+        const int west = which == 1;
+        const int x0 = west ? lx(tm) : rx(tm), x1 = west ? lx(tm + 1) : rx(tm + 1);
+        g->gap[0][0] = x0; g->gap[0][1] = tm;
+        g->gap[1][0] = x1; g->gap[1][1] = tm + 1;
+        const int end_x = west ? x0 - 1 - YARD_RUN : x0 + 1 + YARD_RUN;   // both rows end square here
+        for (int row = 0; row < 2; row++) {
+            const int from = row ? x1 : x0;
+            if (west) for (int x = from - 1; x >= end_x; x--) add(x, tm + row, 2);
+            else      for (int x = from + 1; x <= end_x; x++) add(x, tm + row, 2);
+        }
+        g->ax = west ? end_x - 2 : end_x + 1; g->ay = tm; g->dir = west ? 4 : 0;
+    }
+}
+static inline bool settled_at(const Tilemap* map, int x, int y);
+
+// A yard's fence as it stands on the ground it is given (the user,
+// 2026-12-19: "the fence must always be on the last available perimeter spot
+// all the way around in a oblique projected style"): closed all the way round,
+// moved in past whatever its outline cannot stand on -- water, a rock face,
+// another structure -- to the nearest open cell. Sheared by the rows, u = x -
+// (B - y), the parallelogram is a plain rectangle, the fence's pieces join
+// their four neighbours in it (W, E, SW, NE: yard_wall_piece) and a step on
+// screen is one of (+-1, 0), +-(1, 1). So the fence is the open cells with
+// any of their eight neighbours outside: that ring is joined piece to piece in
+// the oblique style and no step gets past it. Outside is the world beyond the
+// rectangle and every cell of it that cannot be built on and is either
+// walkable or joined to the world beyond; a pool wholly inside stays the
+// yard's, with no ring of its own. A pocket of the inside cut off from the
+// door goes outside too, and the fence is worked out again; fence touching no
+// inside is dropped. Cells by (c, r) from (L, T): c = u - L, r = y - T.
+struct YardLayout {
+    enum { Y_OUT = 0, Y_FENCE = 1, Y_INSIDE = 2, Y_HELD = 3, Y_POOL = 4 };
+    int L, T, H, span, W, R;            // R rows, W columns
+    uint8_t st[32][32];                 // [r][c]
+    bool valid;
+    int inside, moved;                  // inside cells; fence cells off the outline
+    int x_of(int c, int r) const { return L + c + (H - r); }
+    // The state at world (x, y), wrapped or not; OUT beyond the rectangle.
+    int at(int x, int y) const {
+        const int r = wrap_dy(y - T), c = wrap_dx(x - L - H + r);
+        return r < 0 || r >= R || c < 0 || c >= W ? Y_OUT : st[r][c];
+    }
+};
+static bool yard_cell_open(const Tilemap* map, int x, int y) {
+    if (!in_world(&x, &y)) return false;
+    if (!wrapx() && (x < 2 || x >= MAP_WIDTH - 2)) return false;
+    if (!wrapy() && (y < 2 || y >= MAP_HEIGHT - 2)) return false;
+    if (tilemap_face_at(x, y) || s_cliff_elev[y][x] || settled_at(map, x, y) || map->route[y][x] != ROUTE_NONE) return false;
+    if (!overlay_site_dry(map, x, y)) return false;      // the bank's clearance, as every overlay has (clear_overlays_near_liquid)
+    const int t = map->tiles[y][x], ov = map->overlay[y][x];
+    return (t == TILE_GRASS || t == TILE_MEADOW || t == TILE_PATH || t == TILE_SAND || t == TILE_SNOW || t == TILE_WASTELAND)
+        && (ov == 0 || ov == TILE_TREE || ov == TILE_DEAD_TREE || ov == TILE_ROCK || ov == TILE_GOLD_ORE);   // cleared by the stamp
+}
+static void yard_layout(const Tilemap* map, int type, int ex, int ey, int sz, YardLayout* Y) {
+    int span, H;
+    graveyard_yard_size((DungeonEntranceType)type, span, H);
+    Y->L = ex - span / 2 - H; Y->T = ey - 1; Y->H = H; Y->span = span;
+    Y->W = span + 1; Y->R = H + 1;
+    const int W = Y->W, R = Y->R;
+    bool ok[32][32], walk[32][32], held[32][32], out[32][32];
+    for (int r = 0; r < R; r++)
+        for (int c = 0; c < W; c++) {
+            int x = Y->x_of(c, r), y = Y->T + r;
+            held[r][c] = wrap_dx(x - ex) >= 0 && wrap_dx(x - ex) < sz && wrap_dy(y - ey) >= 0 && wrap_dy(y - ey) < sz;
+            ok[r][c] = held[r][c] || yard_cell_open(map, x, y);
+            int wx = x, wy = y;                         // a road, say: a way round, not a pool
+            walk[r][c] = !ok[r][c] && tilemap_is_walkable(map, x, y) && in_world(&wx, &wy) && map->overlay[wy][wx] == 0;
+            out[r][c] = false;
+        }
+    // the door's front, where the inside is flooded from
+    const int fr = ey + sz - Y->T, fc = ex - Y->L - H + fr;
+    static const int N8[8][2] = { {1,0}, {-1,0}, {0,1}, {0,-1}, {1,1}, {-1,-1}, {1,-1}, {-1,1} };
+    static const int STEP[4][2] = { {1,0}, {-1,0}, {1,1}, {-1,-1} };   // a step on screen, as (dc, dr)
+    std::vector<int> q;
+    auto inr = [&](int c, int r) { return r >= 0 && r < R && c >= 0 && c < W; };
+    for (int pass = 0; pass < 3; pass++) {
+        // outside: blocked cells walkable or joined (8 ways) to the world beyond
+        q.clear();
+        for (int r = 0; r < R; r++)
+            for (int c = 0; c < W; c++)
+                if (!ok[r][c] && (out[r][c] || walk[r][c] || r == 0 || r == R - 1 || c == 0 || c == W - 1)) {
+                    out[r][c] = true; q.push_back(r * 32 + c);
+                }
+        for (size_t i = 0; i < q.size(); i++) {
+            const int r = q[i] / 32, c = q[i] % 32;
+            for (auto& n : N8) {
+                int nc = c + n[0], nr = r + n[1];
+                if (inr(nc, nr) && !ok[nr][nc] && !out[nr][nc]) { out[nr][nc] = true; q.push_back(nr * 32 + nc); }
+            }
+        }
+        for (int r = 0; r < R; r++)
+            for (int c = 0; c < W; c++) {
+                uint8_t s = YardLayout::Y_POOL;
+                if (out[r][c]) s = YardLayout::Y_OUT;
+                else if (held[r][c]) s = YardLayout::Y_HELD;
+                else if (ok[r][c]) {
+                    bool edge = false;
+                    for (auto& n : N8) { int nc = c + n[0], nr = r + n[1]; edge |= !inr(nc, nr) || out[nr][nc]; }
+                    s = edge ? YardLayout::Y_FENCE : YardLayout::Y_INSIDE;
+                }
+                Y->st[r][c] = (uint8_t)s;
+            }
+        // the inside the door opens on
+        bool seen[32][32] = {};
+        q.clear();
+        if (inr(fc, fr) && Y->st[fr][fc] == YardLayout::Y_INSIDE) { seen[fr][fc] = true; q.push_back(fr * 32 + fc); }
+        for (size_t i = 0; i < q.size(); i++) {
+            const int r = q[i] / 32, c = q[i] % 32;
+            for (auto& s : STEP) {
+                int nc = c + s[0], nr = r + s[1];
+                if (inr(nc, nr) && !seen[nr][nc] && Y->st[nr][nc] == YardLayout::Y_INSIDE) { seen[nr][nc] = true; q.push_back(nr * 32 + nc); }
+            }
+        }
+        bool pocket = false;
+        for (int r = 0; r < R; r++)
+            for (int c = 0; c < W; c++)
+                if (Y->st[r][c] == YardLayout::Y_INSIDE && !seen[r][c]) { ok[r][c] = false; out[r][c] = true; pocket = true; }
+        if (!pocket || q.empty()) break;
+    }
+    // fence that touches no inside fences nothing in
+    Y->inside = Y->moved = 0;
+    for (int r = 0; r < R; r++)
+        for (int c = 0; c < W; c++) {
+            if (Y->st[r][c] == YardLayout::Y_INSIDE) { Y->inside++; continue; }
+            if (Y->st[r][c] != YardLayout::Y_FENCE) continue;
+            bool by = false;
+            for (auto& n : N8) {
+                int nc = c + n[0], nr = r + n[1];
+                by |= inr(nc, nr) && (Y->st[nr][nc] == YardLayout::Y_INSIDE || Y->st[nr][nc] == YardLayout::Y_HELD);
+            }
+            if (!by) Y->st[r][c] = YardLayout::Y_OUT;
+            else if (r != 0 && r != R - 1 && c != 0 && c != W - 1) Y->moved++;
+        }
+    // Pieces join only level and at 45 degrees (four ways in (c, r)): two
+    // fence cells meeting at a corner alone -- straight down the screen, say,
+    // along a stream -- stand as loose posts. The cell between them on the
+    // inside is fenced too, so the line steps along level and slanted runs.
+    auto fenced = [&](int c, int r) {
+        return inr(c, r) && (Y->st[r][c] == YardLayout::Y_FENCE || Y->st[r][c] == YardLayout::Y_HELD);
+    };
+    for (int r = 0; r < R; r++)
+        for (int c = 0; c < W; c++) {
+            if (Y->st[r][c] != YardLayout::Y_FENCE) continue;
+            for (int dr = -1; dr <= 1; dr += 2) {
+                const int nc = c + 1, nr = r + dr;
+                if (!fenced(nc, nr) || fenced(nc, r) || fenced(c, nr)) continue;
+                if (inr(nc, r) && Y->st[r][nc] == YardLayout::Y_INSIDE) Y->st[r][nc] = YardLayout::Y_FENCE;
+                else if (inr(c, nr) && Y->st[nr][c] == YardLayout::Y_INSIDE) Y->st[nr][c] = YardLayout::Y_FENCE;
+                else continue;
+                Y->inside--;
+                if (!(r == 0 || r == R - 1 || c == 0 || c == W - 1)) Y->moved++;
+            }
+        }
+    const int nominal = (W - 2) * (R - 2) - sz * sz;
+    Y->valid = inr(fc, fr) && Y->st[fr][fc] == YardLayout::Y_INSIDE && Y->inside * 10 >= nominal * 6;
+}
+// Whether gate `which` can be cut in this layout: both its gap's tiles fence,
+// and the tile just inside each one inside.
+static bool yard_gate_fits(const YardLayout& Y, const YardGate& g, int which) {
+    for (int t = 0; t < 2; t++) {
+        const int x = g.gap[t][0], y = g.gap[t][1];
+        const int ix = which == 1 ? x + 1 : which == 2 ? x - 1 : x, iy = which == 0 ? y - 1 : y;
+        if (Y.at(x, y) != YardLayout::Y_FENCE || Y.at(ix, iy) != YardLayout::Y_INSIDE) return false;
+    }
+    return true;
+}
+
+// A side gate's two gap tiles step back a column with the wall, so its two
+// rows of road would end one off the other: the tile just inside the gap's
+// outer tile squares the end, both rows stopping together in the opening (the
+// user, 2026-12-19: "the trail stops right at the entrance"). False for the
+// south gate, whose gap is level.
+static bool yard_gate_end(const YardGate& g, int which, int* x, int* y) {
+    if (which == 1) { *x = g.gap[1][0] + 1; *y = g.gap[1][1]; return true; }   // west: the lower tile's inside
+    if (which == 2) { *x = g.gap[0][0] - 1; *y = g.gap[0][1]; return true; }   // east: the upper tile's
+    return false;
+}
+
 // Stamps decorative tiles/overlays around a placed dungeon entrance.
 // Uses existing tile primitives as a "temp" visual so each type is readable on the overworld:
 //   graveyard → rock tombstones,  pyramid → sand clearing,
@@ -3336,8 +3418,9 @@ static void graveyard_yard_size(DungeonEntranceType type, int& span, int& H) {
 // cave has no surround — it sits embedded in a clifftop.
 // biome is the site's biome_of() at placement (stored on the entrance record),
 // for the archetypes whose exterior depends on where they stand.
-static void stamp_dungeon_surround(Tilemap* map, DungeonEntranceType type, int biome,
-                                   int ex, int ey, int sz) {
+static int stamp_dungeon_surround(Tilemap* map, DungeonEntranceType type, int biome,
+                                  int ex, int ey, int sz) {
+    int gates = 0;                      // a yard's (yard_gate), for the record
     // Only paint on flat biome tiles — skip water, cliffs, structures, other
     // entrances, and anything under a drawn cliff face (the ground beneath a
     // face is still a flat tile, so the id alone does not say).
@@ -3370,17 +3453,87 @@ static void stamp_dungeon_surround(Tilemap* map, DungeonEntranceType type, int b
     };
 
     // The yard's wall -- the fence or the brick wall -- a parallelogram in the
-    // houses' oblique view (lay_yard), path inside, the north closed (the
-    // mausoleum itself is the way through), a gate in the south. `span` is
-    // the fence width and `H` its height; L falls out of centring the north
-    // fence on the mausoleum (ex, ex+1) so the entrance sits in the middle
-    // of the top row rather than at the far-left corner. Parameterised
-    // because catacombs is the same yard at a larger size.
+    // houses' oblique view, closed all the way round and moved in past what
+    // it cannot stand on (yard_layout), the north behind the mausoleum, one
+    // gate. Inside is the land's own ground with the gravestones on it, no
+    // court (the user, 2026-12-19). `span` is the fence width and `H` its
+    // height; L falls out of centring the north fence on the mausoleum
+    // (ex, ex+1) so the entrance sits in the middle of the top row rather
+    // than at the far-left corner. Parameterised because catacombs is the
+    // same yard at a larger size (and the same in every other way).
     auto stamp_graveyard_yard = [&](int span, int H) {
         const int WALL = type == DUNGEON_ENT_CATACOMBS ? YARD_WALL_MARK : YARD_FENCE_MARK;
-        lay_yard(ex - span / 2 - H, ey - 1, span, H,
-                 [&](int x, int y) { safe_base(x, y, TILE_PATH); },
-                 [&](int x, int y) { safe_ovl(x, y, WALL); });
+        // Its gates' candidates: each of the three whose gap the layout's
+        // fence crosses square, with the yard inside it, and whose whole road
+        // out is open ground. All are walled up while the roads are laid;
+        // the one nearest a road opens after (the Roads), or a bare one if
+        // none reaches (open_remote_yards).
+        auto open = [&](int x, int y) {
+            if (!in_world(&x, &y)) return false;
+            if (!wrapx() && (x < 2 || x >= MAP_WIDTH - 2)) return false;
+            if (!wrapy() && (y < 2 || y >= MAP_HEIGHT - 2)) return false;
+            if (tilemap_face_at(x, y) || settled_at(map, x, y) || map->route[y][x] != ROUTE_NONE) return false;
+            if (s_cliff_elev[y][x]) return false;                // the door's low ground: no road up a cliff
+            int t = map->tiles[y][x], ov = map->overlay[y][x];
+            return (t == TILE_GRASS || t == TILE_MEADOW || t == TILE_SAND || t == TILE_SNOW || t == TILE_WASTELAND)
+                && (ov == 0 || ov == TILE_TREE || ov == TILE_DEAD_TREE);
+        };
+        YardLayout Y;
+        yard_layout(map, type, ex, ey, sz, &Y);
+        if (Y.moved) {
+            s_yard_census[3] += Y.moved; s_yard_census[4]++;
+            if (getenv("ROUTE_STATS")) fprintf(stderr, "  yard %d,%d: %d fence cells moved in\n", ex, ey, Y.moved);
+        }
+        YardGate gs[3];
+        for (int w = 0; w < 3; w++) yard_gate(type, ex, ey, w, &gs[w]);
+        for (int w = 0; w < 3; w++) {
+            const YardGate& g = gs[w];
+            bool ok = yard_gate_fits(Y, g, w) && open(g.ax, g.ay) && open(g.gap[0][0], g.gap[0][1]) && open(g.gap[1][0], g.gap[1][1]);
+            for (int i = 0; i < g.n && ok; i++) ok = open(g.tile[i][0], g.tile[i][1]);
+            if (ok) gates |= 1 << w;
+        }
+        if (!gates)                                          // never shut in: a gap that fits stays, road or no
+            for (int w = 0; w < 3 && !gates; w++)
+                if (yard_gate_fits(Y, gs[w], w)) gates = (1 << w) | GATE_BARE;
+        if (!gates) gates = GATE_SOUTH | GATE_BARE;          // (door_ok sees one fits)
+        auto gap = [&](int x, int y) {
+            for (int w = 0; w < 3; w++)
+                if (gates & (1 << w))
+                    for (int t = 0; t < 2; t++) {
+                        int gx = gs[w].gap[t][0], gy = gs[w].gap[t][1];
+                        if (wrap_dx(x - gx) == 0 && wrap_dy(y - gy) == 0) return true;
+                    }
+            return false;
+        };
+        // The fence where the layout puts it, and the inside held as path
+        // while the world is made, so nothing else is put down in it; it goes
+        // back to the ground round it at the end, with no paving (lay_courts).
+        (void)span;
+        for (int r = 0; r < Y.R; r++)
+            for (int c = 0; c < Y.W; c++) {
+                const int x = Y.x_of(c, r), y = Y.T + r;
+                if (Y.st[r][c] == YardLayout::Y_FENCE && !gap(x, y)) safe_ovl(x, y, WALL);
+                else if (Y.st[r][c] == YardLayout::Y_FENCE) safe_ovl(x, y, 0);   // the gap: a tree or a rock in it gone
+                else if (Y.st[r][c] == YardLayout::Y_INSIDE) safe_base(x, y, TILE_PATH);
+            }
+        // and each gate's road out, laid now as the villages' gate roads are,
+        // so nothing is put down on it before the network comes to its end
+        for (int w = 0; w < 3; w++) {
+            if (!(gates & (1 << w)) || (gates & GATE_BARE)) continue;
+            const YardGate& g = gs[w];
+            for (int i = 0; i < g.n; i++) {
+                int x = g.tile[i][0], y = g.tile[i][1];
+                if (!in_world(&x, &y)) continue;
+                s_stub_overlay.emplace(y * MAP_WIDTH + x, map->overlay[y][x]);   // put back if the gate is shut
+                map->overlay[y][x] = 0;
+                map->route[y][x] = ROUTE_ROAD;
+                int bx = x, by = y + 1;                      // a tree's crown is drawn a tile up: not over it
+                if (in_world(&bx, &by) && (map->overlay[by][bx] == TILE_TREE || map->overlay[by][bx] == TILE_DEAD_TREE)) {
+                    s_stub_overlay.emplace(by * MAP_WIDTH + bx, map->overlay[by][bx]);
+                    map->overlay[by][bx] = 0;
+                }
+            }
+        }
     };
 
     // The ruins in the wasteland stand at the heart of a maze of broken stone
@@ -3428,18 +3581,11 @@ static void stamp_dungeon_surround(Tilemap* map, DungeonEntranceType type, int b
             break;
         }
 
-        case DUNGEON_ENT_PYRAMID: {
-            // A cleared court three tiles deep around the 2×2 entrance. It is
-            // PATH, a ground tile: it used to be TILE_ROCK as a base tile,
-            // which tile_ground_walkable does not list, so every pyramid stood
-            // inside a solid ring nobody could cross. The same court on sand
-            // and on open flat ground.
-            const int lo = -3, hi = sz + 2;
-            for (int dy = lo; dy <= hi; dy++)
-                for (int dx = lo; dx <= hi; dx++)
-                    safe_base(ex+dx, ey+dy, TILE_PATH);
+        case DUNGEON_ENT_PYRAMID:
+            // No court: the pyramid stands on its own ground (the user,
+            // 2026-12-18: "drop the yard around pyramid"); the road comes to
+            // its door (on_ground).
             break;
-        }
 
         case DUNGEON_ENT_OASIS: {
             // A pool of real pond tiles north of the way in: a circle (the
@@ -3486,6 +3632,7 @@ static void stamp_dungeon_surround(Tilemap* map, DungeonEntranceType type, int b
         default: // CAVE — no surround, already embedded in clifftop terrain
             break;
     }
+    return gates;
 }
 
 // Maps entrance type to the tile ID stamped on the overworld.
@@ -3583,6 +3730,14 @@ int tilemap_debug_entrance_art(const Tilemap* map, int* whole) {
     return n;
 }
 
+// PIECE_TRACE: the tiles the old line-following stroke laid rather than the
+// 45-degree pieces, and why (1 near a bridge, 2 a bridge's bank, 3 an edge's
+// end, 4 a stretch the pieces were refused, 5 no tile laid before it).
+static std::vector<uint8_t> g_old_stroke;
+static int s_lanes[2];   // ROUTE_STATS: lanes laid as a designed shape, routed
+static int s_appr[2];    // ROUTE_STATS: branches out of a place given a designed approach, walked all the way
+static int s_pf[8];   // PIECE_TRACE: stretches laid whole, stopped short
+const uint8_t* tilemap_debug_old_stroke() { return g_old_stroke.empty() ? nullptr : g_old_stroke.data(); }
 static std::vector<uint16_t> g_route_owner;
 static std::vector<uint8_t>  g_route_multi;
 const uint8_t* tilemap_debug_route_multi() {
@@ -3601,7 +3756,8 @@ static void route_network(Tilemap* map, unsigned int route_seed,
                           uint8_t route_kind, int bridge_tile,
                           int EDGE_CLEARANCE, int ENDPOINT_FREE, int ANCHOR_SEARCH,
                           int BRIDGE_MAX, int BRIDGE_GAP, bool connect_all, int reach = 0,
-                          int fork_clear = 4)
+                          int fork_clear = 4, const std::vector<int8_t>* node_entry = nullptr,
+                          int no_retry_from = INT_MAX)
 {
         s_route_nodes = (int)nodes.size();
         s_route_anchors = 0;
@@ -3613,6 +3769,10 @@ static void route_network(Tilemap* map, unsigned int route_seed,
             if (g_route_multi.empty()) g_route_multi.assign((size_t)MAP_WIDTH * MAP_HEIGHT, 0);
         }
         s_trail_edges = s_trail_unroutable = s_trail_tooshort = 0;
+        memset(s_pf, 0, sizeof(s_pf));
+        memset(s_lanes, 0, sizeof(s_lanes));
+        memset(s_appr, 0, sizeof(s_appr));
+        if (getenv("PIECE_TRACE") && g_old_stroke.empty()) g_old_stroke.assign((size_t)MAP_WIDTH * MAP_HEIGHT, 0);
         // Asked for rather than required: the
         // router gives it up a tile at a time until a way through appears, so
         // this is how far from the border a trail would like to run, not how
@@ -3742,6 +3902,25 @@ static void route_network(Tilemap* map, unsigned int route_seed,
             return -1;
         };
 
+        // Each place's ground: the nearest tile of region to it, within
+        // ANCHOR_SEARCH. A place belongs to that ground's piece alone. Anchored
+        // in every piece within reach, two hundred country-road places strung
+        // roads between themselves across every cut-off clearing near them,
+        // going nowhere (2026-12-16).
+        std::vector<int> home(nodes.size(), -1);
+        for (size_t ni2 = 0; ni2 < nodes.size(); ni2++) {
+            const int ex = nodes[ni2].first, ey = nodes[ni2].second;
+            int bestd = INT_MAX;
+            for (int r = 0; r <= ANCHOR_SEARCH && r * r <= bestd; r++)
+                for (int dy = -r; dy <= r; dy++)
+                    for (int dx = -r; dx <= r; dx++) {
+                        if (std::max(abs(dx), abs(dy)) != r) continue;      // the ring at r
+                        int nx = ex + dx, ny = ey + dy;
+                        if (!in_world(&nx, &ny) || !is_region(nx, ny) || is_lava(nx, ny)) continue;
+                        int dd = dx * dx + dy * dy;
+                        if (dd < bestd) { bestd = dd; home[ni2] = ny * MAP_WIDTH + nx; }
+                    }
+        }
         for (int y0 = 0; y0 < MAP_HEIGHT && !s_gen_cancel; y0++) {
             for (int x0 = 0; x0 < MAP_WIDTH; x0++) {
                 size_t i0 = (size_t)y0 * MAP_WIDTH + x0;
@@ -3789,16 +3968,8 @@ static void route_network(Tilemap* map, unsigned int route_seed,
                     if (reach && served[ni2]) continue;
                     int ex = nodes[ni2].first;
                     int ey = nodes[ni2].second;
-                    int best = -1, bestd = INT_MAX;
-                    for (int dy = -ANCHOR_SEARCH; dy <= ANCHOR_SEARCH; dy++)
-                        for (int dx = -ANCHOR_SEARCH; dx <= ANCHOR_SEARCH; dx++) {
-                            int nx = ex + dx, ny = ey + dy;
-                            if (!in_world(&nx, &ny)) continue;
-                            size_t ni = (size_t)ny * MAP_WIDTH + nx;
-                            if (!incomp[ni] || is_lava(nx, ny)) continue;
-                            int dd = dx*dx + dy*dy;
-                            if (dd < bestd) { bestd = dd; best = (int)ni; }
-                        }
+                    const int best = home[ni2];
+                    if (best >= 0 && !incomp[best]) continue;   // its ground is another piece's
                     if (best >= 0) { anchors.push_back(best); anchor_node.push_back((int)ni2); }
                 }
                 s_route_anchors += (int)anchors.size();
@@ -4018,10 +4189,17 @@ static void route_network(Tilemap* map, unsigned int route_seed,
                     // (It was a plus three across, the least a nine-slice could
                     // put a fill in.)
                     int brush_ox = 0, brush_oy = 0;
+                    int old_mark = 0;   // PIECE_TRACE: why the stroke now laid is not pieces
+                    auto mark_old = [&](size_t pi) { if (old_mark && !g_old_stroke.empty()) g_old_stroke[pi] = (uint8_t)old_mark; };
                     auto paint_trail = [&](int ix, int iy) {
+                        // (track already there counts: the lanes may not lay over a track, so
+                        // each block overlapping the last one slid the brush aside, and a lane
+                        // came out a staircase of lumps -- the user's feedback, 2026-12-17)
                         auto whole = [&](int ox, int oy) {
                             for (int k = 0; k < 4; k++) {
                                 int px2 = ix + ox + (k & 1), py2 = iy + oy + (k >> 1);
+                                int wx = px2, wy = py2;
+                                if (in_world(&wx, &wy) && map->route[wy][wx] != ROUTE_NONE) continue;
                                 if (!can_paint(&px2, &py2)) return false;
                             }
                             return true;
@@ -4036,6 +4214,7 @@ static void route_network(Tilemap* map, unsigned int route_seed,
                             // The ground stays exactly what it was. A track is
                             // worn INTO a place, not laid instead of it.
                             map->route[py2][px2] = route_kind;
+                            mark_old(pi);
                             if (!(onnet[pi] & 3)) { onnet[pi] |= 2; nettouched.push_back(pi); }
                             if (!g_route_owner.empty()) {
                                 uint16_t o = g_route_owner[pi];
@@ -4059,6 +4238,7 @@ static void route_network(Tilemap* map, unsigned int route_seed,
                         if (!can_paint(&px2, &py2)) return;
                         size_t pi = (size_t)py2 * MAP_WIDTH + px2;
                         map->route[py2][px2] = route_kind;
+                        mark_old(pi);
                         if (!(onnet[pi] & 3)) { onnet[pi] |= 2; nettouched.push_back(pi); }
                         if (!is_boardwalk(map->overlay[py2][px2])) map->overlay[py2][px2] = 0;
                     };
@@ -4181,6 +4361,10 @@ static void route_network(Tilemap* map, unsigned int route_seed,
                         for (int a2 = 0; a2 < NA; a2++)
                             for (int b2 = a2 + 1; b2 < NA; b2++) {
                                 if (tried[(size_t)a2 * NA + b2]) continue;
+                                // nodes from no_retry_from on (the island ring's points) get their
+                                // planned edges only: a point the network cannot reach was retried
+                                // with a whole-map search, some two hundred times (seed 463)
+                                if (anchor_node[a2] >= no_retry_from || anchor_node[b2] >= no_retry_from) continue;
                                 if (dsu_find(a2) == dsu_find(b2)) continue;
                                 int ax2 = anchors[a2] % MAP_WIDTH, ay2 = anchors[a2] / MAP_WIDTH;
                                 int bx2 = anchors[b2] % MAP_WIDTH, by2 = anchors[b2] / MAP_WIDTH;
@@ -4569,6 +4753,169 @@ static void route_network(Tilemap* map, unsigned int route_seed,
                         }
                         }
                         if (!found) return false;
+                        // reach: a lane is a dead end, laid as one designed shape in pieces
+                        // (the user, 2026-12-16: the dead ends "need to follow the visual
+                        // rules"): straight out of the place ENTRY_RUN tiles where it has a
+                        // way in (a barn's doors face south), then one 45-degree leg and one
+                        // straight leg to the road, the straight one meeting the road. Two
+                        // by two all the way; if the ground refuses any of it, the routed
+                        // line below is laid instead.
+                        if (reach && path.size() >= 2) {
+                            static const int EX8[8] = { 1, 1, 0, -1, -1, -1, 0, 1 };
+                            static const int EY8[8] = { 0, 1, 1, 1, 0, -1, -1, -1 };
+                            const int ENTRY_RUN = 4;
+                            const int nd = anchor_node[edge_idx[ei].first];
+                            const int edir = node_entry && nd >= 0 && nd < (int)node_entry->size() ? (*node_entry)[nd] : -1;
+                            const int nx0 = start % MAP_WIDTH, ny0 = start / MAP_WIDTH;
+                            const int jx = path[0] % MAP_WIDTH, jy = path[0] / MAP_WIDTH;
+                            auto fits2 = [&](int qx, int qy) {
+                                for (int c = 0; c < 4; c++) {
+                                    int tx = qx + (c & 1), ty = qy + (c >> 1);
+                                    if (lava_at(tx, ty)) return false;
+                                    int wx = tx, wy = ty;
+                                    if (!in_world(&wx, &wy)) return false;
+                                    if (map->route[wy][wx] != ROUTE_NONE) continue;
+                                    if (!can_paint(&tx, &ty)) return false;
+                                }
+                                return true;
+                            };
+                            // in the place's frame, unwrapped: from the place to the road
+                            std::vector<std::pair<int,int>> lane;
+                            int px = nx0, py = ny0;
+                            lane.push_back({ px, py });
+                            if (edir >= 0)
+                                for (int k = 0; k < ENTRY_RUN; k++) { px += EX8[edir]; py += EY8[edir]; lane.push_back({ px, py }); }
+                            // Where it meets the road: the tile the routed line reached first,
+                            // then any road tile near, nearest first, out ahead of the way in.
+                            std::vector<std::pair<int,int>> joins;   // unwrapped, in the place's frame
+                            joins.push_back({ nx0 + wrap_dx(jx - nx0), ny0 + wrap_dy(jy - ny0) });
+                            {
+                                std::vector<std::pair<int, std::pair<int,int>>> near_tiles;
+                                for (int oy = -reach; oy <= reach; oy++)
+                                    for (int ox = -reach; ox <= reach; ox++) {
+                                        int wx = nx0 + ox, wy = ny0 + oy;
+                                        if (!in_world(&wx, &wy) || map->route[wy][wx] == ROUTE_NONE) continue;
+                                        if (track_slant(map->overlay[wy][wx]) != SLANT_NONE) continue;
+                                        if (map->tiles[wy][wx] == TILE_ROAD_BRIDGE || map->tiles[wy][wx] == TILE_WASTE_BRIDGE) continue;
+                                        near_tiles.push_back({ ox * ox + oy * oy, { nx0 + ox, ny0 + oy } });
+                                    }
+                                std::sort(near_tiles.begin(), near_tiles.end());
+                                for (size_t q = 0; q < near_tiles.size() && joins.size() < 48; q += 2) joins.push_back(near_tiles[q].second);
+                            }
+                            bool designed = false;
+                            // a road out ahead of the doors first; one level with or behind
+                            // them (the lane turning back past the place) only if none fits
+                            for (int pass = 0; pass < 2 && !designed; pass++)
+                            for (size_t jn = 0; jn < joins.size() && !designed; jn++)
+                            for (int order = 0; order < 2 && !designed; order++) {
+                                const int tx = joins[jn].first, ty = joins[jn].second;
+                                const bool ahead = edir < 0 || (tx - px) * EX8[edir] + (ty - py) * EY8[edir] >= 0;
+                                if (ahead != (pass == 0)) break;
+                                std::vector<std::pair<int,int>> cand = lane;
+                                int cx2 = px, cy2 = py;
+                                const int ddx = tx - cx2, ddy = ty - cy2;
+                                const int diag = std::min(abs(ddx), abs(ddy)), straight = std::max(abs(ddx), abs(ddy)) - diag;
+                                const int sxd = (ddx > 0) - (ddx < 0), syd = (ddy > 0) - (ddy < 0);
+                                const int stx = abs(ddx) > abs(ddy) ? sxd : 0, sty = abs(ddx) > abs(ddy) ? 0 : syd;
+                                auto leg = [&](int n, int ux, int uy) { for (int k = 0; k < n; k++) { cx2 += ux; cy2 += uy; cand.push_back({ cx2, cy2 }); } };
+                                // order 0: the diagonal from the place, the straight to the road
+                                if (order == 0) { leg(diag, sxd, syd); leg(straight, stx, sty); }
+                                else            { leg(straight, stx, sty); leg(diag, sxd, syd); }
+                                // out of the doors and then never back toward them: the first leg
+                                // turns at most a right angle from the way in
+                                if (edir >= 0 && cand.size() > lane.size()) {
+                                    const int fdx = cand[lane.size()].first - px, fdy = cand[lane.size()].second - py;
+                                    if (fdx * EX8[edir] + fdy * EY8[edir] < 0) continue;
+                                }
+                                bool ok = true;
+                                // and on new ground until its last two blocks, so it never runs
+                                // along a road beside it or crosses one to get there
+                                auto touches = [&](int qx, int qy) {
+                                    for (int c = 0; c < 4; c++) {
+                                        int wx = qx + (c & 1), wy = qy + (c >> 1);
+                                        if (in_world(&wx, &wy) && map->route[wy][wx] != ROUTE_NONE) return true;
+                                    }
+                                    return false;
+                                };
+                                for (size_t q = 0; q < cand.size() && ok; q++)
+                                    ok = fits2(cand[q].first, cand[q].second) && (q + 2 >= cand.size() || !touches(cand[q].first, cand[q].second));
+                                if (!ok) continue;
+                                brush_ox = brush_oy = 0;
+                                for (auto [qx, qy] : cand) {
+                                    paint_trail(qx, qy);
+                                    for (int c = 0; c < 2; c++) {          // the tree just below, whose crown is drawn a tile up
+                                        int bx2 = qx + c, by2 = qy + 2;
+                                        if (in_world(&bx2, &by2) && map->route[by2][bx2] == ROUTE_NONE &&
+                                            (map->overlay[by2][bx2] == TILE_TREE || map->overlay[by2][bx2] == TILE_DEAD_TREE))
+                                            map->overlay[by2][bx2] = 0;
+                                    }
+                                }
+                                designed = true;
+                            }
+                            s_lanes[designed ? 0 : 1]++;
+                            if (designed) return true;
+                        }
+                        // Not reach: a branch setting out from a place with a way in (a
+                        // dungeon's mouth, a pyramid's door, a yard's gate) comes to it by
+                        // the same designed end as a lane, not by the walk, which hooked
+                        // round and stopped beside the place (the user's feedback,
+                        // 2026-12-17). The last stretch of the routed line is cut off; the
+                        // walk lays the rest, and the approach -- straight out of the way in
+                        // ENTRY_RUN tiles, one 45-degree leg, one straight -- is laid from
+                        // the place to where the walk stops. On new ground all the way, or
+                        // the whole line is walked as before.
+                        std::vector<std::pair<int,int>> approach;   // unwrapped, from the place
+                        if (!reach && node_entry) {
+                            static const int AX8[8] = { 1, 1, 0, -1, -1, -1, 0, 1 };
+                            static const int AY8[8] = { 0, 1, 1, 1, 0, -1, -1, -1 };
+                            const int ENTRY_RUN = 4;
+                            const int ia2 = start == to ? edge_idx[ei].second : edge_idx[ei].first;
+                            const int nd = ia2 >= 0 && ia2 < (int)anchor_node.size() ? anchor_node[ia2] : -1;
+                            const int edir = nd >= 0 && nd < (int)node_entry->size() ? (*node_entry)[nd] : -1;
+                            const int np0 = (int)path.size();
+                            if (edir >= 0) {
+                                const int sx = start % MAP_WIDTH, sy = start / MAP_WIDTH;
+                                auto fits_new = [&](int qx, int qy) {
+                                    for (int c = 0; c < 4; c++) {
+                                        int tx = qx + (c & 1), ty = qy + (c >> 1);
+                                        if (lava_at(tx, ty)) return false;
+                                        int wx = tx, wy = ty;
+                                        if (!in_world(&wx, &wy) || map->route[wy][wx] != ROUTE_NONE) return false;
+                                        if (!can_paint(&tx, &ty)) return false;
+                                    }
+                                    return true;
+                                };
+                                static const int CUTS[5] = { 12, 16, 9, 20, 24 };
+                                for (int ci = 0; ci < 5 && approach.empty(); ci++) {
+                                    const int cut = CUTS[ci];
+                                    if (np0 < cut + 8) continue;
+                                    const int k = np0 - 1 - cut;
+                                    const int tx = sx + wrap_dx(path[k] % MAP_WIDTH - sx), ty = sy + wrap_dy(path[k] / MAP_WIDTH - sy);
+                                    for (int order = 0; order < 2 && approach.empty(); order++) {
+                                        std::vector<std::pair<int,int>> cand;
+                                        int cx2 = sx, cy2 = sy;
+                                        cand.push_back({ cx2, cy2 });
+                                        for (int q = 0; q < ENTRY_RUN; q++) { cx2 += AX8[edir]; cy2 += AY8[edir]; cand.push_back({ cx2, cy2 }); }
+                                        const int ex2 = cx2, ey2 = cy2;
+                                        const int ddx = tx - cx2, ddy = ty - cy2;
+                                        const int diag = std::min(abs(ddx), abs(ddy)), straight = std::max(abs(ddx), abs(ddy)) - diag;
+                                        const int sxd = (ddx > 0) - (ddx < 0), syd = (ddy > 0) - (ddy < 0);
+                                        const int stx = abs(ddx) > abs(ddy) ? sxd : 0, sty = abs(ddx) > abs(ddy) ? 0 : syd;
+                                        auto leg = [&](int n, int ux, int uy) { for (int q = 0; q < n; q++) { cx2 += ux; cy2 += uy; cand.push_back({ cx2, cy2 }); } };
+                                        if (order == 0) { leg(straight, stx, sty); leg(diag, sxd, syd); }
+                                        else            { leg(diag, sxd, syd); leg(straight, stx, sty); }
+                                        if (cand.size() > (size_t)ENTRY_RUN + 1) {
+                                            const int fdx = cand[ENTRY_RUN + 1].first - ex2, fdy = cand[ENTRY_RUN + 1].second - ey2;
+                                            if (fdx * AX8[edir] + fdy * AY8[edir] < 0) continue;   // never back toward the way in
+                                        }
+                                        bool ok = true;
+                                        for (size_t q = 0; q < cand.size() && ok; q++) ok = fits_new(cand[q].first, cand[q].second);
+                                        if (ok) { approach = cand; path.resize((size_t)k + 1); }
+                                    }
+                                }
+                                s_appr[approach.empty() ? 1 : 0]++;
+                            }
+                        }
                         // (The chain above is already network-to-node order.)
                         // Short paths are drawn too. Skipping them used to be
                         // the tidy option — the smoothing filter reads two
@@ -4690,6 +5037,74 @@ static void route_network(Tilemap* map, unsigned int route_seed,
                         // off a gate or a road.
                         float last_off = 0.0f;
                         const float TRAIL_SLOPE = 0.7f;
+                        // The meander: a long wave and a slower one at a third
+                        // of its height, so the bends do not come evenly, taken
+                        // along the line's length so a diagonal bends as often
+                        // as a straight. One period drawn per path, in tiles.
+                        const float MEANDER_AMP = 5.0f, MEANDER_CLAMP = 6.5f;
+                        const float MEANDER_P_MIN = 32.0f, MEANDER_P_MAX = 50.0f;
+                        auto unit = [&]() { ts = ts * 1664525u + 1013904223u; return (float)((ts >> 16) & 0xFFFFu) / 65536.0f; };
+                        const float m_p = MEANDER_P_MIN + (MEANDER_P_MAX - MEANDER_P_MIN) * unit();
+                        const float m_w1 = 6.2831853f / m_p, m_w2 = 6.2831853f / (2.3f * m_p);
+                        const float m_ph1 = 6.2831853f * unit(), m_ph2 = 6.2831853f * unit();
+                        std::vector<float> arc(path.size(), 0.0f);
+                        for (size_t i = 1; i < path.size(); i++)
+                            arc[i] = arc[i-1] + sqrtf((fxs[i] - fxs[i-1]) * (fxs[i] - fxs[i-1]) + (fys[i] - fys[i-1]) * (fys[i] - fys[i-1]));
+                        // points to the next bridge point ahead (the far side of
+                        // one is wound back to nothing at the pin itself)
+                        std::vector<int> to_pin(path.size(), 1 << 20);
+                        for (int i = np - 2; i >= 0; i--)
+                            to_pin[i] = pinned[i + 1] ? 1 : (to_pin[i + 1] >= (1 << 20) ? to_pin[i + 1] : to_pin[i + 1] + 1);
+                        // Whether the way from one point to the next is all
+                        // ground the track may take and paint, and no gap: with bends of
+                        // five tiles, two points on open ground can stand
+                        // either side of a cliff's corner or a river away from
+                        // its bridge, and the brush, refused there, would
+                        // leave the track in two pieces.
+                        const float mid = 1.0f;
+                        auto clear_way = [&](float ax, float ay, float bx, float by) {
+                            float wx = bx - ax, wy = by - ay;
+                            int n = (int)ceilf(sqrtf(wx * wx + wy * wy) * 4.0f) + 1;
+                            for (int j = 1; j <= n; j++) {      // (where it starts was tried already)
+                                int cx = (int)floorf(ax + wx * j / n), cy = (int)floorf(ay + wy * j / n);
+                                if (!in_this(cx, cy) || lava_at(cx, cy)) return false;
+                                // the brush may shift a tile, but always covers the
+                                // tile under its middle, a tile on from the point, as
+                                // the stroke is laid round the point plus one:
+                                // refused there, the stroke parts
+                                int mx = (int)floorf(ax + wx * j / n + mid), my = (int)floorf(ay + wy * j / n + mid);
+                                if (!can_paint(&mx, &my)) return false;
+                            }
+                            return true;
+                        };
+                        // How far each point may swing to either side ([0] to
+                        // the left of the way it goes, [1] the right) with the
+                        // way out to it all clear, then held within
+                        // TRAIL_SLOPE a point of its neighbours', so a bend
+                        // eases off well before a cliff, a river or a pond
+                        // instead of snapping back onto the line beside it.
+                        std::vector<float> room[2] = { std::vector<float>(path.size(), 0.0f),
+                                                       std::vector<float>(path.size(), 0.0f) };
+                        for (size_t i = 1; i + 1 < path.size(); i++) {
+                            if (pinned[i]) continue;
+                            float tx2 = fxs[i+1] - fxs[i-1], ty2 = fys[i+1] - fys[i-1];
+                            float len2 = sqrtf(tx2*tx2 + ty2*ty2);
+                            if (len2 < 0.001f) continue;
+                            for (int side = 0; side < 2; side++) {
+                                float sg = side ? -1.0f : 1.0f, got = 0.0f;
+                                for (float o = 0.5f; o <= MEANDER_CLAMP + 0.01f; o += 0.5f) {
+                                    float px2 = fxs[i] - ty2 / len2 * o * sg, py2 = fys[i] + tx2 / len2 * o * sg;
+                                    if (!clear_way(fxs[i], fys[i], px2, py2)) break;
+                                    got = o;
+                                }
+                                room[side][i] = got;
+                            }
+                        }
+                        for (int side = 0; side < 2; side++) {
+                            std::vector<float>& r = room[side];
+                            for (size_t i = 1; i < r.size(); i++) r[i] = fminf(r[i], r[i-1] + TRAIL_SLOPE);
+                            for (size_t i = r.size() - 1; i-- > 0;) r[i] = fminf(r[i], r[i+1] + TRAIL_SLOPE);
+                        }
                         for (size_t i = 1; i + 1 < path.size(); i++) {
                             // A pinned point takes no drift, and the wander is
                             // wound back to nothing so it leaves the far end of
@@ -4707,74 +5122,68 @@ static void route_network(Tilemap* map, unsigned int route_seed,
                             // between two dungeons is, so the trail stays an
                             // even, gentle snake its whole length.
                             //
-                            // How loose it is decides what the snake looks
-                            // like. Stiff enough and the wander never gets
-                            // anywhere: at 0.02 the swing settled around 0.7
-                            // of a tile, well under the width of the trail
-                            // itself, and long runs came out as ruled straight
-                            // lines. This leaves it near a tile and a half,
-                            // inside the clamp, and stretches a full swing out
-                            // over some seventy tiles.
+                            // How loose it is decides what the drift looks
+                            // like: at 0.02 its swing settled around 0.7 of a
+                            // tile, under the width of the track itself. This
+                            // leaves it near a tile and a half -- small jogs, not
+                            // bends; the bends are the meander's, below.
+                            // On it, the meander: the long gentle bends (the
+                            // user, 2026-12-15: a road running straight north
+                            // and south "looks off in the game's world"). A
+                            // trail winds as much as a road (the user,
+                            // 2026-11-17: "the roads and trails should be the
+                            // same amount").
                             //
-                            // A trail (reach) winds as much as a road (the
-                            // user, 2026-11-17: "the roads and trails should
-                            // be the same amount"; its looser spring and
-                            // S-curve swings are gone). It is eased in over
-                            // its first and last TRAIL_EASE points, so it
-                            // still meets the road and the door square on.
+                            // Eased in over the first and last TRAIL_EASE
+                            // points, then held within TRAIL_SLOPE a point of
+                            // the last offset and of nothing at the path's ends
+                            // and at a bridge, so it meets a gate, a door and a
+                            // deck square on.
                             const float TRAIL_EASE = 4.0f;
                             dvel = dvel * 0.94f + kick * 0.06f - drift * 0.008f;
                             drift += dvel;
                             const float clamp = 2.0f;
                             if (drift >  clamp) drift =  clamp;
                             if (drift < -clamp) drift = -clamp;
-                            float ease = 1.0f, bend = drift;
-                            if (reach) {
+                            float bend = drift + MEANDER_AMP * (sinf(m_w1 * arc[i] + m_ph1) + 0.33f * sinf(m_w2 * arc[i] + m_ph2));
+                            bend = fminf(fmaxf(bend, -MEANDER_CLAMP), MEANDER_CLAMP);
+                            if (reach) bend = 0.0f;   // a lane is short and a dead end: no sway (2026-12-16)
+                            {
                                 float e = fminf((float)i, (float)(path.size() - 1 - i)) / TRAIL_EASE;
-                                ease = e >= 1.0f ? 1.0f : e * e * (3.0f - 2.0f * e);
+                                float ease = e >= 1.0f ? 1.0f : e * e * (3.0f - 2.0f * e);
                                 float want = bend * ease;
                                 float to_end = TRAIL_SLOPE * (float)(path.size() - 1 - i);
-                                // and none at all over the points at its join, then
-                                // growing: swung out there it ran beside the track it
-                                // joins and left a pocket between them (2026-11-09)
-                                float from_join = TRAIL_SLOPE * fmaxf(0.0f, (float)i - 6.0f);
+                                float to_deck = TRAIL_SLOPE * (float)to_pin[i];
                                 want = fminf(fmaxf(want, last_off - TRAIL_SLOPE), last_off + TRAIL_SLOPE);
                                 want = fminf(fmaxf(want, -to_end), to_end);
-                                want = fminf(fmaxf(want, -from_join), from_join);
-                                bend = want; ease = 1.0f;
+                                want = fminf(fmaxf(want, -to_deck), to_deck);
+                                want = fminf(fmaxf(want, -room[1][i]), room[0][i]);
+                                if (reach) {
+                                    // and none at all over the points at its join, then
+                                    // growing: swung out there it ran beside the track it
+                                    // joins and left a pocket between them (2026-11-09)
+                                    float from_join = TRAIL_SLOPE * fmaxf(0.0f, (float)i - 6.0f);
+                                    want = fminf(fmaxf(want, -from_join), from_join);
+                                }
+                                bend = want;
                             }
                             float tx2 = fxs[i+1] - fxs[i-1], ty2 = fys[i+1] - fys[i-1];
                             float len2 = sqrtf(tx2*tx2 + ty2*ty2);
                             if (len2 < 0.001f) continue;
-                            // Where the offset point is not somewhere a trail
-                            // can go, shorten it rather than drop it. Refusing
-                            // it outright left the point on the routed line
-                            // while its neighbours stood a full drift away, and
-                            // the brush, which draws between consecutive
-                            // centres, filled that jump in solid — a bulge
-                            // several tiles across in exactly the places the
-                            // drift gets refused most, along the border and
-                            // around lava. Backing off keeps the line
-                            // continuous, so it leans away from the obstacle
-                            // instead of jumping off it.
+                            // Where the offset point is not somewhere the track
+                            // can go, shorten it rather than drop it, and never
+                            // faster than TRAIL_SLOPE a point: a point left on
+                            // the routed line while its neighbours stood a
+                            // bend away was a jump the brush filled in solid --
+                            // a bulge several tiles across, along the border and
+                            // around lava. Backing off keeps the line continuous,
+                            // so it leans away from the obstacle instead.
                             //
-                            // The drift itself is wound back to what was
-                            // accepted, or the spring would spend the next
-                            // dozen steps hauling a value the line never took
-                            // back toward the centre.
+                            // The drift is wound back to what was accepted, or
+                            // the spring would spend the next dozen steps
+                            // hauling a value the line never took.
                             float taken = 0.0f;
-                            if (!reach) {
-                                for (float s = 1.0f; s > 0.0f; s -= 0.25f) {
-                                    float px2 = fxs[i] - ty2 / len2 * bend * ease * s;
-                                    float py2 = fys[i] + tx2 / len2 * bend * ease * s;
-                                    int ix = (int)floorf(px2), iy = (int)floorf(py2);
-                                    if (!in_this(ix, iy)) continue;
-                                    dxs[i] = px2; dys[i] = py2;
-                                    taken = s;
-                                    break;
-                                }
-                                drift *= taken;
-                            } else {
+                            {
                                 // A trail's point, as far toward its offset as
                                 // it may go (the user, 2026-11-09, screenshots
                                 // of rings, fat stretches and a fold):
@@ -4805,10 +5214,12 @@ static void route_network(Tilemap* map, unsigned int route_seed,
                                 auto ok = [&](float px2, float py2) {
                                     int ix = (int)floorf(px2), iy = (int)floorf(py2);
                                     if (!in_this(ix, iy)) return false;
-                                    if ((int)i >= JOIN_POINTS && near_older(ix, iy)) return false;
+                                    if (reach && (int)i >= JOIN_POINTS && near_older(ix, iy)) return false;
                                     float sx2 = px2 - dxs[i-1], sy2 = py2 - dys[i-1];
                                     float sl = sqrtf(sx2 * sx2 + sy2 * sy2);
                                     if (sl > STEP_MAX) return false;
+                                    if (!clear_way(dxs[i-1], dys[i-1], px2, py2)) return false;
+                                    if (i + 2 == path.size() && !clear_way(px2, py2, fxs[i+1], fys[i+1])) return false;
                                     if (olen > 0.001f && sl > 0.001f && (sx2 * odx + sy2 * ody) < 0.2f * sl * olen) return false;
                                     return true;
                                 };
@@ -4827,15 +5238,14 @@ static void route_network(Tilemap* map, unsigned int route_seed,
                             }
                         }
                         fxs.swap(dxs); fys.swap(dys);
-                        // A trail's line, displaced, smoothed once more: the
+                        // The line, displaced, smoothed once more: the
                         // meander, held to its slope and backed off round
-                        // obstacles, leaves kinks, and the trail's thin band
-                        // shows every kink as a bulge or a peak (the user,
-                        // 2026-11-09, a screenshot of one swelling and
-                        // pinching). Smoothed, it curves. Not where it would
-                        // leave the ground, nor near an older track but at
-                        // its join, nor at a bridge.
-                        if (reach)
+                        // obstacles, leaves kinks, and the band shows every
+                        // kink as a bulge or a peak (the user, 2026-11-09, a
+                        // screenshot of one swelling and pinching). Smoothed,
+                        // it curves. Not where it would leave the ground, nor
+                        // at a bridge, nor -- a trail -- near an older track
+                        // but at its join.
                             for (int pass = 0; pass < 2; pass++) {   // more flattened the S-curves away
                                 std::vector<float> nx2 = fxs, ny2 = fys;
                                 for (size_t i = 2; i + 2 < path.size(); i++) {
@@ -4844,8 +5254,9 @@ static void route_network(Tilemap* map, unsigned int route_seed,
                                     float sy2 = (fys[i-2] + fys[i-1]*2 + fys[i]*3 + fys[i+1]*2 + fys[i+2]) / 9.0f;
                                     int ix = (int)floorf(sx2), iy = (int)floorf(sy2);
                                     if (!in_this(ix, iy)) continue;
+                                    if (!clear_way(nx2[i-1], ny2[i-1], sx2, sy2) || !clear_way(sx2, sy2, fxs[i+1], fys[i+1])) continue;
                                     bool close_by = false;
-                                    if (i >= 6)
+                                    if (reach && i >= 6)
                                         for (int dy = -3; dy <= 3 && !close_by; dy++)
                                             for (int dx = -3; dx <= 3 && !close_by; dx++) {
                                                 int qx = ix + dx, qy = iy + dy;
@@ -4865,7 +5276,139 @@ static void route_network(Tilemap* map, unsigned int route_seed,
                         int lastx = 0, lasty = 0;
                         float lastfx = 0.0f, lastfy = 0.0f;
                         bool have_last = false;
+                        long old_until = -1;          // points up to here take the line's stroke
+                        const long PIECE_GAP = 3;     // how many, where the pieces stopped short
+                        // Away from bridges, gates and street ends a stretch is
+                        // laid in pieces, as a map built from tiles is (the user,
+                        // 2026-12-16: "should look like theyre built from tileset
+                        // peices", of a reference map whose paths run straight
+                        // and at 45 degrees): steps of the two by two in one of
+                        // eight directions, keeping to a direction while within
+                        // PIECE_TOL of the bent line, turning only after
+                        // PIECE_MIN_RUN steps and by 45 degrees at a time, so the
+                        // stroke is a run two across, or a diagonal stair three
+                        // across, that the band draws with a straight edge. A
+                        // stretch whose pieces the ground refuses anywhere is
+                        // laid along its line as before.
+                        auto free_pt = [&](size_t i) {
+                            return span[i] < 0 && !skip[i] && !pinned[i] && (i == 0 || !pinned[i - 1]) && bank[i] < 0
+                                   && in_this((int)floorf(fxs[i]), (int)floorf(fys[i]));
+                        };
+                        auto lay_pieces = [&](size_t a, size_t b, int sx, int sy, int* endx, int* endy, size_t* reached) {
+                            const float PIECE_TOL = 1.5f;
+                            const int PIECE_MIN_RUN = 4, LOOK = 4;
+                            static const int DX8[8] = { 1, 1, 0, -1, -1, -1, 0, 1 };
+                            static const int DY8[8] = { 0, 1, 1, 1, 0, -1, -1, -1 };
+                            auto gx = [&](size_t k) { return fxs[k] - 0.5f; };
+                            auto gy = [&](size_t k) { return fys[k] - 0.5f; };
+                            const int ex = (int)floorf(fxs[b]), ey = (int)floorf(fys[b]);
+                            auto octant = [&](float vx, float vy) {
+                                int o = (int)lroundf(atan2f(vy, vx) / 0.78539816f);
+                                return (o % 8 + 8) % 8;
+                            };
+                            auto off_line = [&](float px, float py, size_t k) {   // to the bent line near point k
+                                float best = 1e9f;
+                                for (size_t j = (k > a + 2 ? k - 2 : a); j < b && j <= k + 6; j++) {
+                                    float ax = gx(j), ay = gy(j), vx = gx(j + 1) - ax, vy = gy(j + 1) - ay;
+                                    float l2 = vx * vx + vy * vy;
+                                    float u = l2 > 1e-6f ? fminf(1.0f, fmaxf(0.0f, ((px - ax) * vx + (py - ay) * vy) / l2)) : 0.0f;
+                                    float qx = px - ax - u * vx, qy = py - ay - u * vy;
+                                    best = fminf(best, qx * qx + qy * qy);
+                                }
+                                return sqrtf(best);
+                            };
+                            // A two by two the ground takes: each tile track already, or paintable, and no gap.
+                            auto block_ok = [&](int qx, int qy) {
+                                for (int c = 0; c < 4; c++) {
+                                    int tx = qx + (c & 1), ty = qy + (c >> 1);
+                                    if (lava_at(tx, ty)) return false;
+                                    int wx = tx, wy = ty;
+                                    if (!in_world(&wx, &wy)) return false;
+                                    if (map->route[wy][wx] != ROUTE_NONE) continue;
+                                    if (!can_paint(&tx, &ty)) return false;
+                                }
+                                return true;
+                            };
+                            std::vector<std::pair<int, int>> steps;
+                            steps.push_back({ sx, sy });
+                            int px = sx, py = sy, dir = -1, run = 0;
+                            size_t k = a;
+                            const int limit = 4 * (int)(b - a + 1) + 64;
+                            while ((px != ex || py != ey) && (int)steps.size() < limit) {
+                                while (k < b && (gx(k + 1) - px) * (gx(k + 1) - px) + (gy(k + 1) - py) * (gy(k + 1) - py)
+                                                 <= (gx(k) - px) * (gx(k) - px) + (gy(k) - py) * (gy(k) - py)) k++;
+                                const int rx = ex - px, ry = ey - py;
+                                const int rem = std::max(abs(rx), abs(ry));
+                                int want;
+                                if (rem <= LOOK) want = octant((float)rx, (float)ry);      // straight in to the end
+                                else {
+                                    size_t t = std::min(b, k + LOOK);
+                                    want = octant(gx(t) - px, gy(t) - py);
+                                }
+                                if (dir < 0) dir = want;
+                                else if (want != dir) {
+                                    const int turn = ((want - dir) % 8 + 8) % 8;   // 1..7
+                                    const int toward = turn <= 4 ? (dir + 1) % 8 : (dir + 7) % 8;
+                                    const float off = off_line((float)(px + DX8[dir]), (float)(py + DY8[dir]), k);
+                                    if (rem <= LOOK) dir = want;
+                                    else if (run >= PIECE_MIN_RUN && (off > PIECE_TOL || (turn >= 2 && turn <= 6))) { dir = toward; run = 0; }
+                                    else if (off > PIECE_TOL + 1.5f) { dir = toward; run = 0; }   // a sharp bend in the line
+                                }
+                                // Refused ahead (a pond, a cliff's foot): 45 degrees
+                                // aside instead, the side nearer the line's way first.
+                                if (!block_ok(px + DX8[dir], py + DY8[dir])) {
+                                    const int turn = ((want - dir) % 8 + 8) % 8;
+                                    const int first = turn != 0 && turn <= 4 ? (dir + 1) % 8 : (dir + 7) % 8;
+                                    const int second = first == (dir + 1) % 8 ? (dir + 7) % 8 : (dir + 1) % 8;
+                                    if (block_ok(px + DX8[first], py + DY8[first])) dir = first;
+                                    else if (block_ok(px + DX8[second], py + DY8[second])) dir = second;
+                                    else break;                                     // nowhere: stop here
+                                    run = 0;
+                                }
+                                px += DX8[dir]; py += DY8[dir]; run++;
+                                steps.push_back({ px, py });
+                            }
+                            *reached = k;
+                            const bool full = px == ex && py == ey;
+                            s_pf[full ? 0 : 1]++;
+                            brush_ox = brush_oy = 0;
+                            for (auto [qx, qy] : steps) {
+                                paint_trail(qx, qy);
+                                for (int c = 0; c < 2; c++) {              // and the tree just below, whose crown is drawn a tile up
+                                    int bx2 = qx + c, by2 = qy + 2;
+                                    if (in_world(&bx2, &by2) && map->route[by2][bx2] == ROUTE_NONE &&
+                                        (map->overlay[by2][bx2] == TILE_TREE || map->overlay[by2][bx2] == TILE_DEAD_TREE))
+                                        map->overlay[by2][bx2] = 0;
+                                }
+                            }
+                            *endx = px; *endy = py;
+                            return full;
+                        };
                         for (size_t i = 0; i < path.size(); i++) {
+                            old_mark = 0;
+                            bool tried_pieces = false;
+                            if (free_pt(i) && have_last && (long)i > old_until) {
+                                tried_pieces = true;
+                                size_t j = i;
+                                while (j + 1 < path.size() && free_pt(j + 1)) j++;
+                                // from the point before it, so the pieces join what was laid
+                                int endx, endy;
+                                size_t reached = i - 1;
+                                if (j > i) {
+                                    const bool full = lay_pieces(i - 1, j, lastx, lasty, &endx, &endy, &reached);
+                                    lastx = endx; lasty = endy;
+                                    if (full) {
+                                        lastfx = fxs[j] + 1.0f; lastfy = fys[j] + 1.0f;
+                                        i = j;
+                                        continue;
+                                    }
+                                    // Stopped short where nothing two by two fits: the
+                                    // line's own stroke for a few points, then pieces again.
+                                    lastfx = endx + 1.0f; lastfy = endy + 1.0f;
+                                    old_until = (long)std::max(reached, i - 1) + PIECE_GAP;
+                                    if (reached >= i) { i = reached; continue; }
+                                }
+                            }
                             // A span point is laid where the route put it, deck
                             // only, and takes no part in the joining-up below:
                             // interpolating onto or off a bridge would step
@@ -4886,6 +5429,9 @@ static void route_network(Tilemap* map, unsigned int route_seed,
                                 continue;
                             }
                             if (skip[i]) { have_last = false; continue; }
+                            if (!g_old_stroke.empty())
+                                old_mark = bank[i] >= 0 ? 2 : (pinned[i] || (i > 0 && pinned[i - 1])) ? 1
+                                         : (long)i <= old_until ? 4 : !have_last ? 5 : 3;
                             if (bank[i] >= 0) { brush_ox = BANK_OX[bank[i]]; brush_oy = BANK_OY[bank[i]]; }
                             int ix = (int)floorf(fxs[i]), iy = (int)floorf(fys[i]);
                             if (!in_this(ix, iy)) {
@@ -4900,27 +5446,29 @@ static void route_network(Tilemap* map, unsigned int route_seed,
                             // winding line at a shallow slant came out three or
                             // four tiles thick, and the trail's thin band showed
                             // every one as a bulge (the user, 2026-11-09).
-                            const bool even = reach && !pinned[i] && (i == 0 || !pinned[i - 1]) && bank[i] < 0;
+                            // A road too, since its bends (2026-12-15): stamped, its
+                            // slants came out three tiles thick and lumpy. But not
+                            // over its last few points, where it meets a street's
+                            // end or a gate two by two as it always has.
+                            const bool even = !pinned[i] && (i == 0 || !pinned[i - 1]) && bank[i] < 0
+                                              && (reach || ((int)i >= 3 && (int)i + 3 < np));
                             const bool moved_ok = in_this((int)floorf(fxs[i]), (int)floorf(fys[i]));
                             float cx2 = (moved_ok ? fxs[i] : ox[i]) + 1.0f;
                             float cy2 = (moved_ok ? fys[i] : oy[i]) + 1.0f;
-                            if (route_kind == ROUTE_TRAIL) {               // its centre line, drawn (trail_mask)
-                                if (even) trail_seg_add(have_last ? lastfx : cx2, have_last ? lastfy : cy2, cx2, cy2);
-                                else trail_seg_add(have_last ? lastx + 1.0f : ix + 1.0f, have_last ? lasty + 1.0f : iy + 1.0f,
-                                                   ix + 1.0f, iy + 1.0f);
-                            }
                             if (even) {
                                 const float TRAIL_R = 1.0f;
                                 float ax2 = have_last ? lastfx : cx2, ay2 = have_last ? lastfy : cy2;
                                 float sx2 = cx2 - ax2, sy2 = cy2 - ay2, sl2 = sx2 * sx2 + sy2 * sy2;
                                 int x0 = (int)floorf(fminf(ax2, cx2) - TRAIL_R) - 1, x1 = (int)ceilf(fmaxf(ax2, cx2) + TRAIL_R) + 1;
                                 int y0 = (int)floorf(fminf(ay2, cy2) - TRAIL_R) - 1, y1 = (int)ceilf(fmaxf(ay2, cy2) + TRAIL_R) + 1;
+                                bool refused = false;
                                 for (int ty = y0; ty <= y1; ty++)
                                     for (int tx = x0; tx <= x1; tx++) {
                                         float qx = tx + 0.5f - ax2, qy = ty + 0.5f - ay2;
                                         float u = sl2 > 1e-6f ? fminf(1.0f, fmaxf(0.0f, (qx * sx2 + qy * sy2) / sl2)) : 0.0f;
                                         float ex = qx - u * sx2, ey = qy - u * sy2;
                                         if (ex * ex + ey * ey <= TRAIL_R * TRAIL_R + 0.01f) {
+                                            { int qx = tx, qy = ty; if (!can_paint(&qx, &qy)) refused = true; }
                                             lay_track(tx, ty);
                                             // and the tree just below, whose crown is drawn a tile up, over the trail
                                             int bx2 = tx, by2 = ty + 1;
@@ -4929,6 +5477,10 @@ static void route_network(Tilemap* map, unsigned int route_seed,
                                                 map->overlay[by2][bx2] = 0;
                                         }
                                     }
+                                // A road's stroke cut to one tile beside a pond or a
+                                // cliff draws as nothing: there the two by two goes
+                                // down as well, slid over to where it fits.
+                                if (refused && !reach) paint_trail(ix, iy);
                             } else if (!have_last) {
                                 paint_trail(ix, iy);
                             } else {
@@ -4940,6 +5492,18 @@ static void route_network(Tilemap* map, unsigned int route_seed,
                                                 lasty + dys * s / steps);
                             }
                             lastx = ix; lasty = iy; lastfx = cx2; lastfy = cy2; have_last = true;
+                        }
+                        if (!approach.empty()) {
+                            brush_ox = brush_oy = 0;
+                            for (auto [qx, qy] : approach) {
+                                paint_trail(qx, qy);
+                                for (int c = 0; c < 2; c++) {          // the tree just below, whose crown is drawn a tile up
+                                    int bx2 = qx + c, by2 = qy + 2;
+                                    if (in_world(&bx2, &by2) && map->route[by2][bx2] == ROUTE_NONE &&
+                                        (map->overlay[by2][bx2] == TILE_TREE || map->overlay[by2][bx2] == TILE_DEAD_TREE))
+                                        map->overlay[by2][bx2] = 0;
+                                }
+                            }
                         }
                         return true;
                         };
@@ -5012,6 +5576,8 @@ static void route_network(Tilemap* map, unsigned int route_seed,
             }
         }
         if (getenv("ROUTE_STATS"))
+            fprintf(stderr, "pieces: %d stretches whole, %d stopped short; lanes designed %d, routed %d; approaches designed %d, walked %d\n", s_pf[0], s_pf[1], s_lanes[0], s_lanes[1], s_appr[0], s_appr[1]);
+        if (getenv("ROUTE_STATS"))
             fprintf(stderr, "route kind %d: %d edges, %d unroutable, %d of %d nodes served\n", route_kind, s_trail_edges,
                     s_trail_unroutable, reach ? n_served : -1, (int)nodes.size());
 }
@@ -5029,6 +5595,314 @@ static void route_network(Tilemap* map, unsigned int route_seed,
 // court, the uprooted tree) at the middle, and a few fillers thrown round it,
 // thinning out toward its edge, each kept a tile clear of the next.
 //
+// The ground of a large graveyard's or catacombs' yard and of a pyramid's
+// court is the road's (the user, 2026-12-17: "catacombs/graveyards large
+// ground should be replaced with trail blob", and the pyramids' courts too):
+// stamped as TILE_PATH so every pass up to the roads keeps off it as before,
+// then, once the last lane is down, each of its tiles goes back to the site's
+// own ground with road over it, wall to wall, and the road through the gate
+// runs on into it. Last of the route passes, so a court is never a place a
+// road may join anywhere along its edge.
+// A yard has one gate, on the side the country roads come to it from (the
+// user, 2026-12-18: "it doesnt make sense for a trail to wrap around a
+// graveyard just to enter on the opposite side ... the entrances should
+// always prioritize the side closest to the trail"). Every side whose ground
+// takes a road is a candidate when the yard is stamped; the Roads take the
+// nearest (pick in the country roads' waves) and the rest are shut here.
+
+// The yard's floor and walls, of the entrance's yard.
+static bool yard_box_at(const DungeonEntrance* e, int x, int y) {
+    int span, H;
+    graveyard_yard_size(e->type, span, H);
+    const int L = e->x - span / 2 - H, T = e->y - 1;
+    const int dy = wrap_dy(y - T), dx = wrap_dx(x - L), lx = H - dy;
+    return dy >= 0 && dy <= H && dx >= lx && dx <= lx + span;
+}
+// Whether another road already runs into gate w's road out: shutting it
+// would leave that road ending at the wall.
+static bool stub_joined(const Tilemap* map, const DungeonEntrance* e, int w) {
+    YardGate g;
+    yard_gate(e->type, e->x, e->y, w, &g);
+    std::unordered_set<int> own;
+    for (int i = 0; i < g.n; i++) { int x = g.tile[i][0], y = g.tile[i][1]; if (in_world(&x, &y)) own.insert(y * MAP_WIDTH + x); }
+    for (int t = 0; t < 2; t++) { int x = g.gap[t][0], y = g.gap[t][1]; if (in_world(&x, &y)) own.insert(y * MAP_WIDTH + x); }
+    static const int N4[4][2] = { {1,0}, {-1,0}, {0,1}, {0,-1} };
+    for (int i = 0; i < g.n; i++)
+        for (const auto& o : N4) {
+            int x = g.tile[i][0] + o[0], y = g.tile[i][1] + o[1];
+            if (!in_world(&x, &y) || own.count(y * MAP_WIDTH + x) || yard_box_at(e, x, y)) continue;
+            if (map->route[y][x] != ROUTE_NONE) return true;
+        }
+    return false;
+}
+// Gate w walled up again: its gap fenced, its road out taken up (route only:
+// it left the ground as it was) and what it cleared put back.
+static void shut_gate(Tilemap* map, DungeonEntrance* e, int w) {
+    YardGate g;
+    yard_gate(e->type, e->x, e->y, w, &g);
+    if (!(e->yard_gates & GATE_BARE))
+        for (int i = 0; i < g.n; i++) {
+            int x = g.tile[i][0], y = g.tile[i][1];
+            if (!in_world(&x, &y)) continue;
+            map->route[y][x] = ROUTE_NONE;
+            for (int dy = 0; dy <= 1; dy++) {
+                int bx = x, by = y + dy;
+                if (!in_world(&bx, &by)) continue;
+                auto it = s_stub_overlay.find(by * MAP_WIDTH + bx);
+                if (it != s_stub_overlay.end() && map->overlay[by][bx] == 0) map->overlay[by][bx] = it->second;
+            }
+        }
+    const int WALL = e->type == DUNGEON_ENT_CATACOMBS ? YARD_WALL_MARK : YARD_FENCE_MARK;
+    for (int t = 0; t < 2; t++) {
+        int x = g.gap[t][0], y = g.gap[t][1];
+        if (!in_world(&x, &y)) continue;
+        map->route[y][x] = ROUTE_NONE;
+        map->overlay[y][x] = WALL;
+    }
+    e->yard_gates &= ~(1 << w);
+    s_yard_gate_epoch++;
+}
+// Gate w opened: its gap cleared and its road out laid, as the stamp lays it.
+static void open_gate(Tilemap* map, DungeonEntrance* e, int w) {
+    YardGate g;
+    yard_gate(e->type, e->x, e->y, w, &g);
+    for (int t = 0; t < 2; t++) {
+        int x = g.gap[t][0], y = g.gap[t][1];
+        if (in_world(&x, &y)) map->overlay[y][x] = 0;
+    }
+    for (int i = 0; i < g.n; i++) {
+        int x = g.tile[i][0], y = g.tile[i][1];
+        if (!in_world(&x, &y)) continue;
+        if (map->overlay[y][x]) s_stub_overlay.emplace(y * MAP_WIDTH + x, map->overlay[y][x]);
+        map->overlay[y][x] = 0;
+        map->route[y][x] = ROUTE_ROAD;
+        int bx = x, by = y + 1;
+        if (in_world(&bx, &by) && (map->overlay[by][bx] == TILE_TREE || map->overlay[by][bx] == TILE_DEAD_TREE)) {
+            s_stub_overlay.emplace(by * MAP_WIDTH + bx, map->overlay[by][bx]);
+            map->overlay[by][bx] = 0;
+        }
+    }
+    e->yard_gates |= 1 << w;
+    s_yard_gate_epoch++;
+}
+// Whether gate w's road leads on past its own road out, into the network.
+static bool gate_leads_on(const Tilemap* map, const DungeonEntrance* e, int w) {
+    static const int N4[4][2] = { {1,0}, {-1,0}, {0,1}, {0,-1} };
+    YardGate g;
+    yard_gate(e->type, e->x, e->y, w, &g);
+    std::unordered_set<int> seen;
+    std::vector<std::pair<int,int>> q;
+    for (int t = 0; t < 2; t++) q.push_back({ g.gap[t][0], g.gap[t][1] });
+    const size_t CAP = (size_t)g.n + 40;
+    for (size_t h = 0; h < q.size() && seen.size() < CAP; h++)
+        for (const auto& o : N4) {
+            int x = q[h].first + o[0], y = q[h].second + o[1];
+            if (yard_box_at(e, x, y)) continue;
+            int wx = x, wy = y;
+            if (!in_world(&wx, &wy) || map->route[wy][wx] == ROUTE_NONE) continue;
+            if (!seen.insert(wy * MAP_WIDTH + wx).second) continue;
+            q.push_back({ x, y });
+        }
+    return seen.size() >= CAP;
+}
+// A yard no road reaches: one opening, with no road out, on the side facing
+// the nearest road (the user's pick, 2026-12-18), where the ground just
+// outside it is still clear. Last of the roads, so lanes count too.
+static void open_remote_yards(Tilemap* map) {
+    int opened = 0;
+    for (const auto& kv : s_remote_yards) {
+        DungeonEntrance* e = &map->dungeon_entrances[kv.first];
+        const int cand = kv.second;
+        int span, H;
+        graveyard_yard_size(e->type, span, H);
+        const int L = e->x - span / 2 - H, T = e->y - 1;
+        const int mx = L + H / 2 + span / 2, my = T + H / 2;   // the yard's middle
+        // the nearest road, ring by ring
+        int px = 0, py = 0;
+        bool found = false;
+        for (int r = 1; r <= 400 && !found; r++)
+            for (int i = -r; i <= r && !found; i++)
+                for (int side = 0; side < 4 && !found; side++) {
+                    int x = mx + (side < 2 ? i : (side == 2 ? -r : r));
+                    int y = my + (side < 2 ? (side == 0 ? -r : r) : i);
+                    int wx = x, wy = y;
+                    if (!in_world(&wx, &wy) || map->route[wy][wx] == ROUTE_NONE || yard_box_at(e, x, y)) continue;
+                    px = x; py = y; found = true;
+                }
+        // The candidate nearest the road whose ground just outside is clear
+        // (a road there is a way in too); failing that the nearest at all --
+        // a yard is never left walled in all round.
+        int best = -1, any = -1;
+        long best_d = LONG_MAX, any_d = LONG_MAX;
+        for (int w = 0; w < 3; w++) {
+            if (!(cand & (1 << w))) continue;
+            YardGate g;
+            yard_gate(e->type, e->x, e->y, w, &g);
+            bool clear = true;                               // the ground just outside the gap
+            for (int i = 0; i < 2 && i < g.n && clear; i++) {
+                int x = g.tile[i][0], y = g.tile[i][1];
+                clear = in_world(&x, &y) && (map->route[y][x] != ROUTE_NONE ||
+                        map->overlay[y][x] == 0 || map->overlay[y][x] == TILE_TREE || map->overlay[y][x] == TILE_DEAD_TREE);
+            }
+            const long dx = wrap_dx(g.ax - px), dy = wrap_dy(g.ay - py);
+            const long d = found ? dx * dx + dy * dy : w;    // no road anywhere near: south first
+            if (d < any_d) { any_d = d; any = w; }
+            if (clear && d < best_d) { best_d = d; best = w; }
+        }
+        if (best < 0) best = any;
+        if (best < 0) continue;
+        YardGate g;
+        yard_gate(e->type, e->x, e->y, best, &g);
+        for (int t = 0; t < 2; t++) {
+            int x = g.gap[t][0], y = g.gap[t][1];
+            if (in_world(&x, &y)) map->overlay[y][x] = 0;
+        }
+        for (int i = 0; i < 2 && i < g.n; i++) {             // a tree in the way out: gone
+            int x = g.tile[i][0], y = g.tile[i][1];
+            if (in_world(&x, &y) && (map->overlay[y][x] == TILE_TREE || map->overlay[y][x] == TILE_DEAD_TREE ||
+                                     map->overlay[y][x] == TILE_ROCK)) map->overlay[y][x] = 0;
+        }
+        e->yard_gates = (1 << best) | GATE_BARE;
+        s_yard_gate_epoch++;
+        opened++;
+    }
+    if (getenv("ROUTE_STATS")) fprintf(stderr, "remote yards given a bare opening: %d of %d\n", opened, (int)s_remote_yards.size());
+    s_remote_yards.clear();
+    s_stub_overlay.clear();
+}
+// ROUTE_STATS: every yard has one gate, and a gate with a road leads on
+// past its own road out; and how much road hugs a yard's walls.
+static void yard_census(const Tilemap* map) {
+    s_yard_census[0] = s_yard_census[1] = s_yard_census[2] = 0;
+    int yards = 0, multi = 0, dangling = 0, hug = 0, bare = 0;
+    static const int N4[4][2] = { {1,0}, {-1,0}, {0,1}, {0,-1} };
+    for (int i = 0; i < map->num_dungeon_entrances; i++) {
+        const DungeonEntrance* e = &map->dungeon_entrances[i];
+        if (e->type != DUNGEON_ENT_GRAVEYARD_LG && e->type != DUNGEON_ENT_CATACOMBS) continue;
+        yards++;
+        const int n = __builtin_popcount(e->yard_gates & 7);
+        if (n > 1) { multi++; fprintf(stderr, "  yard %d,%d has %d gates\n", e->x, e->y, n); }
+        {   // its fence closed: a walk from the door, the gap counted shut, never leaves the outline
+            int span, H;
+            graveyard_yard_size(e->type, span, H);
+            const int L = e->x - span / 2 - H, T = e->y - 1, B = T + H, sz = e->size + 1;
+            std::unordered_set<long long> gaps, seen, ends;
+            for (int w = 0; w < 3; w++) {
+                if (!(e->yard_gates & (1 << w))) continue;
+                YardGate g;
+                yard_gate(e->type, e->x, e->y, w, &g);
+                for (int t = 0; t < 2; t++) gaps.insert((long long)g.gap[t][1] * 100000 + g.gap[t][0]);
+                int qx, qy;
+                if (yard_gate_end(g, w, &qx, &qy)) ends.insert((long long)qy * 100000 + qx);
+            }
+            std::vector<std::pair<int, int>> q{ { e->x, e->y + sz } };
+            seen.insert((long long)(e->y + sz) * 100000 + e->x);
+            bool leak = false;
+            int on_road = 0, cells = 0, lx = 0, ly = 0;
+            for (size_t k = 0; k < q.size() && !leak; k++) {
+                const int x = q[k].first, y = q[k].second;
+                if (!(y > T && y < B && x > L + (B - y) && x < L + span + (B - y))) { leak = true; lx = x; ly = y; break; }
+                cells++;
+                int wx = x, wy = y;
+                if (in_world(&wx, &wy) && map->route[wy][wx] != ROUTE_NONE && !ends.count((long long)y * 100000 + x)) on_road++;
+                for (auto& d : N4) {
+                    const int nx = x + d[0], ny = y + d[1];
+                    const long long key = (long long)ny * 100000 + nx;
+                    int vx = nx, vy = ny;
+                    if (seen.count(key) || gaps.count(key) || !in_world(&vx, &vy) || !tilemap_is_walkable(map, vx, vy)) continue;
+                    if (map->tiles[vy][vx] == TILE_DUNGEON_GRAVEYARD_LG) continue;
+                    if (entrance_art_role(map->overlay[vy][vx]) != ART_NONE) continue;   // the mausoleum's, its pixels its collision
+                    seen.insert(key);
+                    q.push_back({ nx, ny });
+                }
+            }
+            if (leak) { s_yard_census[0]++; fprintf(stderr, "  yard %d,%d: fence open at %d,%d\n", e->x, e->y, lx - e->x, ly - e->y); }
+            if (on_road) { s_yard_census[1] += on_road; fprintf(stderr, "  yard %d,%d: %d road tiles inside\n", e->x, e->y, on_road); }
+            if (cells < 20) { s_yard_census[2]++; fprintf(stderr, "  yard %d,%d: only %d inside\n", e->x, e->y, cells); }
+        }
+        if (e->yard_gates & GATE_BARE) { bare++; continue; }
+        for (int w = 0; w < 3; w++) {
+            if (!(e->yard_gates & (1 << w))) continue;
+            if (!gate_leads_on(map, e, w)) { dangling++; fprintf(stderr, "  yard %d,%d gate %d leads nowhere\n", e->x, e->y, w); }
+        }
+        // road hugging the yard: outside it, within a tile of its walls, not its own gate's road
+        int span, H;
+        graveyard_yard_size(e->type, span, H);
+        const int L = e->x - span / 2 - H, T = e->y - 1;
+        std::unordered_set<int> own;
+        int yhug = 0;
+        for (int w = 0; w < 3; w++) {
+            if (!(e->yard_gates & (1 << w))) continue;
+            YardGate g;
+            yard_gate(e->type, e->x, e->y, w, &g);
+            for (int k = 0; k < g.n; k++) { int x = g.tile[k][0], y = g.tile[k][1]; if (in_world(&x, &y)) own.insert(y * MAP_WIDTH + x); }
+        }
+        for (int y = T - 1; y <= T + H + 1; y++)
+            for (int x = L - 1; x <= L + span + H + 1; x++) {
+                if (yard_box_at(e, x, y)) continue;
+                bool by_wall = false;
+                for (int oy = -1; oy <= 1 && !by_wall; oy++)
+                    for (int ox = -1; ox <= 1 && !by_wall; ox++) by_wall = yard_box_at(e, x + ox, y + oy);
+                int wx = x, wy = y;
+                if (by_wall && in_world(&wx, &wy) && map->route[wy][wx] != ROUTE_NONE && !own.count(wy * MAP_WIDTH + wx)) { hug++; yhug++; }
+            }
+        if (yhug >= 6) fprintf(stderr, "  yard %d,%d (gates %d): %d road tiles along its walls\n", e->x, e->y, e->yard_gates, yhug);
+    }
+    fprintf(stderr, "yard census: %d yards, %d with more than one gate, %d gates leading nowhere, %d bare openings, %d road tiles hugging walls\n",
+            yards, multi, dangling, bare, hug);
+    fprintf(stderr, "yard fences: %d open, %d road tiles inside, %d nearly empty; %d fence cells moved in, over %d yards\n",
+            s_yard_census[0], s_yard_census[1], s_yard_census[2], s_yard_census[3], s_yard_census[4]);
+}
+
+static int court_ground(const Tilemap* map, int x0, int y0, int x1, int y1);
+static void lay_courts(Tilemap* map) {
+    int courts = 0;
+    for (int i = 0; i < map->num_dungeon_entrances; i++) {
+        const DungeonEntrance* e = &map->dungeon_entrances[i];
+        // The ground the court goes back to: the commonest open ground round
+        // it (the entrance's recorded biome is coarser -- forest, open ground).
+        auto ground_round = [&](int x0, int y0, int x1, int y1) { return court_ground(map, x0, y0, x1, y1); };
+        int ground = TILE_GRASS;
+        // The inside goes back to the ground round it, unpaved: a yard has no
+        // court (the user, 2026-12-19: "graveyards large dont have a
+        // courtyard. the trail stops right at the entrance").
+        auto unpave = [&](int x, int y) {
+            if (!in_world(&x, &y) || map->tiles[y][x] != TILE_PATH || map->route[y][x] != ROUTE_NONE ||
+                is_yard_wall(map->overlay[y][x])) return;
+            map->tiles[y][x] = ground;
+        };
+        const int ex = e->x, ey = e->y;
+        if (e->type == DUNGEON_ENT_GRAVEYARD_LG || e->type == DUNGEON_ENT_CATACOMBS) {
+            int span, H;
+            graveyard_yard_size(e->type, span, H);
+            const int L = ex - span / 2 - H, B = ey - 1 + H;
+            ground = ground_round(L - 2, ey - 3, L + span + H + 2, B + 2);
+            for (int ty = ey - 1; ty <= B; ty++)
+                for (int tx = L + (B - ty); tx <= L + span + (B - ty); tx++) unpave(tx, ty);
+            // Its gate's gap is the road's end, where it has one; a bare
+            // opening is the ground's own.
+            for (int w = 0; w < 3; w++) {
+                if (!(e->yard_gates & (1 << w))) continue;
+                YardGate g;
+                yard_gate(e->type, ex, ey, w, &g);
+                for (int t = 0; t < 2; t++) {
+                    int x = g.gap[t][0], y = g.gap[t][1];
+                    if (!in_world(&x, &y) || is_yard_wall(map->overlay[y][x])) continue;
+                    if (map->tiles[y][x] == TILE_PATH) map->tiles[y][x] = ground;
+                    if (map->overlay[y][x] == TILE_TREE || map->overlay[y][x] == TILE_DEAD_TREE) map->overlay[y][x] = 0;
+                    if (!(e->yard_gates & GATE_BARE)) map->route[y][x] = ROUTE_ROAD;
+                }
+                int qx, qy;
+                if (!(e->yard_gates & GATE_BARE) && yard_gate_end(g, w, &qx, &qy) && in_world(&qx, &qy) &&
+                    !is_yard_wall(map->overlay[qy][qx])) map->route[qy][qx] = ROUTE_ROAD;
+            }
+            courts++;
+        }
+    }
+    if (getenv("ROUTE_STATS")) fprintf(stderr, "courts paved: %d; yards a road comes to %d (%d)\n",
+                                       courts, s_yard_gate_stats[0], s_yard_gate_stats[1]);
+}
+
 // The plains have two themes, and the Mayan ruins ring the step pyramids --
 // the plains' pyramids, not the desert's tombs -- MAYAN_NEAR0..MAYAN_NEAR1
 // tiles out, in the woods too where a pyramid stands among them. Elsewhere a
@@ -5044,7 +5918,7 @@ static void route_network(Tilemap* map, unsigned int route_seed,
 // pocket of more than HOLE_MAX tiles is left alone. Run before the props as
 // well as after the spurs: left open until then, a hole is where a stray
 // barrel gets set down, and a hole with a barrel in it is never filled.
-static int fill_trail_holes(Tilemap* map, const std::function<bool(int, int)>& paintable) {
+static int fill_trail_holes(Tilemap* map, const std::function<bool(int, int)>& paintable, const uint8_t* fresh) {
     const int HOLE_MAX = 8;   // a sliver between two strokes side by side too (2026-11-09)
     int holes = 0;
     std::vector<int> pocket;
@@ -5052,7 +5926,7 @@ static int fill_trail_holes(Tilemap* map, const std::function<bool(int, int)>& p
         for (int x0 = 0; x0 < MAP_WIDTH; x0++) {
             if (map->route[y0][x0] != ROUTE_NONE) continue;
             int lx = x0 - 1, ly = y0;                       // only start beside a trail, to keep this cheap
-            if (!in_world(&lx, &ly) || map->route[ly][lx] != ROUTE_TRAIL) continue;
+            if (!in_world(&lx, &ly) || !fresh[(size_t)ly * MAP_WIDTH + lx]) continue;   // beside what this pass laid
             pocket.clear();
             pocket.push_back(y0 * MAP_WIDTH + x0);
             bool closed = true;
@@ -5076,7 +5950,7 @@ static int fill_trail_holes(Tilemap* map, const std::function<bool(int, int)>& p
                 bare = bare && paintable(t % MAP_WIDTH, t / MAP_WIDTH) && (ov == 0 || ov == TILE_TREE || ov == TILE_DEAD_TREE);
             }
             if (!bare) continue;
-            for (int t : pocket) { map->route[t / MAP_WIDTH][t % MAP_WIDTH] = ROUTE_TRAIL; map->overlay[t / MAP_WIDTH][t % MAP_WIDTH] = 0; }
+            for (int t : pocket) { map->route[t / MAP_WIDTH][t % MAP_WIDTH] = ROUTE_ROAD; map->overlay[t / MAP_WIDTH][t % MAP_WIDTH] = 0; }
             holes++;
         }
     if (getenv("ROUTE_STATS")) fprintf(stderr, "trail holes filled: %d\n", holes);
@@ -5090,6 +5964,20 @@ static int fill_trail_holes(Tilemap* map, const std::function<bool(int, int)>& p
 struct PropSite { int x, y, theme; bool barn; int door_x, door_y; };   // door: the ground in front of the barn's doors, or -1
 static std::vector<PropSite> s_prop_sites;
 static int s_barn_stats[2];      // the last world's farmsteads that rolled a barn, and those it stood in
+// Each barn's way in (barn_a..barn_h): every barn in the world its own inside (the user,
+// 2026-12-21: "every barn in the overworld has a unique interior design ... but it must
+// follow rules so everything is still traversable"). tools/barn_variants.py lays each type
+// VARIANTS layouts of its rooms, each checked walkable, a chest in every one; the nth barn
+// of a type laid opens that type's nth (more than a world lays of a type, so none repeat).
+// A type not drawn yet borrows barn a's, a stride apart. a, g, h have two storeys
+// (ground, stairwell, loft); c, e two rooms on one floor; b, d, f one room.
+#include "barn_rooms.inc"
+static int barn_room(int design, int nth) {
+    if (BARN_ROOMS[design].variants <= 0) { nth = nth * 8 + design; design = 0; }
+    const BarnRooms& b = BARN_ROOMS[design];
+    if (b.variants <= 0) return 0;
+    return b.base + (nth % b.variants) * b.per;
+}
 
 static void lay_props(Tilemap* map, unsigned int seed, int ix0, int iy0, int ix1, int iy1,
                       int cx, int cy, int hw) {
@@ -5104,6 +5992,7 @@ static void lay_props(Tilemap* map, unsigned int seed, int ix0, int iy0, int ix1
     for (int k = 0; k < PROP_KIND_N; k++)
         if (!strncmp(PROP_NAMES[k], "barn_", 5)) barn_kinds.push_back(k);
     const int BARN_PCT_NEAR = 60, BARN_PCT_FAR = 25, BARN_REPEAT_R = 120, BARN_TRIES = 40;
+    const int BARN_LANE_D = 6;                                  // the clear strip in front of a barn's doors
     const int BARN_NEAR = 34;                                   // tiles from a road or trail: within a lane's reach
     // How far each tile lies from a road or trail, out to BARN_NEAR (the tracks are laid by now).
     std::vector<uint8_t> track_dist((size_t)MAP_WIDTH * MAP_HEIGHT, 0xFF);
@@ -5301,13 +6190,29 @@ static void lay_props(Tilemap* map, unsigned int seed, int ix0, int iy0, int ix1
                     int ox = x - b.w / 2 + (t ? roll(2 * reach + 1) - reach : 0);
                     int oy = y - a.h - b.h - 1 + (t ? roll(2 * reach + 1) - reach : 0);
                     if (t >= BARN_TRIES / 2) { ox += (roll(2) ? 1 : -1) * (b.w + 1); oy += a.h + 1; }
-                    if (fits(bk, ox, oy, ground, fell)) {
+                    // and the lane's way to its doors clear: a strip four wide and six deep in
+                    // front of them (the user's feedback, 2026-12-16: the haystack the barn
+                    // stood behind blocked every lane to its doors)
+                    const int dx0 = ox + (PROP_DOOR_PX[bk] - 8) / 16, dy0 = oy + b.h;
+                    bool clear = true;
+                    for (int cy2 = 0; cy2 < BARN_LANE_D && clear; cy2++)
+                        for (int cx2 = -1; cx2 <= 2 && clear; cx2++) {
+                            int tx = dx0 + cx2, ty = dy0 + cy2;
+                            if (!in_world(&tx, &ty)) { clear = false; break; }
+                            int ov = map->overlay[ty][tx];
+                            clear = ov == 0 || ov == TILE_TREE || ov == TILE_DEAD_TREE;
+                        }
+                    if (clear && fits(bk, ox, oy, ground, fell)) {
                         lay(bk, ox, oy, fell);
                         stood = barn = true;
-                        barn_uses[order[oi]]++;
+                        const int nth = barn_uses[order[oi]]++;
                         barns_laid.push_back({ x, y, order[oi] });
                         door_x = ox + (PROP_DOOR_PX[bk] - 8) / 16; door_y = oy + b.h;   // 16: a sheet cell, in pixels; a lane is two tiles wide, x and x + 1 straddle the doors
                         in_world(&door_x, &door_y);
+                        // the doors open the barn's room: the two tiles they straddle, on its foot row
+                        int dtx = door_x, dty = oy + b.h - 1;
+                        if (in_world(&dtx, &dty) && map->num_doors < MAX_INTERIOR_DOORS)
+                            map->doors[map->num_doors++] = { dtx, dty, 2, barn_room(order[oi], nth) };
                     }
                 }
             }
@@ -5326,6 +6231,15 @@ static void lay_props(Tilemap* map, unsigned int seed, int ix0, int iy0, int ix1
             if (used[k] >= (grove ? (p.w * p.h >= 4 ? 4 : 6) : p.w * p.h == 1 ? 2 : 1)) continue;
             int dx = roll(R + 1) - roll(R + 1), dy = (roll(R + 1) - roll(R + 1)) * 4 / 5;   // thinning toward the edge
             int ox = x + dx - p.w / 2, oy = y + dy - p.h + 1;
+            if (barn) {                                    // never in the barn's lane strip
+                bool in_lane = false;
+                for (int py2 = 0; py2 < p.h && !in_lane; py2++)
+                    for (int px2 = 0; px2 < p.w && !in_lane; px2++) {
+                        int ddx = wrap_dx(ox + px2 - door_x), ddy = wrap_dy(oy + py2 - door_y);
+                        in_lane = ddx >= -1 && ddx <= 2 && ddy >= 0 && ddy < BARN_LANE_D;
+                    }
+                if (in_lane) continue;
+            }
             if (fits(k, ox, oy, ground, fell)) { lay(k, ox, oy, fell); placed++; used[k]++; }
         }
         groups.push_back({ x, y, theme, placed });
@@ -6887,10 +7801,6 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
                 }
             return true;
         };
-        auto ground_of = [&](int biome) {
-            for (int g = 0; g < NG; g++) if (GROUND[g].biome == biome) return g;
-            return 0;   // anything else counts as the flats
-        };
         // Every test but the ground's, with the clearances as given so the
         // floor below can relax them.
         auto site_ok = [&](int tx, int ty, int vil_dist, int town_dist) -> bool {
@@ -6928,6 +7838,27 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
             ty = roll_span(vs >> 16, MAP_HEIGHT, VILLAGE_H, margin_y(margin));
         };
         auto place = [&](int tx, int ty, int biome) { stamp_village(map, tx, ty, biome, seed); };
+        // The caps (VILLAGE_CAP): a site whose pool is full is no site. Its pool
+        // is read from the ground at its middle as stamp_village reads its set.
+        auto pool_count = [&](int pool) {
+            int n = 0;
+            for (int i = 0; i < map->num_villages; i++) n += village_pool(&map->villages[i]) == pool;
+            return n;
+        };
+        auto pool_full = [&](int pool) { return pool_count(pool) >= VILLAGE_CAP[pool]; };
+        auto site_full = [&](int tx, int ty, int biome) {
+            int G = map->tiles[ty + VILLAGE_H / 2][tx + VILLAGE_W / 2];
+            int set = G == TILE_MEADOW ? VS_MEADOW : G == TILE_SAND ? VS_SAND : G == TILE_SNOW ? VS_SNOW
+                    : G == TILE_WASTELAND ? VS_WASTE : VS_GRASS;
+            return pool_full(pool_of(set, biome));
+        };
+        // whether a ground has a pool left to fill: the flats' plains or meadow
+        auto ground_full = [&](int g) {
+            int b = GROUND[g].biome;
+            if (b == TILE_GRASS) return pool_full(VP_PLAINS) && pool_full(VP_MEADOW);
+            if (b == TILE_TREE)  return pool_full(VP_FOREST) && pool_full(VP_MEADOW);
+            return pool_full(b == TILE_SAND ? VP_SAND : b == TILE_SNOW ? VP_SNOW : VP_WASTE);
+        };
 
         // A village on a given ground. Rolled first, so it lands somewhere as
         // random as the rest; if twenty thousand rolls never hit a footprint
@@ -6941,7 +7872,7 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
             int want = GROUND[g].biome;
             for (int attempt = 0; attempt < 20000; attempt++) {
                 int tx, ty; roll_site(MARGIN, tx, ty);
-                if (site_biome(tx, ty) != want) continue;
+                if (site_biome(tx, ty) != want || site_full(tx, ty, want)) continue;
                 if (!site_ok(tx, ty, MIN_VILLAGE_DIST, MIN_TOWN_VIL_DIST)) continue;
                 place(tx, ty, want);
                 return true;
@@ -6961,7 +7892,7 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
                     int x0 = EDGE + (ci % GW) * CELL, y0 = EDGE + (ci / GW) * CELL;
                     for (int ty = y0; ty < y0 + CELL; ty += 3)
                         for (int tx = x0; tx < x0 + CELL; tx += 3) {
-                            if (site_biome(tx, ty) != want) continue;
+                            if (site_biome(tx, ty) != want || site_full(tx, ty, want)) continue;
                             if (!site_ok(tx, ty, vd, td)) continue;
                             place(tx, ty, want);
                             return true;
@@ -6975,15 +7906,18 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
         for (int g = 0; g < NG; g++) place_on(g);
 
         // The rest: draw the ground by weight, then find it a site. A ground
-        // with nowhere left to stand gives its draw to the flats rather than
-        // leave the world a village short.
-        int total_w = 0;
-        for (int g = 0; g < NG; g++) total_w += GROUND[g].weight;
+        // whose pools are full (VILLAGE_CAP), or with nowhere left to stand,
+        // is out of the draw, and the rest share it, rather than leave the
+        // world a village short; with every ground out the world has fewer.
+        bool out[NG] = {};
         while (map->num_villages < TARGET_VILLAGES) {
+            int total_w = 0;
+            for (int g = 0; g < NG; g++) { out[g] = out[g] || ground_full(g); if (!out[g]) total_w += GROUND[g].weight; }
+            if (!total_w) break;
             vs = vs * 1664525u + 1013904223u;
-            int roll = (int)((vs >> 16) % (unsigned)total_w), g = NG - 1;
-            for (int i = 0; i < NG; i++) { roll -= GROUND[i].weight; if (roll < 0) { g = i; break; } }
-            if (!place_on(g) && !place_on(ground_of(TILE_GRASS))) break;
+            int roll = (int)((vs >> 16) % (unsigned)total_w), g = -1;
+            for (int i = 0; i < NG && g < 0; i++) if (!out[i] && (roll -= GROUND[i].weight) < 0) g = i;
+            if (!place_on(g)) out[g] = true;
         }
     }
 
@@ -7212,10 +8146,18 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
     GEN_STAGE(map, "before Unique places");
     if (s_gen_cancel) return;
     lay_pois(map, seed, ix0, iy0, ix1, iy1, cx, cy, hw);
+    // The Giant's Boot is gone into by the hole in its heel (POI_BOOT_ROOM, poi.cpp's ENTER):
+    // a door of no width, so nothing is walked into, for where they come back out -- before
+    // the heel, the boot's foot row (poi_layout.inc lays it from tile 3, row 5).
+    if (map->pois[POI_BOOT].laid && map->num_doors < MAX_INTERIOR_DOORS)
+        map->doors[map->num_doors++] = { map->pois[POI_BOOT].x + 4, map->pois[POI_BOOT].y + 5, 0, POI_BOOT_ROOM };
 
     GEN_STAGE(map, "before Dungeon entrances");
     // --- Dungeon entrances ---
     if (s_gen_cancel) return;
+    s_stub_overlay.clear();
+    s_remote_yards.clear();
+    s_yard_census[3] = s_yard_census[4] = 0;
     // Each entrance derives its type (and therefore interior architecture) from the
     // biome at its placement position, drawn among that biome's native types by
     // how far each is from its per-world target (include/dungeon_kinds.h).
@@ -7349,6 +8291,33 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
         };
         // Every ordinary entrance: level-3 tops only, and MIN_DIST against all.
         auto door_ok = [&](int ex, int ey, int sz, DungeonEntranceType t) -> bool {
+            // A yard stands on level ground: one laid across a cliff island
+            // had floor up on the rock and the rock between the door and the
+            // rest of the yard (the user, 2026-12-18: "cliff island prevents
+            // me from entering graveyard"). The door is on the low ground
+            // (hits_cliff), so the whole yard, walls and all, is too.
+            if (t == DUNGEON_ENT_GRAVEYARD_LG || t == DUNGEON_ENT_CATACOMBS) {
+                int span, H;
+                graveyard_yard_size(t, span, H);
+                const int L = ex - span / 2 - H, T = ey - 1, B = T + H;
+                for (int ty = T; ty <= B; ty++)
+                    for (int tx = L + (B - ty); tx <= L + span + (B - ty); tx++) {
+                        int wx = tx, wy = ty;
+                        if (!in_world(&wx, &wy)) continue;
+                        if (s_cliff_elev[wy][wx] || tilemap_face_at(wx, wy)) return false;
+                    }
+                // and its fence closes round enough of it, with a gap that fits
+                YardLayout Y;
+                yard_layout(map, t, ex, ey, sz, &Y);
+                if (!Y.valid) return false;
+                bool gate = false;
+                for (int w = 0; w < 3 && !gate; w++) {
+                    YardGate g;
+                    yard_gate(t, ex, ey, w, &g);
+                    gate = yard_gate_fits(Y, g, w);
+                }
+                if (!gate) return false;
+            }
             return door_ok_ex(ex, ey, sz, 3, map->num_dungeon_entrances,
                               t == DUNGEON_ENT_LARGE_TREE);
         };
@@ -7670,7 +8639,7 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
                         map->overlay[ey + r][ex + c] = 0;
                     }
             }
-            stamp_dungeon_surround(map, ent_type, biome, ex, ey, sz);
+            const int gates = stamp_dungeon_surround(map, ent_type, biome, ex, ey, sz);
             // The way in is kept clear: nothing stands on the tiles straight in
             // front of the stamp -- a tree there hid the door under its crown.
             for (int c = 0; c < sz; c++) {
@@ -7689,7 +8658,7 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
                         if (in_world(&x, &y)) map->overlay[y][x] = id;
                     }
             map->dungeon_entrances[map->num_dungeon_entrances++] = {
-                ex, ey, ent_size, ent_type, cliff_lvl, difficulty, 0, -1, -1, -1, biome
+                ex, ey, ent_size, ent_type, cliff_lvl, difficulty, 0, -1, -1, -1, biome, gates
             };
             int k = dungeon_kind_for_type(ent_type);
             if (k >= 0) have_kind[k]++;
@@ -8032,7 +9001,8 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
     // another in each cell of a grid, the same every time the seed is: a
     // landmark's index is its bit in the save.
     {
-        const int LM_CELL = 90, LM_TRIES = 6, LM_APART = 40, LM_FROM_ENTRANCE = 10, LM_FROM_TOWN = 4, LM_SHORE = 5;
+        const int LM_CELL = 90, LM_TRIES = 6, LM_APART = 40, LM_FROM_ENTRANCE = 10, LM_FROM_TOWN = 4, LM_SHORE = 5,
+                  LM_SAME_APART = 300;      // tiles between two of the same design, where the ground has enough kinds
         const int kinds = (int)(sizeof LANDMARK_KINDS / sizeof *LANDMARK_KINDS);
         map->num_landmarks = 0;
         auto ground_at = [&](int x, int y) -> int {
@@ -8087,12 +9057,33 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
                     int y = gy * LM_CELL + tile_noise(gx * LM_TRIES + t, gy, (int)seed ^ 0x1A4D02) % LM_CELL;
                     if (x < ix0 || y < iy0 || x >= ix1 || y >= iy1) continue;
                     const int ground = ground_at(x, y);
-                    int of_ground = 0, kind = -1;       // one of the kinds that stand on this ground, by the site's own roll
-                    for (int k = 0; k < kinds; k++) of_ground += LANDMARK_KINDS[k].ground == ground;
+                    // One of the kinds that stand on this ground, by the site's own roll -- but not
+                    // one already standing within LM_SAME_APART, so a design comes round again only
+                    // after a walk (2026-12-20: sixty designs, repeats spread out). With every kind
+                    // of the ground that near, the one whose nearest copy is farthest.
+                    long nearest_of[64];
+                    int of_ground = 0, kind = -1;
+                    for (int k = 0; k < kinds && k < 64; k++) { nearest_of[k] = LONG_MAX; of_ground += LANDMARK_KINDS[k].ground == ground; }
                     if (!of_ground) continue;
-                    int pick = tile_noise(x, y, (int)seed ^ 0x1A4D03) % of_ground;
-                    for (int k = 0; k < kinds && kind < 0; k++)
-                        if (LANDMARK_KINDS[k].ground == ground && pick-- == 0) kind = k;
+                    for (int i = 0; i < map->num_landmarks; i++) {
+                        const LandmarkPlacement& o = map->landmarks[i];
+                        if (o.kind >= 64 || LANDMARK_KINDS[o.kind].ground != ground) continue;
+                        const long ddx = wrap_dx(o.x - x), ddy = wrap_dy(o.y - y), d = ddx * ddx + ddy * ddy;
+                        if (d < nearest_of[o.kind]) nearest_of[o.kind] = d;
+                    }
+                    int free_kinds = 0, farthest = -1;
+                    for (int k = 0; k < kinds && k < 64; k++) {
+                        if (LANDMARK_KINDS[k].ground != ground) continue;
+                        if (nearest_of[k] >= (long)LM_SAME_APART * LM_SAME_APART) free_kinds++;
+                        if (farthest < 0 || nearest_of[k] > nearest_of[farthest]) farthest = k;
+                    }
+                    if (free_kinds) {
+                        int pick = tile_noise(x, y, (int)seed ^ 0x1A4D03) % free_kinds;
+                        for (int k = 0; k < kinds && k < 64 && kind < 0; k++)
+                            if (LANDMARK_KINDS[k].ground == ground && nearest_of[k] >= (long)LM_SAME_APART * LM_SAME_APART && pick-- == 0) kind = k;
+                    } else {
+                        kind = farthest;
+                    }
                     const LandmarkKind& k = LANDMARK_KINDS[kind];
                     const EntranceArt* a = nullptr;
                     for (const EntranceArt& e : ENTRANCE_ART)
@@ -8233,38 +9224,45 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
     // edge is even aimed at it, so no road runs up to the ring and stops; the
     // starting island and the water around it stay untouched by the network,
     // not just unreachable through it.
+    //
+    // Since 2026-12-16 these are the country roads, the one kind of track
+    // (the user: "they should just be all under one catagory. country roads.
+    // and they should all follow how roads are drawn and formed"): the
+    // dungeons and unique places the trails used to reach are nodes of the
+    // same network, and the lanes to barns and camps (after the props, below)
+    // keep these rules too.
+    // A road wants less clearance from the edge of its region than a trail
+    // does — the "region" here is all the open ground in the world, and its
+    // border is the coast and the foot of every cliff, which is exactly
+    // where a road has business going.
+    const int ROAD_EDGE_CLEARANCE = 2;
+    const int ROAD_ENDPOINT_FREE  = 24;   // settlements are wide; let it reach them
+    // How far the search walks from a settlement's centre to find open
+    // ground to start from. A town is 156 across, so its centre is 78 tiles
+    // deep already. Kept generous rather than trimmed to that, since town 0
+    // is the one settlement that would need more -- it sits behind its own
+    // hub ring -- and it costs nothing to leave the margin sized for a
+    // settlement this search will never actually be run on.
+    const int ROAD_ANCHOR_SEARCH  = 120;
+    // Ten is what a lava stream inside one wasteland needs. Rivers and lake
+    // arms are wider than that, and this is the number that decides which
+    // settlements are even in the same region: the flood joins ground across
+    // a crossing it could build, so anything wider cuts the map in two and
+    // the spanning tree is built over the pieces separately. At ten, four
+    // seeds gave three to seven separate networks and settlements with no
+    // road at all. This is how long a bridge may be, and therefore how much
+    // water counts as passable.
+    const int ROAD_BRIDGE_MAX = 24;
+    // Ground a route must cover between one crossing and the next. Scaling
+    // it with the longer span looked right and measured worse -- at ten,
+    // two seeds of twenty-two grew a fused deck instead of one, because the
+    // cooldown only governs one route's own crossings and what actually
+    // fuses is two different roads reaching the same water beside each
+    // other. Where three roads meet at a crossing their decks still merge
+    // into a slab; it reads as a wide bridge head rather than a fault, and
+    // narrowing it would mean refusing deck tiles a road needs to land on.
+    const int ROAD_BRIDGE_GAP = 4;
     if (!s_gen_cancel) {
-        // A road wants less clearance from the edge of its region than a trail
-        // does — the "region" here is all the open ground in the world, and its
-        // border is the coast and the foot of every cliff, which is exactly
-        // where a road has business going.
-        const int ROAD_EDGE_CLEARANCE = 2;
-        const int ROAD_ENDPOINT_FREE  = 24;   // settlements are wide; let it reach them
-        // How far the search walks from a settlement's centre to find open
-        // ground to start from. A town is 156 across, so its centre is 78 tiles
-        // deep already. Kept generous rather than trimmed to that, since town 0
-        // is the one settlement that would need more -- it sits behind its own
-        // hub ring -- and it costs nothing to leave the margin sized for a
-        // settlement this search will never actually be run on.
-        const int ROAD_ANCHOR_SEARCH  = 120;
-        // Ten is what a lava stream inside one wasteland needs. Rivers and lake
-        // arms are wider than that, and this is the number that decides which
-        // settlements are even in the same region: the flood joins ground across
-        // a crossing it could build, so anything wider cuts the map in two and
-        // the spanning tree is built over the pieces separately. At ten, four
-        // seeds gave three to seven separate networks and settlements with no
-        // road at all. This is how long a bridge may be, and therefore how much
-        // water counts as passable.
-        const int ROAD_BRIDGE_MAX = 24;
-        // Ground a route must cover between one crossing and the next. Scaling
-        // it with the longer span looked right and measured worse -- at ten,
-        // two seeds of twenty-two grew a fused deck instead of one, because the
-        // cooldown only governs one route's own crossings and what actually
-        // fuses is two different roads reaching the same water beside each
-        // other. Where three roads meet at a crossing their decks still merge
-        // into a slab; it reads as a wide bridge head rather than a fault, and
-        // narrowing it would mean refusing deck tiles a road needs to land on.
-        const int ROAD_BRIDGE_GAP = 4;
 
         const CastlePlacement& citadel2 = map->castles[2];
         int mcx = citadel2.x + CASTLE_W / 2, mcy = citadel2.y + CASTLE_H / 2;
@@ -8299,6 +9297,14 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
             }
             return false;
         };
+        // The start island and its ring of water keep clear of every road
+        // (the user, of the trails: "make sure starting island doesnt have any
+        // of these trails going through them"), out to hw + 15.
+        auto on_start_island = [&](int x, int y) {
+            const int ISLAND_KEEP = hw + 15;
+            int ix = wrap_dx(x - cx), iy = wrap_dy(y - cy);
+            return ix * ix + iy * iy <= ISLAND_KEEP * ISLAND_KEEP;
+        };
         auto road_region = [&](int x, int y) {
             int t = map->tiles[y][x];
             if (t != TILE_GRASS && t != TILE_MEADOW && t != TILE_SAND &&
@@ -8306,16 +9312,16 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
                 map->route[y][x] != ROUTE_ROAD) return false;
             if (in_town(x, y) || settled_at(map, x, y)) return false;
             if (s_cliff_elev[y][x] || tilemap_face_at(x, y)) return false;
-            if (entrance_art_role(map->overlay[y][x]) != ART_NONE) return false;
-            return true;
+            if (entrance_art_role(map->overlay[y][x]) != ART_NONE || is_yard_wall(map->overlay[y][x])) return false;
+            return !on_start_island(x, y);
         };
         // The route stays off the faces (road_region), but the stroke is
         // three wide and its outer tiles land wherever the brush puts them --
         // under a wall, if the route runs a tile from one. Not there.
         auto road_paint_over = [&](int x, int y) {
             int t = map->tiles[y][x];
-            if (tilemap_face_at(x, y) || in_town(x, y) || settled_at(map, x, y)) return false;
-            if (entrance_art_role(map->overlay[y][x]) != ART_NONE) return false;
+            if (tilemap_face_at(x, y) || in_town(x, y) || settled_at(map, x, y) || on_start_island(x, y)) return false;
+            if (entrance_art_role(map->overlay[y][x]) != ART_NONE || is_yard_wall(map->overlay[y][x])) return false;
             return t == TILE_GRASS || t == TILE_MEADOW || t == TILE_SAND ||
                    t == TILE_SNOW  || t == TILE_WASTELAND;
         };
@@ -8359,106 +9365,23 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
         for (int i = 0; i < map->num_villages; i++)
             places.push_back({ map->villages[i].gx, map->villages[i].gy });
 
-        route_network(map, seed ^ 0x20AD5u, places,
-                      road_region, road_gap, road_raw_gap, road_forbidden,
-                      road_paint_over, road_paint_over,
-                      ROUTE_ROAD, TILE_ROAD_BRIDGE,
-                      ROAD_EDGE_CLEARANCE, ROAD_ENDPOINT_FREE, ROAD_ANCHOR_SEARCH,
-                      ROAD_BRIDGE_MAX, ROAD_BRIDGE_GAP, true);
-    }
-
-    GEN_STAGE(map, "before Dungeon trails");
-    // --- Trails from the roads to some dungeons ---
-    // A trail is a smaller track than a road: worn off a road to a place people
-    // go -- a graveyard, the catacombs, ruins, a stone circle, a pyramid, an
-    // oasis (small graveyards since 2026-11-09: "small graveyard yes") -- and to
-    // no other dungeon. Caves and the great trees have none and are
-    // found by going out and looking (the user, 2026-11-09: "a smaller set of
-    // trails that connect to a road and go to specific dungeon types, however i
-    // also want some dungeon types to be not found by trails"). It replaces
-    // the wasteland's network of trails between its dungeons.
-    //
-    // Each dungeon branches on its own to the nearest road, or to a trail
-    // already laid that reaches one (route_network's reach): nearest first, so
-    // a far one can end on a nearer one's trail. One out of reach of any road
-    // gets nothing. Enemies are not kept off trails as they are off roads
-    // (wilds.cpp), only off the track itself.
-    //
-    // Runs after the roads, since a trail ends on one, and after the dungeon
-    // entrances, the last thing placed.
-    {
-        const int TRAIL_REACH      = 240;  // tiles off a dungeon the search looks for a track (a box); with TRAIL_WAVES, about two thirds get one
-        const int TRAIL_MAX_LEN    = TRAIL_REACH + TRAIL_REACH / 3;   // as route_network caps it
-        const int EDGE_CLEARANCE   = 3;    // tiles a trail would rather keep from the edge of open ground
-        const int ENDPOINT_FREE    = 10;   // radius round a dungeon where that is waived
-        const int ANCHOR_SEARCH    = 8;    // how far off a dungeon to find ground
-        const int TRAIL_BRIDGE_MAX = 10;
-        // Ground a trail must cover between one crossing of the void and the
-        // next: at ten the search finds a stretch between channels wide enough
-        // to walk, or goes round, rather than laying a run of decks.
-        const int TRAIL_BRIDGE_GAP = 10;
-
-        // The citadel's moat is the one lava no bridge may span. Crossing it
-        // would hand over the way in that the ring exists to withhold.
-        const CastlePlacement& citadel = map->castles[2];
-        int moat_cx = citadel.x + CASTLE_W / 2, moat_cy = citadel.y + CASTLE_H / 2;
-        auto in_moat = [&](int x, int y) {
-            if (citadel.x < 0) return false;
-            int dx = wrap_dx(x - moat_cx), dy = wrap_dy(y - moat_cy);
-            return dx*dx + dy*dy <= MOAT_REACH * MOAT_REACH;
-        };
-        // The void is the gap a trail bridges, on the wasteland's deck. Water
-        // is not: a trail goes round it.
-        auto is_lava  = [&](int x, int y) { int t = map->tiles[y][x]; return t == TILE_LAVA || t == TILE_WASTE_BRIDGE; };
-        auto raw_lava = [&](int x, int y) { return map->tiles[y][x] == TILE_LAVA; };
-        auto in_town = [&](int x, int y) {
-            for (const TownPlacement& t : map->towns) {
-                int x0, y0, x1, y1;
-                town_box(t, &x0, &y0, &x1, &y1);
-                if (t.x >= 0 && x >= x0 && x < x1 && y >= y0 && y < y1) return true;
-            }
-            return false;
-        };
-        // Ground a trail may be routed over: open ground of any biome, and any
-        // track already there (the road it is making for). Never a cliff, a
-        // town or a village, a structure's walls, a yard's fence or the ruins'
-        // maze (yard walls: paint_trail clears the overlay it lies on), and
-        // nowhere on the start island or its ring of water (the user: "make
-        // sure starting island doesnt have any of these trails going through
-        // them nor towns/villages"): the island is the disc phase 1 rings
-        // with TILE_HUB out to hw + 12, kept clear here to hw + 15.
-        auto open_ground = [&](int x, int y) {
-            if (in_town(x, y) || settled_at(map, x, y)) return false;
-            if (s_cliff_elev[y][x] || tilemap_face_at(x, y)) return false;
-            int ov = map->overlay[y][x];
-            if (entrance_art_role(ov) != ART_NONE || is_yard_wall(ov)) return false;
-            const int ISLAND_KEEP = hw + 15;
-            int ix = wrap_dx(x - cx), iy = wrap_dy(y - cy);
-            if (ix * ix + iy * iy <= ISLAND_KEEP * ISLAND_KEEP) return false;
-            return true;
-        };
-        auto bare_ground = [&](int x, int y) {
-            int t = map->tiles[y][x];
-            return t == TILE_GRASS || t == TILE_MEADOW || t == TILE_SAND || t == TILE_SNOW || t == TILE_WASTELAND;
-        };
-        auto trail_region = [&](int x, int y) {
-            return (bare_ground(x, y) || map->route[y][x] != ROUTE_NONE) && open_ground(x, y);
-        };
-        // Laid over bare ground only, and never over a road: a road stays a
-        // road where a trail meets it.
-        auto trail_paint = [&](int x, int y) {
-            return bare_ground(x, y) && map->route[y][x] != ROUTE_ROAD && open_ground(x, y);
-        };
-
         // Only entrances a trail can deliver the player to: ones with level,
         // walkable ground against their footprint (a cave's mouths on top of a
         // storey cannot be reached from the ground). The tile found is where
         // the trail is aimed, the approach: the south row first, as a wall
         // mouth is entered from the south.
-        auto on_ground = [&](const DungeonEntrance& e, int& ax, int& ay) {
+        // Each side from its middle out, so the road comes to the door in the
+        // middle of a pyramid's front and not to the yard's corner (the user's
+        // feedback, 2026-12-17). `dir` is the way out of that side, for the
+        // road's designed approach (route_network's node_entry).
+        auto on_ground = [&](const DungeonEntrance& e, int& ax, int& ay, int& dir) {
+            static const int SIDE_DIR[4] = { 2, 6, 4, 0 };   // south, north, west, east
             int s = e.size + 1;
             for (int side = 0; side < 4; side++) {
-                for (int k = -1; k <= s; k++) {
+                for (int kk = 0; kk <= s + 1; kk++) {
+                    const int mid = (s - 1) / 2;
+                    const int k = mid + ((kk & 1) ? -(kk + 1) / 2 : kk / 2);
+                    if (k < -1 || k > s) continue;
                     int dx, dy;
                     if (side < 2) { dy = side == 0 ? s : -1; dx = k; }
                     else          { dx = side == 2 ? -1 : s; dy = k; if (k < 0 || k >= s) continue; }
@@ -8466,7 +9389,7 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
                     if (!in_world(&nx, &ny)) continue;
                     if (s_cliff_elev[ny][nx] || tilemap_face_at(nx, ny)) continue;
                     if (!tilemap_is_walkable(map, nx, ny)) continue;
-                    ax = nx; ay = ny;
+                    ax = nx; ay = ny; dir = SIDE_DIR[side];
                     return true;
                 }
             }
@@ -8480,28 +9403,34 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
         };
 
         // Every trailed dungeon's approach: where its trail is aimed.
-        struct Cand { int ax, ay; bool taken; };
+        struct Cand { int ax, ay; bool taken; int8_t dir; int yard = -1, w = -1; };   // yard: its entrance, gate w
         std::vector<Cand> cands;
         for (int i = 0; i < map->num_dungeon_entrances; i++) {
             const DungeonEntrance& e = map->dungeon_entrances[i];
             if (!trailed(e.type)) continue;
-            int ax, ay;
+            int ax, ay, dir = 2;
             if (e.type == DUNGEON_ENT_GRAVEYARD_LG || e.type == DUNGEON_ENT_CATACOMBS) {
-                // A yard is closed but for its gate, in the middle of its
-                // south fence (stamp_graveyard_yard, lay_yard): the trail comes
-                // to the gate, not to the fence behind the mausoleum.
-                int span, H;
-                graveyard_yard_size((DungeonEntranceType)e.type, span, H);
-                ax = e.x - H; ay = e.y + H;
-                if (!in_world(&ax, &ay)) continue;
-            } else if (!on_ground(e, ax, ay)) continue;
-            cands.push_back({ ax, ay, false });
+                // A yard is closed but for its gates (yard_gate): its
+                // candidates, of which the waves take the one nearest the
+                // roads, a road to the end of its road out from the way it
+                // leaves; the rest are shut (shut_gate, below).
+                if (e.yard_gates & GATE_BARE) continue;
+                for (int w = 0; w < 3; w++) {
+                    if (!(e.yard_gates & (1 << w))) continue;
+                    YardGate g;
+                    yard_gate(e.type, e.x, e.y, w, &g);
+                    int gx = g.ax, gy = g.ay;
+                    if (in_world(&gx, &gy)) cands.push_back({ gx, gy, false, g.dir, i, w });
+                }
+                continue;
+            } else if (!on_ground(e, ax, ay, dir)) continue;
+            cands.push_back({ ax, ay, false, (int8_t)dir });
         }
         // and the unique places people go to (include/poi.h): the trail comes to the middle
         // of the south side, outside its ground. The rest are stumbled on.
         for (int i = 0; i < POI_COUNT; i++)
             if (map->pois[i].laid && POIS[i].trail)
-                cands.push_back({ map->pois[i].x + POIS[i].w / 2, map->pois[i].y + POIS[i].h, false });
+                cands.push_back({ map->pois[i].x + POIS[i].w / 2, map->pois[i].y + POIS[i].h, false, 2 });
 
         // Which get one, and in what order: outward from the roads in waves
         // (the user, 2026-11-09: "should be more expansive, so far they seem
@@ -8512,29 +9441,33 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
         // one the wave before took, whose trail it will branch off. Searched
         // one wave at a time from that wave's sources only, out to the
         // longest trail, so a wave costs the ground round its sources. Nearest
-        // first within a wave. TRAIL_WAVES is how far out that goes.
-        const int TRAIL_WAVES = 4;   // 61-71% of the trailed dungeons over seeds 387, 1, 2, 3 (TRAIL_REACH 240)
-        std::vector<std::pair<int,int>> nodes;
+        // first within a wave. COUNTRY_WAVES is how far out that goes.
+        const int COUNTRY_WAVES = 4;      // as the trails had it: about two thirds of these places
+        const int COUNTRY_MAX_LEN = 320;  // tiles a wave reaches out (TRAIL_REACH 240 + a third)
+        const int ANCHOR_SEARCH = 8;      // round a place, for the wave that reached it
+        std::vector<std::pair<int,int>> nodes;   // added to places below
+        std::vector<int8_t> node_dirs;           // and each one's way in
         int wave_n[8] = { 0 };
         {
             const int DX4[4] = {1,-1,0,0}, DY4[4] = {0,0,1,-1};
             std::vector<uint16_t> dist((size_t)MAP_WIDTH * MAP_HEIGHT, 0xFFFF);
             std::vector<int> q, src;
-            for (int y = 0; y < MAP_HEIGHT; y++)
-                for (int x = 0; x < MAP_WIDTH; x++)
-                    if (map->route[y][x] == ROUTE_ROAD) src.push_back(y * MAP_WIDTH + x);
-            for (int wave = 0; wave < TRAIL_WAVES && !src.empty(); wave++) {
+            for (const auto& pl : places) {                // wave 0 from the towns' and villages' gates
+                int px = pl.first, py = pl.second;
+                if (in_world(&px, &py)) src.push_back(py * MAP_WIDTH + px);
+            }
+            for (int wave = 0; wave < COUNTRY_WAVES && !src.empty(); wave++) {
                 q.clear();
                 for (int t : src) if (dist[t] != 0) { dist[t] = 0; q.push_back(t); }
                 for (size_t h = 0; h < q.size(); h++) {
                     int qx = q[h] % MAP_WIDTH, qy = q[h] / MAP_WIDTH, d = dist[q[h]];
-                    if (d >= TRAIL_MAX_LEN) continue;
+                    if (d >= COUNTRY_MAX_LEN) continue;
                     for (int k = 0; k < 4; k++) {
                         int nx = qx + DX4[k], ny = qy + DY4[k];
                         if (!in_world(&nx, &ny)) continue;
                         size_t ni = (size_t)ny * MAP_WIDTH + nx;
                         if (dist[ni] != 0xFFFF) continue;
-                        if (!trail_region(nx, ny) && !(is_lava(nx, ny) && !in_moat(nx, ny))) continue;
+                        if (!road_region(nx, ny) && !(road_gap(nx, ny) && !road_forbidden(nx, ny))) continue;
                         dist[ni] = (uint16_t)(d + 1);
                         q.push_back((int)ni);
                     }
@@ -8554,27 +9487,293 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
                 std::stable_sort(took.begin(), took.end(),
                                  [](const std::pair<int,int>& a, const std::pair<int,int>& b) { return a.first < b.first; });
                 src.clear();
+                const size_t n0 = nodes.size();
                 for (const auto& t : took) {
                     Cand& c = cands[t.second];
+                    if (c.taken) continue;                     // a yard's other gate, nearer, went first
                     c.taken = true;
-                    nodes.push_back({ c.ax, c.ay });
                     src.push_back(c.ay * MAP_WIDTH + c.ax);
+                    if (c.yard >= 0) {                         // a yard: a wave's source, but no node (below)
+                        for (Cand& o : cands) if (o.yard == c.yard) o.taken = true;
+                        continue;
+                    }
+                    nodes.push_back({ c.ax, c.ay });
+                    node_dirs.push_back(c.dir);
                 }
-                wave_n[wave] = (int)took.size();
+                wave_n[wave] = (int)(nodes.size() - n0);
             }
         }
         if (getenv("ROUTE_STATS"))
-            fprintf(stderr, "dungeon trails: %d trailed dungeons, waves %d %d %d %d\n",
+            fprintf(stderr, "country road places: %d dungeons and unique places, waves %d %d %d %d\n",
                     (int)cands.size(), wave_n[0], wave_n[1], wave_n[2], wave_n[3]);
+        // A yard is no place a road passes through, only one it goes to: its
+        // gate is the end of a branch (the user, 2026-12-18: a trail should
+        // not "wrap around a graveyard just to enter on the opposite side").
+        // So every yard's candidate gates are walled up while the network is
+        // laid; then each yard opens the one whose road out ends nearest the
+        // network, and a branch is laid to it from the nearest road, as the
+        // lanes are. A yard no branch reaches gets a bare opening at the end
+        // (open_remote_yards). A candidate an earlier road already runs into
+        // stays: that is the yard's gate.
+        std::unordered_map<int, int> yard_cand;                  // entrance -> its candidate gates
+        std::vector<int> yard_fixed(map->num_dungeon_entrances, -1);
+        for (int i = 0; i < map->num_dungeon_entrances; i++) {
+            DungeonEntrance* e = &map->dungeon_entrances[i];
+            if (e->type != DUNGEON_ENT_GRAVEYARD_LG && e->type != DUNGEON_ENT_CATACOMBS) continue;
+            if (e->yard_gates & GATE_BARE) continue;
+            const int cand = e->yard_gates & 7;
+            if (!cand) continue;
+            yard_cand[i] = cand;
+            for (int w = 0; w < 3; w++)
+                if ((cand & (1 << w)) && yard_fixed[i] < 0 && stub_joined(map, e, w)) yard_fixed[i] = w;
+            for (int w = 0; w < 3; w++)
+                if ((cand & (1 << w)) && w != yard_fixed[i]) shut_gate(map, e, w);
+        }
+        // The ring road round the starting island (the user, 2026-12-21: "a
+        // road ring close to the shore ring all the way around and branching
+        // paths from there that connect. therefore the first thing the player
+        // sees after starting island is the path"). RING_N points on a circle
+        // just past the island's keep, each moved to the nearest ground a road
+        // may take, join the network as places (last, after the dungeons):
+        // neighbours are each other's nearest, so the spanning tree runs round
+        // the ring and the roads out branch from it. They get their planned
+        // edges but no retries (route_network's no_retry_from): a point in a
+        // wedge of ground between the island's water and two rivers is never
+        // joined, and the retries searched the whole map for it some two
+        // hundred times (seed 463). A point with no ground near it (a lake, a
+        // cliff) is left out.
+        const int RING_N = 16, RING_R = hw + 15 + 6;
+        std::vector<std::pair<int,int>> ring;
+        // A river's mouth on the island's water opens wide: its banks are
+        // taken BANK_OUT tiles further out, where it has narrowed to a bridge.
+        const int BANK_OUT = 10;
+        auto ring_snap = [&](float a, int* ox, int* oy, int out = 0) {   // the ground a road may take nearest the ring at angle a
+            const int ix = cx + (int)lroundf(cosf(a) * (RING_R + out)), iy = cy + (int)lroundf(sinf(a) * (RING_R + out));
+            int bx = -1, by = -1, best = 1 << 30;
+            for (int dy = -10; dy <= 10; dy++)
+                for (int dx = -10; dx <= 10; dx++) {
+                    int x = ix + dx, y = iy + dy;
+                    if (!in_world(&x, &y) || !road_region(x, y)) continue;
+                    int rx = wrap_dx(x - cx), ry = wrap_dy(y - cy);
+                    if (rx * rx + ry * ry < (RING_R - 3) * (RING_R - 3)) continue;   // never in toward the island
+                    int d = dx * dx + dy * dy;
+                    if (d < best) { best = d; bx = x; by = y; }
+                }
+            *ox = bx; *oy = by;
+            return bx >= 0;
+        };
+        // Every river the ring crosses (it leaves the island's water and runs
+        // out across the circle) gets a point on each bank, a few tiles back
+        // from the water: each other's nearest, so the network bridges them.
+        // Then the even points, where no bank point is near.
+        {
+            const int STEPS = 1440;                       // a quarter of a degree
+            std::vector<uint8_t> wet(STEPS);
+            for (int k = 0; k < STEPS; k++) {
+                const float a = (float)k * 6.2831853f / STEPS;
+                int x = cx + (int)lroundf(cosf(a) * (RING_R + BANK_OUT)), y = cy + (int)lroundf(sinf(a) * (RING_R + BANK_OUT));
+                wet[k] = in_world(&x, &y) && road_gap(x, y);
+            }
+            int k0 = 0;
+            while (k0 < STEPS && wet[k0]) k0++;              // start on dry ground
+            const int BANK_BACK = 4 * 4;                   // ~ four tiles back from the water, in steps
+            std::vector<float> banks;
+            for (int j = 0; j < STEPS && k0 < STEPS; j++) {
+                int k = (k0 + j) % STEPS, kn = (k + 1) % STEPS;
+                if (!wet[k] && wet[kn]) banks.push_back((float)((k - BANK_BACK + STEPS) % STEPS));   // the near bank
+                if (wet[k] && !wet[kn]) banks.push_back((float)((kn + BANK_BACK) % STEPS));         // the far bank
+            }
+            for (float b : banks) {
+                int x, y;
+                if (ring_snap(b * 6.2831853f / STEPS, &x, &y, BANK_OUT)) ring.push_back({ x, y });
+            }
+            for (int k = 0; k < RING_N; k++) {
+                const float a = (float)k * 6.2831853f / RING_N;
+                bool near_bank = false;
+                for (float b : banks) {
+                    float d = fabsf(b * 6.2831853f / STEPS - a);
+                    d = fminf(d, 6.2831853f - d);
+                    if (d * RING_R < 14.0f) near_bank = true;
+                }
+                int x, y;
+                if (!near_bank && ring_snap(a, &x, &y)) ring.push_back({ x, y });
+            }
+            // round the circle in order, for the check of its links (RING_STATS)
+            std::sort(ring.begin(), ring.end(), [&](const std::pair<int,int>& p, const std::pair<int,int>& q) {
+                return atan2f((float)wrap_dy(p.second - cy), (float)wrap_dx(p.first - cx))
+                     < atan2f((float)wrap_dy(q.second - cy), (float)wrap_dx(q.first - cx));
+            });
+        }
+        // The towns' and villages' gates have their own straight run out; the
+        // rest come in by a designed approach from their way in.
+        std::vector<int8_t> entry(places.size(), -1);
+        for (size_t i = 0; i < nodes.size(); i++) { places.push_back(nodes[i]); entry.push_back(node_dirs[i]); }
+        const int ring_from = (int)places.size();      // the ring's points come last
+        for (const auto& r : ring) { places.push_back(r); entry.push_back(-1); }
 
-        route_network(map, seed ^ 0x7A11D0u, nodes,
-                      trail_region, is_lava, raw_lava, in_moat, trail_paint, trail_paint,
-                      ROUTE_TRAIL, TILE_WASTE_BRIDGE,
-                      EDGE_CLEARANCE, ENDPOINT_FREE, ANCHOR_SEARCH, TRAIL_BRIDGE_MAX, TRAIL_BRIDGE_GAP,
-                      false, TRAIL_REACH);
-        fill_trail_holes(map, trail_paint);
-        trail_seg_index(map);
-        s_trail_world++;
+        std::vector<uint8_t> before((size_t)MAP_WIDTH * MAP_HEIGHT);
+        for (int y = 0; y < MAP_HEIGHT; y++)
+            for (int x = 0; x < MAP_WIDTH; x++) before[(size_t)y * MAP_WIDTH + x] = map->route[y][x] != ROUTE_NONE;
+        route_network(map, seed ^ 0x20AD5u, places,
+                      road_region, road_gap, road_raw_gap, road_forbidden,
+                      road_paint_over, road_paint_over,
+                      ROUTE_ROAD, TILE_ROAD_BRIDGE,
+                      ROAD_EDGE_CLEARANCE, ROAD_ENDPOINT_FREE, ROAD_ANCHOR_SEARCH,
+                      ROAD_BRIDGE_MAX, ROAD_BRIDGE_GAP, true, 0, 4, &entry, ring_from);
+        // How closed the ring came out (RING_STATS): neighbours joined by road
+        // within its band, not the long way round. Where the spanning tree did
+        // not bridge a river leaving the island's water, the ring has a gap;
+        // routing each open pair on its own (2026-12-21) found the long way
+        // round over roads already laid, or, kept to the band, never finished.
+        if (getenv("RING_STATS")) {
+            const int BAND_IN = RING_R - 8, BAND_OUT = RING_R + 40;
+            auto in_band = [&](int x, int y) {
+                int rx = wrap_dx(x - cx), ry = wrap_dy(y - cy), d2 = rx * rx + ry * ry;
+                return d2 >= BAND_IN * BAND_IN && d2 <= BAND_OUT * BAND_OUT;
+            };
+            auto road_near = [&](int px, int py) {   // the road tile nearest a ring point, or -1
+                for (int r = 0; r <= 8; r++)
+                    for (int dy = -r; dy <= r; dy++)
+                        for (int dx = -r; dx <= r; dx++) {
+                            if (abs(dx) != r && abs(dy) != r) continue;
+                            int x = px + dx, y = py + dy;
+                            if (in_world(&x, &y) && map->route[y][x] == ROUTE_ROAD) return y * MAP_WIDTH + x;
+                        }
+                return -1;
+            };
+            const int DX8[8] = {1,-1,0,0,1,1,-1,-1}, DY8[8] = {0,0,1,-1,1,-1,1,-1};
+            std::vector<uint8_t> seen((size_t)MAP_WIDTH * MAP_HEIGHT, 0);
+            std::vector<int> q;
+            int ring_open = 0;
+            // Joined: by road within the band, and not the long way round (no
+            // more than three times as far as the two points are apart).
+            std::vector<uint16_t> rdist((size_t)MAP_WIDTH * MAP_HEIGHT, 0);
+            auto joined = [&](const std::pair<int,int>& a, const std::pair<int,int>& b) {
+                int sa = road_near(a.first, a.second), sb = road_near(b.first, b.second);
+                if (sa < 0 || sb < 0) return false;
+                const float ab = sqrtf((float)(wrap_dx(a.first - b.first) * wrap_dx(a.first - b.first)
+                                             + wrap_dy(a.second - b.second) * wrap_dy(a.second - b.second)));
+                const int far_ok = (int)(3.0f * ab) + 20;
+                bool hit = false;
+                q.clear(); q.push_back(sa); seen[sa] = 1; rdist[sa] = 0;
+                for (size_t h = 0; h < q.size() && !hit; h++) {
+                    if (q[h] == sb) { hit = true; break; }
+                    if (rdist[q[h]] >= far_ok) continue;
+                    int qx = q[h] % MAP_WIDTH, qy = q[h] / MAP_WIDTH;
+                    for (int k = 0; k < 8; k++) {
+                        int nx = qx + DX8[k], ny = qy + DY8[k];
+                        if (!in_world(&nx, &ny)) continue;
+                        int ni = ny * MAP_WIDTH + nx;
+                        if (seen[ni] || (map->route[ny][nx] != ROUTE_ROAD && map->tiles[ny][nx] != TILE_ROAD_BRIDGE)) continue;
+                        if (!in_band(nx, ny) && ni != sb) continue;
+                        seen[ni] = 1; rdist[ni] = (uint16_t)(rdist[q[h]] + 1); q.push_back(ni);
+                    }
+                }
+                for (int t : q) seen[t] = 0;
+                return hit;
+            };
+            for (size_t i = 0; i < ring.size() && ring.size() >= 2; i++) {
+                const auto& a = ring[i];
+                const auto& b = ring[(i + 1) % ring.size()];
+                if (joined(a, b)) continue;
+                ring_open++;
+                fprintf(stderr, "  ring link %d (%d,%d)-(%d,%d) open\n", (int)i, a.first, a.second, b.first, b.second);
+            }
+            fprintf(stderr, "island ring: %d points, %d links open\n", (int)ring.size(), ring_open);
+        }
+        // RING_PPM=out.ppm: the 340 tiles round the island, roads yellow, decks white,
+        // the ring's points red (the ring's check, with RING_STATS).
+        if (const char* pp = getenv("RING_PPM")) {
+            FILE* f = fopen(pp, "wb");
+            if (f) {
+            const int S = 340; fprintf(f, "P6 %d %d 255\n", S, S);
+            for (int y = 0; y < S; y++) for (int x = 0; x < S; x++) {
+                int tx = cx - S/2 + x, ty = cy - S/2 + y; in_world(&tx, &ty);
+                int t = map->tiles[ty][tx]; unsigned char c[3] = {60,120,60};
+                if (t == TILE_WATER || t == TILE_RIVER || t == TILE_HUB) { c[0]=40;c[1]=60;c[2]=200; }
+                if (s_cliff_elev[ty][tx]) { c[0]=120;c[1]=100;c[2]=80; }
+                if (map->route[ty][tx] == ROUTE_ROAD) { c[0]=255;c[1]=200;c[2]=0; }
+                if (t == TILE_ROAD_BRIDGE) { c[0]=255;c[1]=255;c[2]=255; }
+                for (const auto& r : ring) if (abs(r.first - tx) <= 1 && abs(r.second - ty) <= 1) { c[0]=255;c[1]=0;c[2]=0; }
+                fwrite(c, 1, 3, f);
+            }
+            fclose(f);
+            }
+        }
+        std::vector<uint8_t> fresh((size_t)MAP_WIDTH * MAP_HEIGHT);
+        for (size_t i = 0; i < fresh.size(); i++) fresh[i] = !before[i] && map->route[i / MAP_WIDTH][i % MAP_WIDTH] != ROUTE_NONE;
+        fill_trail_holes(map, road_paint_over, fresh.data());
+
+        // Each yard's gate: the candidate whose road out ends nearest a road,
+        // walked over ground a road may take (so round the yard, not through it).
+        const int YARD_REACH = 200;
+        std::vector<std::pair<int,int>> ynodes;
+        std::vector<int8_t> yentry;
+        std::vector<std::pair<int,int>> ylist;                   // entrance, gate
+        {
+            std::vector<uint16_t> yd((size_t)MAP_WIDTH * MAP_HEIGHT, 0xFFFF);
+            std::vector<int> yq;
+            const int DX4[4] = {1,-1,0,0}, DY4[4] = {0,0,1,-1};
+            for (int i = 0; i < map->num_dungeon_entrances; i++) {
+                auto it = yard_cand.find(i);
+                if (it == yard_cand.end()) continue;
+                DungeonEntrance* e = &map->dungeon_entrances[i];
+                if (yard_fixed[i] >= 0) { s_yard_gate_stats[0]++; continue; }
+                int best = -1, best_d = INT_MAX;
+                for (int w = 0; w < 3; w++) {
+                    if (!(it->second & (1 << w))) continue;
+                    YardGate g;
+                    yard_gate(e->type, e->x, e->y, w, &g);
+                    int sx0 = g.ax, sy0 = g.ay;
+                    if (!in_world(&sx0, &sy0)) continue;
+                    yq.clear();
+                    yq.push_back(sy0 * MAP_WIDTH + sx0);
+                    yd[yq[0]] = 0;
+                    int found = INT_MAX;
+                    for (size_t h = 0; h < yq.size() && found == INT_MAX; h++) {
+                        const int qx = yq[h] % MAP_WIDTH, qy = yq[h] / MAP_WIDTH, d = yd[yq[h]];
+                        if (map->route[qy][qx] != ROUTE_NONE) { found = d; break; }
+                        if (d >= YARD_REACH) continue;
+                        for (int k = 0; k < 4; k++) {
+                            int nx = qx + DX4[k], ny = qy + DY4[k];
+                            if (!in_world(&nx, &ny)) continue;
+                            const size_t ni = (size_t)ny * MAP_WIDTH + nx;
+                            if (yd[ni] != 0xFFFF) continue;
+                            if (!road_region(nx, ny) && !(road_gap(nx, ny) && !road_forbidden(nx, ny))) continue;
+                            yd[ni] = (uint16_t)(d + 1);
+                            yq.push_back((int)ni);
+                        }
+                    }
+                    for (int t : yq) yd[t] = 0xFFFF;
+                    if (found < best_d) { best_d = found; best = w; }
+                }
+                if (best < 0) { s_remote_yards[i] = it->second; continue; }
+                YardGate g;
+                yard_gate(e->type, e->x, e->y, best, &g);
+                ynodes.push_back({ g.ax, g.ay });
+                yentry.push_back(g.dir);
+                ylist.push_back({ i, best });
+            }
+        }
+        // the branches, then the gates' roads out to them
+        std::vector<uint8_t> ybefore((size_t)MAP_WIDTH * MAP_HEIGHT);
+        for (size_t i = 0; i < ybefore.size(); i++) ybefore[i] = map->route[i / MAP_WIDTH][i % MAP_WIDTH] != ROUTE_NONE;
+        if (!ynodes.empty())
+            route_network(map, seed ^ 0x7A4D5u, ynodes,
+                          road_region, road_gap, road_raw_gap, road_forbidden,
+                          road_paint_over, road_paint_over,
+                          ROUTE_ROAD, TILE_ROAD_BRIDGE,
+                          ROAD_EDGE_CLEARANCE, ROAD_ENDPOINT_FREE, 6,
+                          ROAD_BRIDGE_MAX, ROAD_BRIDGE_GAP, false, YARD_REACH, 0, &yentry);
+        for (const auto& yl : ylist) {
+            DungeonEntrance* e = &map->dungeon_entrances[yl.first];
+            open_gate(map, e, yl.second);
+            if (gate_leads_on(map, e, yl.second)) { s_yard_gate_stats[0]++; continue; }
+            shut_gate(map, e, yl.second);                        // no branch came: a bare opening after all
+            s_remote_yards[yl.first] = yard_cand[yl.first];
+        }
+        for (size_t i = 0; i < ybefore.size(); i++) ybefore[i] = !ybefore[i] && map->route[i / MAP_WIDTH][i % MAP_WIDTH] != ROUTE_NONE;
+        fill_trail_holes(map, road_paint_over, ybefore.data());
     }
 
     // The citadel's moat, laid again over whatever has happened since it was
@@ -8591,6 +9790,35 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
     // that does not cross lava.
     if (map->castles[2].x >= 0)
         stamp_castle_moat(map, map->castles[2].x, map->castles[2].y, seed);
+
+    // The sandcastles' sand (the user, 2026-12-20: "add a perimeter of sand around it"): a soft
+    // patch round each, laid after the roads so it keeps two tiles off them -- sand blends a
+    // tile past itself, and under a road's edge it showed through.
+    for (int n = 0; n < map->num_landmarks; n++) {
+        const LandmarkPlacement& l = map->landmarks[n];
+        if (l.kind != LMK_SANDCASTLE) continue;
+        const LandmarkKind& k = LANDMARK_KINDS[l.kind];
+        const float mx = l.x + k.w * 0.5f, my = l.y + k.h * 0.5f, rx = k.w * 0.5f + 2.5f, ry = k.h * 0.5f + 2.0f;
+        for (int j = -3; j <= k.h + 2; j++)
+            for (int i = -3; i <= k.w + 2; i++) {
+                const int sx = l.x + i, sy = l.y + j;
+                const float u = (sx + 0.5f - mx) / rx, v = (sy + 0.5f - my) / ry;
+                if (u * u + v * v > 1.0f || !in_bounds(sx, sy)) continue;
+                const int t = map->tiles[sy][sx];
+                if ((t != TILE_GRASS && t != TILE_MEADOW) || s_cliff_elev[sy][sx] || tilemap_face_at(sx, sy)) continue;
+                const bool own = i >= 0 && i < k.w && j >= 0 && j < k.h;   // its own cells: sand under it whatever, unless a road
+                const int gap = own ? 0 : 2;
+                bool road = false;
+                for (int b = -gap; b <= gap && !road; b++)
+                    for (int a = -gap; a <= gap && !road; a++)
+                        road = in_bounds(sx + a, sy + b) && (map->route[sy + b][sx + a] != ROUTE_NONE
+                                                             || map->tiles[sy + b][sx + a] == TILE_ROAD);
+                if (road) continue;
+                const int o = map->overlay[sy][sx];
+                if (o == TILE_TREE || o == TILE_DEAD_TREE) map->overlay[sy][sx] = 0;
+                if (map->overlay[sy][sx] == 0 || own) map->tiles[sy][sx] = TILE_SAND;
+            }
+    }
 
     GEN_STAGE(map, "before Props");
     lay_props(map, seed, ix0, iy0, ix1, iy1, cx, cy, hw);
@@ -8624,8 +9852,17 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
             int dx = wrap_dx(x - moat_cx), dy = wrap_dy(y - moat_cy);
             return dx*dx + dy*dy <= MOAT_REACH * MOAT_REACH;
         };
-        auto is_lava  = [&](int x, int y) { int t = map->tiles[y][x]; return t == TILE_LAVA || t == TILE_WASTE_BRIDGE; };
-        auto raw_lava = [&](int x, int y) { return map->tiles[y][x] == TILE_LAVA; };
+        // A lane is a country road and bridges what a road does: water and
+        // the void, never the citadel's moat (road_gap above).
+        auto is_lava  = [&](int x, int y) {
+            int t = map->tiles[y][x];
+            return t == TILE_WATER || t == TILE_RIVER || t == TILE_ROAD_BRIDGE
+                || ((t == TILE_LAVA || t == TILE_WASTE_BRIDGE) && !in_moat(x, y));
+        };
+        auto raw_lava = [&](int x, int y) {
+            int t = map->tiles[y][x];
+            return t == TILE_WATER || t == TILE_RIVER || (t == TILE_LAVA && !in_moat(x, y));
+        };
         auto in_town = [&](int x, int y) {
             for (const TownPlacement& t : map->towns) {
                 int x0, y0, x1, y1;
@@ -8640,7 +9877,12 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
             if (in_town(x, y) || settled_at(map, x, y)) return false;
             if (s_cliff_elev[y][x] || tilemap_face_at(x, y)) return false;
             int ov = map->overlay[y][x];
-            if (ov != 0 && ov != TILE_TREE && ov != TILE_DEAD_TREE) return false;
+            // A one-tile prop -- a bale, a barrel, a tuft -- a lane takes up as
+            // it does a tree: squeezed past them, a lane came down to one tile,
+            // which the band draws as nothing (the user's feedback, 2026-12-16).
+            int pk, pcx, pcy;
+            const bool small_prop = prop_at(ov, &pk, &pcx, &pcy) && PROP_KINDS[pk].w * PROP_KINDS[pk].h == 1;
+            if (ov != 0 && ov != TILE_TREE && ov != TILE_DEAD_TREE && !small_prop) return false;
             const int ISLAND_KEEP = hw + 15;
             int ix = wrap_dx(x - cx), iy = wrap_dy(y - cy);
             if (ix * ix + iy * iy <= ISLAND_KEEP * ISLAND_KEEP) return false;
@@ -8694,7 +9936,7 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
             // A farm's lane runs up to its barn's doors (the user, 2026-11-16).
             int best = 0xFFFF, bx = g.x, by = g.y;
             if (g.theme == TH_FARM) {
-                bx = g.door_x; by = g.door_y + 2;                // the network ends two rows out; the stub runs on up
+                bx = g.door_x; by = g.door_y;                    // the lane runs straight out of the doors (route_network's node_entry)
                 in_world(&bx, &by);
                 best = dist[(size_t)by * MAP_WIDTH + bx];
             } else
@@ -8717,46 +9959,35 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
                          [](const std::pair<int, std::pair<int,int>>& a,
                             const std::pair<int, std::pair<int,int>>& b) { return a.first < b.first; });
         std::vector<std::pair<int,int>> nodes;
-        for (const auto& f : found) nodes.push_back(f.second);
+        std::vector<int8_t> entry;                                // a barn's lane leaves its doors southward
+        for (const auto& f : found) {
+            nodes.push_back(f.second);
+            bool door = false;
+            for (const auto& d : doors) door = door || (d.first == f.second.first && d.second == f.second.second);
+            entry.push_back(door ? 2 : -1);
+        }
         if (getenv("ROUTE_STATS"))
             fprintf(stderr, "prop spurs: old trail %d/%d, camp %d/%d, farm %d/%d, expedition %d/%d (taken/in reach)\n",
                     by_theme[TH_TRAIL], near_theme[TH_TRAIL], by_theme[TH_CAMP], near_theme[TH_CAMP],
                     by_theme[TH_FARM], near_theme[TH_FARM], by_theme[TH_EXPEDITION], near_theme[TH_EXPEDITION]);
+        // Laid as a country road, by the road's rules: its clearance, its
+        // bridges and its gap between them; each place joins the nearest road
+        // (how a spanning tree grows from the network already there), from
+        // ground found within six tiles of where it is aimed. What this pass
+        // laid is `fresh`, for the barn doors, the scraps and the holes below.
+        std::vector<uint8_t> fresh((size_t)MAP_WIDTH * MAP_HEIGHT);
+        for (size_t i = 0; i < fresh.size(); i++) fresh[i] = map->route[i / MAP_WIDTH][i % MAP_WIDTH] != ROUTE_NONE;
         route_network(map, seed ^ 0x5B0E5u, nodes,
                       spur_region, is_lava, raw_lava, in_moat, spur_paint, spur_paint,
-                      ROUTE_TRAIL, TILE_WASTE_BRIDGE,
-                      3, 10, 6, 10, 10, false, SPUR_REACH,
-                      0);   // a spur may join anything, another spur's end too: short, and to no dungeon
-        // the last of a farm's lane straight up to the barn doors, two tiles wide as a lane
-        // is, straddling them, on the two rows in front of them. It stops short of the doors
-        // (the user, 2026-11-16: "slightly before barn doors with some distance similar to
-        // how towns are"): a trail's end is drawn rounded and set back, which leaves a strip
-        // of grass between the lane and the doors.
-        for (const auto& d : doors) {
-            int x = d.first, y = d.second;
-            bool came = false;                                // only where the lane came this way
-            for (int dy = -1; dy <= 3 && !came; dy++)
-                for (int dx = -3; dx <= 4 && !came; dx++) {
-                    int nx = x + dx, ny = y + dy;
-                    came = in_world(&nx, &ny) && map->route[ny][nx] == ROUTE_TRAIL;
-                }
-            if (!came) continue;
-            // straight up from where the network ended, two rows out, to the row in front of
-            // the doors; drawn set back, the end stops a little short of them
-            // (a one-tile prop in the way -- a tuft, a bale, a barrel -- is cleared off it)
-            for (int dy = 0; dy <= 2; dy++)
-                for (int dx = 0; dx <= 1; dx++) {
-                    int nx = x + dx, ny = y + dy, pk, pcx, pcy;
-                    if (!in_world(&nx, &ny) || map->route[ny][nx] != ROUTE_NONE) continue;
-                    if (prop_at(map->overlay[ny][nx], &pk, &pcx, &pcy) && PROP_KINDS[pk].w * PROP_KINDS[pk].h == 1)
-                        map->overlay[ny][nx] = 0;
-                    if (spur_paint(nx, ny)) map->route[ny][nx] = ROUTE_TRAIL;
-                }
-            // its line: from where the lane's ends, up the middle of the two columns;
-            // the drawn end rounds off short of the doors
-            trail_seg_add(x + 1.0f, y + 3.0f, x + 1.0f, y + BARN_LANE_END);
-            if (getenv("ROUTE_STATS") && &d - &doors[0] < 6) fprintf(stderr, "farm lane to a barn door at %d,%d%c", x, y, 10);
-        }
+                      ROUTE_ROAD, TILE_ROAD_BRIDGE,
+                      ROAD_EDGE_CLEARANCE, ROAD_ENDPOINT_FREE, 6, ROAD_BRIDGE_MAX, ROAD_BRIDGE_GAP,
+                      false, SPUR_REACH, 0, &entry);
+        for (size_t i = 0; i < fresh.size(); i++) fresh[i] = !fresh[i] && map->route[i / MAP_WIDTH][i % MAP_WIDTH] != ROUTE_NONE;
+        // A barn's lane ends at its doors by its own shape (route_network's node_entry:
+        // straight out of them, then at most one diagonal and one straight to the road);
+        // the separate stub up to the doors that it replaces made hooks (2026-12-16).
+        if (getenv("ROUTE_STATS") && getenv("ALL_DOORS"))
+            for (const auto& d : doors) fprintf(stderr, "farm lane to a barn door at %d,%d\n", d.first, d.second);
 
         // A scrap of trail the network does not reach: where the brush was
         // refused at a prop or a landmark, the far side of the refusal can be
@@ -8774,7 +10005,7 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
             for (int y0 = 0; y0 < MAP_HEIGHT; y0++)
                 for (int x0 = 0; x0 < MAP_WIDTH; x0++) {
                     size_t i0 = (size_t)y0 * MAP_WIDTH + x0;
-                    if (seen[i0] || map->route[y0][x0] != ROUTE_TRAIL) continue;
+                    if (seen[i0] || !fresh[i0]) continue;
                     comp.clear();
                     comp.push_back((int)i0);
                     seen[i0] = 1;
@@ -8785,7 +10016,7 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
                             for (int dx = -1; dx <= 1; dx++) {
                                 int nx = qx + dx, ny = qy + dy;
                                 if (!in_world(&nx, &ny) || !joins(nx, ny)) continue;
-                                if (map->route[ny][nx] == ROUTE_ROAD) road = true;
+                                if (map->route[ny][nx] != ROUTE_NONE && !fresh[(size_t)ny * MAP_WIDTH + nx]) road = true;   // the network it left
                                 size_t ni = (size_t)ny * MAP_WIDTH + nx;
                                 if (seen[ni]) continue;
                                 seen[ni] = 1;
@@ -8794,18 +10025,20 @@ void tilemap_build_overworld_phase2(Tilemap* map, unsigned int seed) {
                     }
                     if (road || comp.size() > (size_t)SCRAP_MAX) continue;
                     for (int t : comp)
-                        if (map->route[t / MAP_WIDTH][t % MAP_WIDTH] == ROUTE_TRAIL) map->route[t / MAP_WIDTH][t % MAP_WIDTH] = ROUTE_NONE;
+                        if (fresh[t]) { map->route[t / MAP_WIDTH][t % MAP_WIDTH] = ROUTE_NONE; fresh[t] = 0; }
                     scraps++;
                 }
-            if (getenv("ROUTE_STATS")) fprintf(stderr, "trail scraps taken away: %d\n", scraps);
+            if (getenv("ROUTE_STATS")) fprintf(stderr, "lane scraps taken away: %d\n", scraps);
         }
-        fill_trail_holes(map, spur_paint);
-        trail_seg_index(map);
-        s_trail_world++;
+        fill_trail_holes(map, spur_paint, fresh.data());
     }
+
+    open_remote_yards(map);   // a yard no road reaches: one bare opening, facing the nearest road
+    lay_courts(map);   // the yards' ground given back, the gates' road ends laid, once every road is down
 
     // Last, after every pond, stream and town stamp has had its say.
     clear_overlays_near_liquid(map);
+    if (getenv("ROUTE_STATS")) yard_census(map);
     dress_cave_entrances(map, seed);
     apply_destroyed(map);   // and over the whole world, once it is all there
     GEN_STAGE(map, "final");
@@ -8914,8 +10147,6 @@ void tilemap_free_tile_cache(void) {
         for (auto& part : side)
             for (SDL_Texture*& t : part)
                 if (t) { SDL_DestroyTexture(t); t = nullptr; }
-    for (SDL_Texture* t : s_tmask_tex) if (t) SDL_DestroyTexture(t);
-    s_tmask_tex.clear(); s_tmask.clear(); s_tmask_at.clear(); s_tmask_same.clear();
     for (auto& part : s_slant_tex)
         for (SDL_Texture*& t : part)
             if (t) { SDL_DestroyTexture(t); t = nullptr; }
@@ -8955,40 +10186,82 @@ static void blit_tile(SDL_Renderer* renderer, int tile_id,
     }
 }
 
-// A yard's side wall runs corner to corner across its tile, but the yard's
-// floor is laid a tile at a time, so the floor would step out past the wall
-// on one side and stop short of it on the other. Its tile keeps the ground
-// outside; the floor goes down on the inside half, cut along the wall's foot
-// -- the line y = 14 - x of the cell that yard_walls_design.py stands the
-// wall on. Which side is inside: whichever neighbour across is yard floor.
-static void draw_yard_floor(SDL_Renderer* renderer, const Tilemap* map, int x, int y,
-                            int sx, int sy, int size) {
-    int arms = yard_wall_piece(map, x, y, false) - map->overlay[y][x];
-    if (!(arms & (4 | 8)) || (arms & (1 | 2)) || !s_tile_tex[TILE_PATH]) return;  // a side, not a corner
-    auto floor = [&](int dx) {
-        int nx = x + dx, ny = y;
-        return in_world(&nx, &ny) && map->tiles[ny][nx] == TILE_PATH && !is_yard_wall(map->overlay[ny][nx]);
-    };
-    const float k = 14.5f;
-    // the cell's corners and the line's ends on it, in cell pixels
-    float inner[2][10] = {
-        { k, 0,  16, 0,  16, 16,  0, 16,  0, k },              // below the line: the wall's right
-        { 0, 0,   k, 0,   0, k,   0, 0,   0, 0 },              // above it: the wall's left
-    };
-    int nv[2] = { 5, 3 };
-    for (int side = 0; side < 2; side++) {
-        if (!floor(side == 0 ? 1 : -1)) continue;
-        SDL_Vertex v[5];
-        for (int i = 0; i < nv[side]; i++) {
-            float px = inner[side][2 * i], py = inner[side][2 * i + 1];
-            v[i].position = { sx + px * size / 16.0f, sy + py * size / 16.0f };
-            v[i].color = { 255, 255, 255, 255 };
-            v[i].tex_coord = { px / 16.0f, py / 16.0f };
+// The commonest open ground in a box: what a court is paved over.
+static int court_ground(const Tilemap* map, int x0, int y0, int x1, int y1) {
+    const int G[5] = { TILE_GRASS, TILE_MEADOW, TILE_SAND, TILE_SNOW, TILE_WASTELAND };
+    int n[5] = { 0, 0, 0, 0, 0 };
+    for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++) {
+            int wx = x, wy = y;
+            if (!in_world(&wx, &wy)) continue;
+            for (int g = 0; g < 5; g++) n[g] += map->tiles[wy][wx] == G[g];
         }
-        static const int fan[9] = { 0, 1, 2, 0, 2, 3, 0, 3, 4 };
-        SDL_RenderGeometry(renderer, s_tile_tex[TILE_PATH], v, nv[side], fan, 3 * (nv[side] - 2));
-    }
+    int best = 0;
+    for (int g = 1; g < 5; g++) if (n[g] > n[best]) best = g;
+    return n[best] ? G[best] : TILE_GRASS;
 }
+
+// A large graveyard's or catacombs' inside while the world is still being made
+// (2: TILE_PATH from the stamp until lay_courts gives it back the ground
+// round it), a yard's gate where its road ends (3), or 0. A yard has no court
+// (the user, 2026-12-19), so nothing here is drawn as paving; `ground`, if
+// asked, is the commonest open ground round the site -- what lay_courts will
+// lay -- so the inside is drawn as that ground from the start.
+static int court_at(const Tilemap* map, int x, int y, int* ground = nullptr) {
+    static const Tilemap* s_for = nullptr;
+    static int s_n = -1, s_epoch = -1;
+    struct Court { int kind, L, T, span, H, ground; };
+    static std::vector<Court> s_courts;
+    static std::unordered_set<int> s_gates;              // a yard's two gate tiles, kind 3
+    if (s_for != map || s_n != map->num_dungeon_entrances || s_epoch != s_yard_gate_epoch) {
+        s_for = map; s_n = map->num_dungeon_entrances; s_epoch = s_yard_gate_epoch;
+        s_courts.clear();
+        s_gates.clear();
+        for (int i = 0; i < map->num_dungeon_entrances; i++) {
+            const DungeonEntrance& e = map->dungeon_entrances[i];
+            if (e.type == DUNGEON_ENT_GRAVEYARD_LG || e.type == DUNGEON_ENT_CATACOMBS) {
+                int span, H;
+                graveyard_yard_size(e.type, span, H);
+                s_courts.push_back({ 2, e.x - span / 2 - H, e.y - 1, span, H, 0 });
+                for (int w = 0; w < 3; w++) {                // its gate's gap, where a road ends
+                    if (!(e.yard_gates & (1 << w)) || (e.yard_gates & GATE_BARE)) continue;
+                    YardGate g;
+                    yard_gate(e.type, e.x, e.y, w, &g);
+                    for (int t = 0; t < 2; t++) {
+                        int x = g.gap[t][0], y = g.gap[t][1];
+                        if (in_world(&x, &y)) s_gates.insert(y * MAP_WIDTH + x);
+                    }
+                }
+            }
+        }
+        for (Court& c : s_courts)
+            c.ground = court_ground(map, c.L - 2, c.T - 2, c.L + c.span + c.H + 2, c.T + c.H + 2);
+    }
+    if (!in_world(&x, &y) || is_yard_wall(map->overlay[y][x])) return 0;
+    if (s_gates.count(y * MAP_WIDTH + x)) {               // paved last (lay_courts), drawn so from the start
+        int t = map->tiles[y][x], ov = map->overlay[y][x];
+        bool open = (t == TILE_GRASS || t == TILE_MEADOW || t == TILE_SAND || t == TILE_SNOW || t == TILE_WASTELAND)
+                 && (ov == 0 || ov == TILE_TREE || ov == TILE_DEAD_TREE);
+        return open || map->route[y][x] != ROUTE_NONE ? 3 : 0;
+    }
+    if (map->tiles[y][x] != TILE_PATH) return 0;          // a yard's inside, while the world is made
+    for (const Court& c : s_courts) {
+        int dy = wrap_dy(y - c.T), dx = wrap_dx(x - c.L);
+        int lx = c.H - dy;                      // lay_yard's lx_at, from L
+        bool in = dy > 0 && dy < c.H && dx > lx && dx < lx + c.span;
+        if (in) { if (ground) *ground = c.ground; return c.kind; }
+    }
+    return 0;
+}
+// Whether (x, y) is one of a yard's two gate tiles.
+static bool court_gate(const Tilemap* map, int x, int y) { return court_at(map, x, y) == 3; }
+
+struct TrackPart { bool on, road; int config, biome, slant; };
+static bool track_part(const Tilemap* map, int x, int y, TrackPart* out);
+
+static const int TRACK_INSET = 4, TRACK_RIM = 2, TRACK_DROP = 4;
+static void draw_biome_edges(SDL_Renderer* renderer, const Tilemap* map, int x, int y,
+                             int sx, int sy, int size, bool hard_only);
 
 // ── Ground cover variants ───────────────────────────────────────────────────
 // Blocks of six 16px cells in assets/tileset.png, one per biome. Which cell a
@@ -9218,6 +10491,10 @@ static int biome_at(const Tilemap* map, int x, int y) {
     if (t == TILE_ROAD_BRIDGE)  t = TILE_WATER;
     if (t == TILE_WASTE_BRIDGE) t = TILE_LAVA;
     if (t == TILE_POND && is_oasis_mark(map->overlay[y][x])) return OASIS_BIOME;
+    if (t == TILE_PATH) {                // a court still waiting for lay_courts: its site's ground
+        int g;
+        if (court_at(map, x, y, &g)) { int b = biome_of_tile(g); return b >= 0 ? b : biome_of_tile(TILE_GRASS); }
+    }
     // A structure entrance's stamp has no ground of its own: it stands in the
     // ground it was placed in (DungeonEntrance::biome), so the oasis's pool
     // rounds against its ladder as against any sand, instead of stopping
@@ -9226,7 +10503,19 @@ static int biome_at(const Tilemap* map, int x, int y) {
     if (t == TILE_DUNGEON || (t >= TILE_DUNGEON_CAVE && t <= TILE_DUNGEON_LARGE_TREE)) {
         for (int i = 0; i < map->num_dungeon_entrances; i++) {
             const DungeonEntrance& e = map->dungeon_entrances[i];
-            if (x >= e.x && x <= e.x + e.size && y >= e.y && y <= e.y + e.size) return biome_of_tile(e.biome);
+            if (x >= e.x && x <= e.x + e.size && y >= e.y && y <= e.y + e.size) {
+                // One standing in its yard is of the yard's ground in front of
+                // it, and a pyramid with its road run up under it of that road,
+                // so no other ground fringes the ground round it.
+                const bool yard = e.type == DUNGEON_ENT_GRAVEYARD_LG || e.type == DUNGEON_ENT_CATACOMBS;
+                if (e.type == DUNGEON_ENT_PYRAMID || yard) {
+                    int fx = e.x, fy = e.y + e.size + 1;
+                    if (in_world(&fx, &fy) && (yard || map->route[fy][fx] != ROUTE_NONE || map->tiles[fy][fx] == TILE_PATH) &&
+                        !(map->tiles[fy][fx] >= TILE_DUNGEON_CAVE && map->tiles[fy][fx] <= TILE_DUNGEON_LARGE_TREE))
+                        return biome_at(map, fx, fy);
+                }
+                return biome_of_tile(e.biome);
+            }
         }
         return -1;
     }
@@ -10028,20 +11317,51 @@ static void biome_edge_layers(const Tilemap* map, int x, int y, EdgeLayers* out)
 
 // Paint them. Runs after the tile has drawn itself, so everything here goes
 // over the top — the tile keeps its tufts.
+// The ring of stones round an oasis's pool (art/structures/pois/oasis_ring.py; the user,
+// 2026-12-17: the oasis "pool" should have the hot spring's rocks). Only drawn: the pool
+// is still pond tiles and the field's outline, water to every rule, and the stones lie on
+// that outline. Seven cells by seven, the pool's middle (ex + 0.5, ey - 2.5) at the
+// block's, so its cell (0, 0) is the tile (ex - 3, ey - 6). The sheet cell of it at
+// (x, y), or 0. The oases are found once per world.
+static int oasis_ring_cell(const Tilemap* map, int x, int y) {
+    static const Tilemap* s_for = nullptr;
+    static int s_n = -1;
+    static std::vector<std::pair<int,int>> s_oases;
+    if (s_for != map || s_n != map->num_dungeon_entrances) {
+        s_for = map; s_n = map->num_dungeon_entrances;
+        s_oases.clear();
+        for (int i = 0; i < map->num_dungeon_entrances; i++)
+            if (map->dungeon_entrances[i].type == DUNGEON_ENT_OASIS)
+                s_oases.push_back({ map->dungeon_entrances[i].x, map->dungeon_entrances[i].y });
+    }
+    const PoiArtBlock& b = POI_ART[PA_OASIS_RING];
+    for (const auto& o : s_oases) {
+        int dx = wrap_dx(x - (o.first - 3)), dy = wrap_dy(y - (o.second - 6));
+        if (dx < 0 || dy < 0 || dx >= b.w || dy >= b.h) continue;
+        return TILE_TOWN0_BASE + (b.row + dy) * TOWN0_SHEET_COLS + b.col + dx;
+    }
+    return 0;
+}
+
+// hard_only: just the waterline (the liquid's body and its shallows), laid
+// back over a yard's floor so the floor ends where the ground would.
 static void draw_biome_edges(SDL_Renderer* renderer, const Tilemap* map, int x, int y,
-                             int sx, int sy, int size) {
+                             int sx, int sy, int size, bool hard_only) {
     EdgeLayers ls;
     biome_edge_layers(map, x, y, &ls);
     SDL_Rect dst = { sx, sy, size, size };
 
     for (int i = 0; i < ls.count; i++) {
         const EdgeLayer& l = ls.v[i];
+        if (hard_only && l.kind == MASK_FRINGE) continue;
+        const int cfg = l.config;
+        if (!cfg) continue;
         SDL_Texture* t = nullptr;
         switch (l.kind) {
-            case MASK_FRINGE:    t = s_edge_tex[l.config][l.variant];      break;
-            case MASK_FILL:      t = s_fill_tex[l.config][l.variant];      break;
-            case MASK_SHORE_OUT: t = s_shore_out_tex[l.config][l.variant]; break;
-            default:             t = s_shore_in_tex[l.config][l.variant]; break;
+            case MASK_FRINGE:    t = s_edge_tex[cfg][l.variant];      break;
+            case MASK_FILL:      t = s_fill_tex[cfg][l.variant];      break;
+            case MASK_SHORE_OUT: t = s_shore_out_tex[cfg][l.variant]; break;
+            default:             t = s_shore_in_tex[cfg][l.variant]; break;
         }
         if (!t) continue;
         // The masks are white and hard-edged, so a palette colour here comes
@@ -10081,24 +11401,10 @@ static void draw_biome_edges(SDL_Renderer* renderer, const Tilemap* map, int x, 
 // A bridge's deck is not drawn here. It is a boardwalk, laid as art with its
 // floor on the band's own pixels (lay_bridge), and the band stops flat
 // against that floor instead of rounding off.
-static const int TRACK_INSET = 4, TRACK_RIM = 2, TRACK_DROP = 4;
-// A trail off a road to a dungeon is the road's band thinner (the user,
-// 2026-11-09: "truly thinner than roads", then "same amount of thinness, make
-// sure it follows the same natural formation as roads, make the transition
-// between roads and trails smooth"), and since 2026-11-17 "basicially the same
-// drawing code/logic as roads but half the diameter": the road's own drawing
-// on a grid of half-tile cells (s_trail_sub, laid from each trail's centre
-// line, s_trail_segs, with the road's two-by-two brush, flared into a road
-// it meets). Each pixel is cut by how much of the stroke lies round it, as a
-// road's are, over a wider ring so the edge runs smooth (trail_mask): the band
-// inset TRAIL_INSET, the paving TRACK_RIM more, so 12 deep where a road is 24,
-// with the road's three rows of edge above the paving and one below. Earlier tries
-// -- the road's tiles shrunk, a disc round the line -- swelled at bends or
-// did not look like a road (the user: they "shrink and grow in width"). A
-// trail and a road are two tracks drawn together, bands before pavings, so
-// where they meet the paving runs through. Its run-ups to a bridge are the
-// road's (the deck is cut for that width).
-static const int TRAIL_INSET = TRACK_INSET / 2;
+// Every track is a country road since 2026-12-16; ROUTE_TRAIL, from older worlds, is drawn as a road is, the
+// same band, from the start (the user, 2026-12-16: "trails should be exactly
+// like roads"; before, a thinner band, and tried that day and turned down: thin
+// dirt paths, a grassy band, stepping stones). Once laid they become roads.
 
 static void build_track_textures(SDL_Renderer* renderer, SDL_Surface* sheet) {
     // Grass's tones are the start town's street: the commonest two colours of
@@ -10220,40 +11526,52 @@ static int track_biome(const Tilemap* map, int x, int y) {
 // its right part -- so the winding track ends flat against a run-up's end
 // and rounds off beside one as beside any ground.
 //
-// The road's stroke is its own tiles and a trail's run-up to a bridge (a trail
-// tile with a run-up or a deck beside it), drawn at the road's width to meet
-// the deck. A trail is drawn over it as a second track (trail_mask): `trail`
-// where the trail's half-size stroke lies within a cell of the tile.
-struct TrackPart { bool on, trail, road; int config, biome, slant; };
-static bool trail_runup(const Tilemap* map, int x, int y) {
-    for (int i = 0; i < 8; i++) {
-        int nx = x + EDGE_NB[i][0], ny = y + EDGE_NB[i][1];
-        if (in_world(&nx, &ny) && (track_slant(map->overlay[ny][nx]) != SLANT_NONE || is_deck_floor(map->overlay[ny][nx])))
-            return true;
-    }
-    return false;
+// The stroke is every road and trail tile.
+// A slanted run-up out in the country, away from the towns: drawn as the
+// country road's own 45-degree stretch, rounded and edged both sides, not as
+// the town street going back (the user, 2026-12-21: the road onto a bridge
+// "looks like a city road"). A town's wharf keeps the street.
+static bool country_slant(const Tilemap* map, int x, int y) {
+    if (track_slant(map->overlay[y][x]) == SLANT_NONE) return false;
+    const int M = 24;                                   // the wharf runs out past the stamp
+    for (const TownPlacement& t : map->towns)
+        if (abs(wrap_dx(x - (t.x + TOWN_W / 2))) <= TOWN_W / 2 + M
+            && abs(wrap_dy(y - (t.y + TOWN_H / 2))) <= TOWN_H / 2 + M) return false;
+    return true;
 }
 static bool track_part(const Tilemap* map, int x, int y, TrackPart* out) {
     if (!in_world(&x, &y)) return false;
     auto stroke = [&](int tx, int ty) {
-        if (!in_world(&tx, &ty) || track_slant(map->overlay[ty][tx]) != SLANT_NONE) return false;
-        return map->route[ty][tx] == ROUTE_ROAD || (map->route[ty][tx] == ROUTE_TRAIL && trail_runup(map, tx, ty));
+        if (!in_world(&tx, &ty)) return false;
+        if (track_slant(map->overlay[ty][tx]) != SLANT_NONE) return country_slant(map, tx, ty);
+        const int t = map->tiles[ty][tx];
+        if (t == TILE_DUNGEON_PYRAMID) {               // the road to its door runs on up under it (its art covers that)
+            int bx = tx, by = ty + 1;
+            while (in_world(&bx, &by) && map->tiles[by][bx] == TILE_DUNGEON_PYRAMID) by++;
+            return in_world(&bx, &by) && map->route[by][bx] != ROUTE_NONE;
+        }
+        if (map->route[ty][tx] == ROUTE_NONE && court_gate(map, tx, ty)) return true;   // a gate not yet paved (lay_courts)
+        return map->route[ty][tx] != ROUTE_NONE;
     };
-    out->slant = track_slant(map->overlay[y][x]);
+    out->slant = country_slant(map, x, y) ? SLANT_NONE : track_slant(map->overlay[y][x]);
     out->on = stroke(x, y);
+    const bool wall = !out->on && is_yard_wall(map->overlay[y][x]);   // a post's band does not run on into its gate
     out->biome = track_biome(map, x, y);
     out->config = 0;
-    out->trail = false;
     out->road = false;
-    if (out->slant != SLANT_NONE) return true;
-    for (int sy = 2 * y - 4; sy <= 2 * y + 5 && !out->trail; sy++)     // as far as trail_mask's ring reaches
-        for (int sx = 2 * x - 4; sx <= 2 * x + 5 && !out->trail; sx++)
-            out->trail = trail_sub_at(sx, sy);
-    for (int i = 0; i < 8 && out->biome < 0 && out->trail; i++)   // a trail's tones where the ground has none
-        if (map->route[(y + EDGE_NB[i][1] + MAP_HEIGHT) % MAP_HEIGHT][(x + EDGE_NB[i][0] + MAP_WIDTH) % MAP_WIDTH] != ROUTE_NONE)
+    if (out->slant != SLANT_NONE) {
+        // A run-up cell over the bank's water has no trail tones of its own:
+        // drawn in a neighbour's, or its part of the band was left out and the
+        // road met the deck with a square bite out of it (the user's Ctrl+S
+        // note, 2026-12-21: "missing pieces at transition part").
+        for (int i = 0; i < 8 && out->biome < 0; i++)
             out->biome = track_biome(map, x + EDGE_NB[i][0], y + EDGE_NB[i][1]);
+        return true;
+    }
     bool same[8];
-    for (int i = 0; i < 8; i++) same[i] = stroke(x + EDGE_NB[i][0], y + EDGE_NB[i][1]);
+    for (int i = 0; i < 8; i++)
+        same[i] = stroke(x + EDGE_NB[i][0], y + EDGE_NB[i][1]) &&
+                  !(wall && court_gate(map, x + EDGE_NB[i][0], y + EDGE_NB[i][1]));
     // The four beside it, then the corners: a deck counts at a corner only
     // where the stroke runs on both sides of that corner, or the band would
     // flare toward a deck that merely passes it.
@@ -10273,7 +11591,7 @@ static bool track_part(const Tilemap* map, int x, int y, TrackPart* out) {
     for (int i = 0; i < 8 && out->biome < 0; i++)
         if (same[i]) out->biome = track_biome(map, x + EDGE_NB[i][0], y + EDGE_NB[i][1]);
     out->road = out->on || (out->config && s_track_tex[0][0][out->config]);
-    return out->road || out->trail;
+    return out->road;
 }
 
 // A mask cut by a neighbouring ground's fringe: the pixels of it the fringe
@@ -10317,83 +11635,6 @@ static void draw_banded(SDL_Renderer* renderer, const Tilemap* map, int x, int y
     }
 }
 
-static const float TRAIL_KERNEL_R = 2.4f;   // cells round a pixel that count toward it (a road's is EDGE_KERNEL_R = 1.6 tiles)
-// The coverage at which the band and the paving begin, measured down a straight
-// stroke two cells deep, halfway between one pixel row and the next.
-static const float* trail_cuts() {
-    static float cut[2] = { -1.0f, -1.0f };
-    if (cut[0] >= 0.0f) return cut;
-    for (int k = 0; k < 2; k++) {
-        const float d = (float)(TRAIL_INSET + k * TRACK_RIM);
-        float c = 0.0f;
-        for (int h = 0; h < 2; h++) {
-            const float v = (d - 0.5f + h) / 8.0f;          // rows into the stroke, which starts at 0
-            float num = 0.0f, den = 0.0f;
-            for (int cy = -4; cy <= 4; cy++)
-                for (int cx = -4; cx <= 4; cx++) {
-                    float ex = 0.5f - (cx + 0.5f), ey = v - (cy + 0.5f);
-                    float t = 1.0f - (ex * ex + ey * ey) / (TRAIL_KERNEL_R * TRAIL_KERNEL_R);
-                    if (t <= 0.0f) continue;
-                    den += t * t;
-                    if (cy == 0 || cy == 1) num += t * t;
-                }
-            c += num / den * 0.5f;
-        }
-        cut[k] = c;
-    }
-    return cut;
-}
-// A trail's mask over tile (x, y), band or paving (k): the road's drawing at
-// half size, over the tile's four half-tile cells of s_trail_sub.
-// Worked out once a tile and kept; tiles that come out the same share one.
-// Returns an index into s_tmask, or -1 for nothing drawn.
-static int trail_mask(SDL_Renderer* renderer, const Tilemap* map, int x, int y, int k) {
-    int wx = x, wy = y;
-    if (!in_world(&wx, &wy)) return -1;
-    if (s_tmask_world != s_trail_world.load()) { s_tmask_at.clear(); s_tmask_world = s_trail_world.load(); }
-    const uint64_t key = ((uint64_t)wy * MAP_WIDTH + wx) * 2 + k;
-    auto at = s_tmask_at.find(key);
-    if (at != s_tmask_at.end()) return at->second;
-    // Each pixel: how much of the stroke lies round it, the cells within
-    // TRAIL_KERNEL_R of it weighted by nearness as edge_coverage weighs a
-    // road's tiles, but over a wider ring, so a cell's step blends into the
-    // next and the edge runs smooth (the user, 2026-11-17: "trails edges should
-    // be slightly less rough"). Cut where a straight stroke two cells across
-    // has the band TRAIL_INSET in and the paving TRACK_RIM more (trail_cuts).
-    const float* cut = trail_cuts();
-    std::array<bool, 256> out;
-    bool any = false;
-    for (int py = 0; py < 16; py++)
-        for (int px = 0; px < 16; px++) {
-            const float u = 2.0f * wx + (px + 0.5f) / 8.0f, v = 2.0f * wy + (py + 0.5f) / 8.0f;
-            float num = 0.0f, den = 0.0f;
-            for (int cy = (int)floorf(v) - 3; cy <= (int)floorf(v) + 3; cy++)
-                for (int cx = (int)floorf(u) - 3; cx <= (int)floorf(u) + 3; cx++) {
-                    float ex = u - (cx + 0.5f), ey = v - (cy + 0.5f);
-                    float t = 1.0f - (ex * ex + ey * ey) / (TRAIL_KERNEL_R * TRAIL_KERNEL_R);
-                    if (t <= 0.0f) continue;
-                    den += t * t;
-                    if (trail_sub_at(cx, cy)) num += t * t;
-                }
-            bool keep = den > 0.0f && num / den > cut[k];
-            out[py * 16 + px] = keep;
-            any |= keep;
-        }
-    int idx = -1;
-    if (any) {
-        std::string bits(out.begin(), out.end());
-        auto same = s_tmask_same.find(bits);
-        if (same != s_tmask_same.end()) idx = same->second;
-        else {
-            idx = (int)s_tmask.size();
-            s_tmask.push_back(out);
-            s_tmask_tex.push_back(mask_texture(renderer, s_tmask.back().data()));
-            s_tmask_same[bits] = idx;
-        }
-    }
-    s_tmask_at[key] = idx;
-    return idx;
-}
 
 // The track over tile (x, y), drawn at (sx, sy): the band, then the paving.
 // Each lies lower than its tiles, so a tile shows the bottom rows of the tile
@@ -10404,24 +11645,18 @@ static void draw_track(SDL_Renderer* renderer, const Tilemap* map, int x, int y,
         for (int part = 0; part < 2; part++) {              // the tile above's rows, then this one's
             TrackPart t;
             const int ty = y - 1 + part;
-            if (!track_part(map, x, ty, &t)) continue;
             int r0 = part ? 0 : 16 - drop, rows = part ? 16 - drop : drop, to = part ? drop : 0;
             SDL_Rect src = { 0, r0, 16, rows };
             SDL_Rect dst = { sx, sy + to * size / 16, size, (to + rows) * size / 16 - to * size / 16 };
+            if (!track_part(map, x, ty, &t)) continue;
             if (t.slant != SLANT_NONE) {
                 draw_banded(renderer, map, x, ty, k, s_slant_tex[t.slant + 1][k], s_slant_on[t.slant + 1][k],
                             2048u + (uint32_t)(t.slant + 1) * 2 + k, t.biome, &src, &dst);
                 continue;
             }
-            if (t.road)                                     // the road, then the trail over it
+            if (t.road)
                 draw_banded(renderer, map, x, ty, k, s_track_tex[t.on][k][t.config], s_track_on[t.on][k][t.config],
                             (uint32_t)(t.on * 2 + k) * 256 + (uint32_t)t.config, t.biome, &src, &dst);
-            if (t.trail) {
-                int m = trail_mask(renderer, map, x, ty, k);
-                if (m >= 0)
-                    draw_banded(renderer, map, x, ty, k, s_tmask_tex[m], s_tmask[m].data(),
-                                8192u + (uint32_t)m, t.biome, &src, &dst);
-            }
         }
     }
 }
@@ -10612,7 +11847,7 @@ static void tilemap_draw_impl(const Tilemap* map, const Camera* cam, SDL_Rendere
                     blit_tile(renderer, ground, screen_x, screen_y, draw_size);
                 // The fringe of neighbouring ground, and over the ground and
                 // its fringe the track worn into it.
-                draw_biome_edges(renderer, map, x, y, screen_x, screen_y, draw_size);
+                draw_biome_edges(renderer, map, x, y, screen_x, screen_y, draw_size, false);
                 draw_track(renderer, map, x, y, screen_x, screen_y, draw_size);
                 // The island's cell, painted in its rock and ore (cliff_paint.inc).
                 for (int li = 0; li < n_layers; li++)
@@ -10669,13 +11904,15 @@ static void tilemap_draw_impl(const Tilemap* map, const Camera* cam, SDL_Rendere
             }
             if (is_depth) continue;
 
+            // An oasis's stones, over its shore and under its palms
+            if (int rc = oasis_ring_cell(map, x, y)) blit_tile(renderer, rc, screen_x, screen_y, draw_size);
+
             // Draw overlay (trees, rocks, gold ore) on top
             int ov = map->overlay[y][x];
             // Structure entrances and yard walls, all of it here, under the
             // player; tilemap_draw_over_player then lays over the player
             // what stands in front of them.
             {
-                if (is_yard_wall(ov)) draw_yard_floor(renderer, map, x, y, screen_x, screen_y, draw_size);
                 ArtAt art[3];
                 int n = art_cells_at(map, x, y, art);
                 for (int i = 0; i < n; i++)
@@ -11206,10 +12443,51 @@ void explore_mark(uint8_t explored[EXPLORE_H][EXPLORE_W], float player_x, float 
 // ponytail: the window stops at the world's edge (black beyond) rather than
 // wrapping across the seam; wrap the tile lookups if the seam is ever
 // somewhere a player lingers.
+SDL_Color minimap_mark_color(int kind) {
+    static const SDL_Color C[3] = { {255, 255, 255, 255}, {255, 160, 40, 255}, {255, 80, 200, 255} };   // town, village, lead
+    return C[kind >= 0 && kind < 3 ? kind : 2];
+}
+// A mark on its spot: a square in a black edge, a town's the largest; a lead
+// flashes as the player's dot does. dim: a settlement already walked to.
+static void minimap_mark_draw(SDL_Renderer* renderer, int cx, int cy, int kind, bool dim) {
+    SDL_Color c = minimap_mark_color(kind);
+    if (kind == MARK_LEAD && ((SDL_GetTicks() / MINIMAP_FLASH_MS) & 1)) c = { 255, 190, 235, 255 };   // paler, not a town's white
+    if (dim) { c.r /= 2; c.g /= 2; c.b /= 2; }
+    int h = kind == MARK_VILLAGE ? 2 : 3;
+    fc_draw_color(renderer, 0, 0, 0, 255);
+    SDL_Rect edge = { cx - h - 1, cy - h - 1, 2 * h + 3, 2 * h + 3 };
+    SDL_RenderFillRect(renderer, &edge);
+    fc_draw_color(renderer, c.r, c.g, c.b, 255);
+    SDL_Rect body = { cx - h, cy - h, 2 * h + 1, 2 * h + 1 };
+    SDL_RenderFillRect(renderer, &body);
+}
+// A mark off the map's window: a stepped arrow at (cx, cy) on the frame,
+// pointing the way (ax, ay: one of the four, the mark's greater axis).
+static void minimap_mark_arrow(SDL_Renderer* renderer, int cx, int cy, int ax, int ay, int kind, bool dim) {
+    SDL_Color c = minimap_mark_color(kind);
+    if (kind == MARK_LEAD && ((SDL_GetTicks() / MINIMAP_FLASH_MS) & 1)) c = { 255, 190, 235, 255 };   // paler, not a town's white
+    if (dim) { c.r /= 2; c.g /= 2; c.b /= 2; }
+    for (int pass = 0; pass < 2; pass++) {       // the black edge, then the arrow in it
+        int n = pass ? 4 : 5, back = pass ? 0 : 1;
+        if (pass) fc_draw_color(renderer, c.r, c.g, c.b, 255); else fc_draw_color(renderer, 0, 0, 0, 255);
+        for (int i = 0; i < n; i++) {
+            int half = n - 1 - i, along = (i - back) * 2;
+            SDL_Rect r = ax ? SDL_Rect{ cx + ax * along - (ax < 0 ? 1 : 0), cy - half * 2 - 1, 2, half * 4 + 2 }
+                            : SDL_Rect{ cx - half * 2 - 1, cy + ay * along - (ay < 0 ? 1 : 0), half * 4 + 2, 2 };
+            SDL_RenderFillRect(renderer, &r);
+        }
+    }
+}
+static bool mark_walked(const MapMark& m, const uint8_t explored[EXPLORE_H][EXPLORE_W]) {
+    return m.kind != MARK_LEAD && m.tx >= 0 && m.tx < MAP_WIDTH && m.ty >= 0 && m.ty < MAP_HEIGHT &&
+           explored[m.ty / EXPLORE_CELL][m.tx / EXPLORE_CELL];
+}
+
 void minimap_draw_local(const Tilemap* map, SDL_Renderer* renderer,
                         int screen_w, int screen_h, float player_x, float player_y,
                         int px,
-                        const uint8_t explored[EXPLORE_H][EXPLORE_W])
+                        const uint8_t explored[EXPLORE_H][EXPLORE_W],
+                        const MapMark* marks, int num_marks)
 {
     const int PX = px, SPAN = 384 / px;   // pixels a tile, tiles across a 384px window
     const int mw = SPAN * PX, mh = SPAN * PX;
@@ -11251,15 +12529,133 @@ void minimap_draw_local(const Tilemap* map, SDL_Renderer* renderer,
         SDL_Rect d = { ox + x * PX - 1, oy + y * PX - 1, 5, 5 };
         SDL_RenderFillRect(renderer, &d);
     }
+    // The places he has been told of: on the spot if the window reaches it,
+    // else an arrow on the frame, the short way round the world.
+    for (int i = 0; i < num_marks; i++) {
+        const MapMark& m = marks[i];
+        int dx = wrap_dx(m.tx - ptx), dy = wrap_dy(m.ty - pty);
+        bool dim = mark_walked(m, explored);
+        if (abs(dx) < SPAN / 2 - 1 && abs(dy) < SPAN / 2 - 1) {
+            minimap_mark_draw(renderer, ox + (SPAN / 2 + dx) * PX + PX / 2, oy + (SPAN / 2 + dy) * PX + PX / 2, m.kind, dim);
+            continue;
+        }
+        int big = abs(dx) > abs(dy) ? abs(dx) : abs(dy), reach = mw / 2 - 6;
+        int ex = ox + mw / 2 + (int)((long)dx * reach / big), ey = oy + mh / 2 + (int)((long)dy * reach / big);
+        bool horiz = abs(dx) >= abs(dy);
+        minimap_mark_arrow(renderer, ex, ey, horiz ? (dx < 0 ? -1 : 1) : 0, horiz ? 0 : (dy < 0 ? -1 : 1), m.kind, dim);
+    }
+    // A unique place marked for them (the bottle's letter): a red cross on it, or at the map's
+    // edge the way it lies when it is further off than the map shows.
+    for (int i = 0; i < POI_COUNT; i++) {
+        if (!map->pois[i].laid || !(poi_states()[i] & POI_MARKED)) continue;
+        int w, h;
+        poi_size(i, &w, &h);
+        float dx = (float)wrap_dx(map->pois[i].x + w / 2 - ptx), dy = (float)wrap_dy(map->pois[i].y + h / 2 - pty);
+        float lim = SPAN / 2 - 3.0f, f = fmaxf(fabsf(dx), fabsf(dy)) > lim ? lim / fmaxf(fabsf(dx), fabsf(dy)) : 1.0f;
+        int cx = ox + (int)((SPAN / 2 + dx * f) * PX), cy = oy + (int)((SPAN / 2 + dy * f) * PX);
+        fc_draw_color(renderer, 255, 40, 40, 255);
+        for (int k = -4; k <= 4; k++) {
+            SDL_Rect a = { cx + k - 1, cy + k - 1, 3, 3 }, b = { cx + k - 1, cy - k - 1, 3, 3 };
+            SDL_RenderFillRect(renderer, &a);
+            SDL_RenderFillRect(renderer, &b);
+        }
+    }
     if ((SDL_GetTicks() / MINIMAP_FLASH_MS) & 1) fc_draw_color(renderer, 0, 255, 255, 255);
     else                                         fc_draw_color(renderer, 255, 255, 255, 255);
     SDL_Rect dot = { ox + (SPAN / 2) * PX - 2, oy + (SPAN / 2) * PX - 2, 7, 7 };
     SDL_RenderFillRect(renderer, &dot);
 }
 
+// The whole world on the player's map. Its picture is kept and painted again
+// only when what it shows has changed: more country explored, or another
+// world (told by where its settlements lie).
+void minimap_draw_world(const Tilemap* map, SDL_Renderer* renderer,
+                        int screen_w, int screen_h, float player_x, float player_y,
+                        const uint8_t explored[EXPLORE_H][EXPLORE_W],
+                        const MapMark* marks, int num_marks)
+{
+    enum { STEP = 8, MW = MAP_WIDTH / STEP, MH = MAP_HEIGHT / STEP };
+    static SDL_Texture*  tex = nullptr;
+    static SDL_Renderer* tex_ren = nullptr;
+    static uint32_t      tex_key = 0;
+    int ox = (screen_w - MW) / 2, oy = (screen_h - MH) / 2;
+
+    uint32_t key = 2166136261u;
+    for (int y = 0; y < EXPLORE_H; y++)
+        for (int x = 0; x < EXPLORE_W; x++) key = (key ^ explored[y][x]) * 16777619u;
+    key = (key ^ (uint32_t)(map->towns[1].x * 3001 + map->towns[1].y)) * 16777619u;
+    for (int v = 0; v < map->num_villages; v++) key = (key ^ (uint32_t)(map->villages[v].x * 3001 + map->villages[v].y)) * 16777619u;
+    key |= 1u;   // never 0: 0 is "nothing painted"
+    if (tex && tex_ren != renderer) { SDL_DestroyTexture(tex); tex = nullptr; }
+    if (!tex) {
+        tex = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, MW, MH);
+        tex_ren = renderer; tex_key = 0;
+    }
+    if (tex && tex_key != key) {
+        void* pixels; int pitch;
+        if (SDL_LockTexture(tex, nullptr, &pixels, &pitch) == 0) {
+            for (int y = 0; y < MH; y++) {
+                uint32_t* row = (uint32_t*)((uint8_t*)pixels + y * pitch);
+                for (int x = 0; x < MW; x++) {
+                    int tx = x * STEP, ty = y * STEP;
+                    if (!explored[ty / EXPLORE_CELL][tx / EXPLORE_CELL]) { row[x] = 0xFF000000u; continue; }
+                    SDL_Color c = minimap_block_color(map, tx, ty, STEP);
+                    c = fc_snap(c.r, c.g, c.b);
+                    row[x] = 0xFF000000u | ((uint32_t)c.r << 16) | ((uint32_t)c.g << 8) | c.b;
+                }
+            }
+            SDL_UnlockTexture(tex);
+            tex_key = key;
+        }
+    }
+
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
+    draw_nes_panel(renderer, ox - 4, oy - 4, MW + 8, MH + 8);
+    if (tex) { SDL_Rect dst = { ox, oy, MW, MH }; SDL_RenderCopy(renderer, tex, nullptr, &dst); }
+    for (int i = 0; i < num_marks; i++) {
+        const MapMark& m = marks[i];
+        if (m.tx < 0 || m.tx >= MAP_WIDTH || m.ty < 0 || m.ty >= MAP_HEIGHT) continue;
+        minimap_mark_draw(renderer, ox + m.tx / STEP, oy + m.ty / STEP, m.kind, mark_walked(m, explored));
+    }
+    if ((SDL_GetTicks() / MINIMAP_FLASH_MS) & 1) fc_draw_color(renderer, 0, 255, 255, 255);
+    else                                         fc_draw_color(renderer, 255, 255, 255, 255);
+    SDL_Rect dot = { ox + (int)(player_x / TILE_SIZE) / STEP - 2, oy + (int)(player_y / TILE_SIZE) / STEP - 2, 5, 5 };
+    SDL_RenderFillRect(renderer, &dot);
+}
+
+// The test-mode map's layers (minimap_draw), bottom to top, each toggled by its number key.
+// Every mark has a black edge so it stands off any ground; the dense layers (props)
+// are drawn first, the rare ones larger and on top.
+struct DebugLayer { const char* name; Uint8 r, g, b; int size; };
+static const DebugLayer DEBUG_LAYERS[MAP_LAYER_COUNT] = {
+    { "TOWN",     255, 255, 255, 7 },
+    { "CASTLE",   255, 240,   0, 5 },
+    { "VILLAGE",  255, 130,   0, 5 },
+    { "BOSS",     255,   0,   0, 7 },      // red ringed in white
+    { "DUNGEON",  255,   0,   0, 3 },
+    { "LANDMARK",   0, 255, 255, 3 },
+    { "PLACE",    255, 105, 180, 3 },      // the unique places (poi.h)
+    { "PROPS",    150, 255,   0, 3 },      // prop groups (lay_props)
+};
+// Raw colours, not the game's palette (fc_draw_color): a test map's marks have to be told
+// apart at a glance, and the palette has no pure yellow or cyan.
+static void debug_mark(SDL_Renderer* renderer, int x, int y, int layer) {
+    const DebugLayer& L = DEBUG_LAYERS[layer];
+    const int lo = -(L.size / 2), n = L.size;
+    const bool boss = layer == MAP_LAYER_BOSS;
+    SDL_SetRenderDrawColor(renderer, boss ? 255 : 0, boss ? 255 : 0, boss ? 255 : 0, 255);
+    SDL_Rect e = { x + lo - 1, y + lo - 1, n + 2, n + 2 };
+    SDL_RenderFillRect(renderer, &e);
+    if (boss) { SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255); SDL_Rect b = { x + lo, y + lo, n, n }; SDL_RenderFillRect(renderer, &b); }
+    SDL_SetRenderDrawColor(renderer, L.r, L.g, L.b, 255);
+    SDL_Rect r = boss ? SDL_Rect{ x + lo + 1, y + lo + 1, n - 2, n - 2 } : SDL_Rect{ x + lo, y + lo, n, n };
+    SDL_RenderFillRect(renderer, &r);
+}
+
 void minimap_draw(const Tilemap* map, SDL_Renderer* renderer,
                   int screen_w, int screen_h,
-                  float player_x, float player_y)
+                  float player_x, float player_y,
+                  unsigned seed, unsigned layers)
 {
     // Pick a step size so the minimap fits within 80% of the screen
     int max_dim = (screen_w < screen_h ? screen_w : screen_h) * 4 / 5;
@@ -11274,52 +12670,70 @@ void minimap_draw(const Tilemap* map, SDL_Renderer* renderer,
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
     draw_nes_panel(renderer, ox - 4, oy - 4, mw + 8, mh + 8);
 
-
-    for (int y = 0; y < MAP_HEIGHT; y += step) {
-        for (int x = 0; x < MAP_WIDTH; x += step) {
-            SDL_Color c = minimap_block_color(map, x, y, step);
-            fc_draw_color(renderer, c.r, c.g, c.b, 255);
-            SDL_Rect r = { ox + x / step, oy + y / step, 1, 1 };
-            SDL_RenderFillRect(renderer, &r);
+    // The ground, painted once a world into a texture (it was 140,000 rects a frame).
+    static SDL_Texture* ground = nullptr;
+    static SDL_Renderer* ground_ren = nullptr;
+    static uint32_t ground_key = 0;
+    const uint32_t key = ((uint32_t)map->towns[0].x * 3001u + (uint32_t)map->towns[0].y) ^ (seed * 2654435761u) ^ (uint32_t)map->num_villages << 28 | 1u;
+    if (ground && ground_ren != renderer) { SDL_DestroyTexture(ground); ground = nullptr; }
+    if (!ground) { ground = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, mw, mh); ground_ren = renderer; ground_key = 0; }
+    if (ground && ground_key != key) {
+        void* pixels; int pitch;
+        if (SDL_LockTexture(ground, nullptr, &pixels, &pitch) == 0) {
+            for (int y = 0; y < mh; y++) {
+                uint32_t* row = (uint32_t*)((uint8_t*)pixels + y * pitch);
+                for (int x = 0; x < mw; x++) {
+                    SDL_Color c = minimap_block_color(map, x * step, y * step, step);
+                    c = fc_snap(c.r, c.g, c.b);
+                    row[x] = 0xFF000000u | ((uint32_t)c.r << 16) | ((uint32_t)c.g << 8) | c.b;
+                }
+            }
+            SDL_UnlockTexture(ground);
+            ground_key = key;
         }
     }
+    if (ground) { SDL_Rect dst = { ox, oy, mw, mh }; SDL_RenderCopy(renderer, ground, nullptr, &dst); }
 
-    // villages — 3×3 orange dot centered on footprint
-    for (int i = 0; i < map->num_villages; i++) {
-        if (map->villages[i].x < 0) continue;
-        int vx = ox + (map->villages[i].x + VILLAGE_W / 2) / step;
-        int vy = oy + (map->villages[i].y + VILLAGE_H / 2) / step;
-        fc_draw_color(renderer, 255, 140, 0, 255);
-        SDL_Rect vdot = { vx - 1, vy - 1, 3, 3 };
-        SDL_RenderFillRect(renderer, &vdot);
+    int count[MAP_LAYER_COUNT] = {};
+    auto mark = [&](int layer, int tx, int ty) {
+        count[layer]++;
+        if (layers >> layer & 1) debug_mark(renderer, ox + tx / step, oy + ty / step, layer);
+    };
+    // bottom to top: the dense layers first, the rare ones over them
+    for (const PropSite& g : s_prop_sites) mark(MAP_LAYER_PROPS, g.x, g.y);
+    for (int i = 0; i < map->num_landmarks; i++) {
+        const LandmarkPlacement& l = map->landmarks[i];
+        mark(MAP_LAYER_LANDMARK, l.x + LANDMARK_KINDS[l.kind].w / 2, l.y + LANDMARK_KINDS[l.kind].h / 2);
     }
-
-    // castles — 4×4 white dot centered on footprint
-    for (int i = 0; i < 4; i++) {
-        if (map->castles[i].x < 0) continue;
-        int cax = ox + (map->castles[i].x + CASTLE_W / 2) / step;
-        int cay = oy + (map->castles[i].y + CASTLE_H / 2) / step;
-        fc_draw_color(renderer, 255, 255, 255, 255);
-        SDL_Rect cdot = { cax - 2, cay - 2, 4, 4 };
-        SDL_RenderFillRect(renderer, &cdot);
+    for (int i = 0; i < map->num_dungeon_entrances; i++)
+        mark(MAP_LAYER_DUNGEON, map->dungeon_entrances[i].x + 1, map->dungeon_entrances[i].y + 1);
+    for (int i = 0; i < POI_COUNT; i++) {
+        if (!map->pois[i].laid) continue;
+        int w, h;
+        poi_size(i, &w, &h);
+        mark(MAP_LAYER_POI, map->pois[i].x + w / 2, map->pois[i].y + h / 2);
     }
-
-    // dungeons — 3×3 red dot centered on entrance
-    for (int i = 0; i < map->num_dungeon_entrances; i++) {
-        const DungeonEntrance* e = &map->dungeon_entrances[i];
-        int dx = ox + (e->x + 1) / step;
-        int dy = oy + (e->y + 1) / step;
-        fc_draw_color(renderer, 255, 0, 0, 255);
-        SDL_Rect ddot = { dx - 1, dy - 1, 3, 3 };
-        SDL_RenderFillRect(renderer, &ddot);
+    for (int i = 0; i < map->num_villages; i++)
+        if (map->villages[i].x >= 0) mark(MAP_LAYER_VILLAGE, map->villages[i].x + VILLAGE_W / 2, map->villages[i].y + VILLAGE_H / 2);
+    for (int i = 0; i < BOSS_SITE_COUNT; i++)
+        if (map->boss_sites[i].x >= 0) mark(MAP_LAYER_BOSS, map->boss_sites[i].x, map->boss_sites[i].y);
+    for (int i = 0; i < 4; i++)
+        if (map->castles[i].x >= 0) mark(MAP_LAYER_CASTLE, map->castles[i].x + CASTLE_W / 2, map->castles[i].y + CASTLE_H / 2);
+    for (const TownPlacement& t : map->towns) {
+        if (t.x < 0) continue;
+        int x0, y0, x1, y1;
+        town_box(t, &x0, &y0, &x1, &y1);
+        mark(MAP_LAYER_TOWN, (x0 + x1) / 2, (y0 + y1) / 2);
     }
 
     // Player — a flashing 5×5 square. It alternates between two bright colours
     // rather than blinking to nothing, so the marker never disappears on a map
     // you opened to find yourself, and the movement is what catches the eye.
-    // Bigger and animated also tells it apart from the static white 4×4 castles.
     int px = ox + (int)(player_x / TILE_SIZE) / step;
     int py = oy + (int)(player_y / TILE_SIZE) / step;
+    fc_draw_color(renderer, 0, 0, 0, 255);
+    SDL_Rect pe = { px - 3, py - 3, 7, 7 };
+    SDL_RenderFillRect(renderer, &pe);
     if ((SDL_GetTicks() / MINIMAP_FLASH_MS) & 1)
         fc_draw_color(renderer, 0, 255, 255, 255);
     else
@@ -11327,13 +12741,19 @@ void minimap_draw(const Tilemap* map, SDL_Renderer* renderer,
     SDL_Rect dot = { px - 2, py - 2, 5, 5 };
     SDL_RenderFillRect(renderer, &dot);
 
-    // red 5×5 dot for cliff gradient peak (debug)
-    //int peakdot_x = ox + (int)(map->cliff_peak_x) / step;
-    //int peakdot_y = oy + (int)(map->cliff_peak_y) / step;
-    //fc_draw_color(renderer, 255, 0, 0, 255);
-    //SDL_Rect peak_dot = { peakdot_x - 2, peakdot_y - 2, 5, 5 };
-    //SDL_RenderFillRect(renderer, &peak_dot);
-
+    // The key, down the left: number, swatch, name, how many. Grey when switched off.
+    for (int k = 0; k < MAP_LAYER_COUNT; k++) {
+        const bool on = layers >> k & 1;
+        int y = oy + k * 16;
+        char buf[32];
+        snprintf(buf, sizeof buf, "%d", k + 1);
+        draw_text(renderer, buf, 6, y, 1, on ? 255 : 90, on ? 255 : 90, on ? 255 : 90);
+        if (on) debug_mark(renderer, 22, y + 3, k);
+        snprintf(buf, sizeof buf, "%s %d", DEBUG_LAYERS[k].name, count[k]);
+        const Uint8 c = on ? 255 : 90;
+        draw_text(renderer, buf, 32, y, 1, c, c, c);
+    }
+    draw_text(renderer, "1-8 TOGGLE", 6, oy + MAP_LAYER_COUNT * 16 + 6, 1, 160, 160, 160);
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 }
 
@@ -12073,56 +13493,75 @@ void tilemap_spawn_graveyard_lg_nodes(Tilemap* map, ResourceNodeList* resources,
         ^ ((unsigned int)e->x * 73856093u)
         ^ ((unsigned int)e->y * 19349663u);
 
-    // Candidate slots on a 2-tile grid inside the fence, generated from the same
-    // yard dimensions the fence itself is drawn from rather than from a second
-    // hand-written table -- the rows shear one tile left per row south, exactly
-    // as the parallelogram walls do, so a bigger yard needs no new numbers.
+    // As many stones as the ground inside the fence has room for (the user,
+    // 2026-12-19: "the ammount depender on how much surface area the
+    // perimeter takes up"): one to every TILES_PER_STONE tiles inside. A
+    // whole large yard's ~204 come to ~23, the middle of the 18-28 it always
+    // had; a catacombs' ~660 to ~73; a yard whose fence moved in round water
+    // or a road (yard_layout) fewer, by as much ground as it lost.
+    const int TILES_PER_STONE = 9;
     int span, H;
     graveyard_yard_size(e->type, span, H);
-    const int rows = (H - 2) / 2;
-    const int cols = span / 2 - 2;
-    const int MAX_SLOTS = 256;
-    static int slots[MAX_SLOTS][2];
-    int nslots = 0;
-    for (int r = 0; r < rows && nslots < MAX_SLOTS; r++) {
-        int dy = 2 + r * 2;
-        for (int c = 0; c < cols && nslots < MAX_SLOTS; c++) {
-            slots[nslots][0] = -(span / 2) - (dy - 2) + c * 2;
-            slots[nslots][1] = dy;
-            nslots++;
-        }
+    const int L = e->x - span / 2 - H, T = e->y - 1, B = T + H, sz = e->size + 1;
+    auto in_outline = [&](int x, int y) {                // unwrapped, the outline's own frame
+        return y > T && y < B && x > L + (B - y) && x < L + span + (B - y);
+    };
+    // The inside: the ground a walk from the door reaches without crossing a
+    // wall, within the yard's outline. Walked out now rather than kept, as a
+    // wall can be broken.
+    std::unordered_set<long long> inside;
+    std::vector<std::pair<int, int>> q;
+    auto push = [&](int x, int y) {
+        if (!in_outline(x, y)) return;
+        long long k = (long long)y * 100000 + x;
+        if (inside.count(k)) return;
+        int wx = x, wy = y;
+        if (!in_world(&wx, &wy) || !tilemap_is_walkable(map, wx, wy) || tile_is_route(map, wx, wy)) return;
+        if (map->tiles[wy][wx] == TILE_DUNGEON_GRAVEYARD_LG) return;
+        inside.insert(k);
+        q.push_back({ x, y });
+    };
+    push(e->x, e->y + sz);
+    for (size_t i = 0; i < q.size(); i++) {
+        const int x = q[i].first, y = q[i].second;
+        push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1);
     }
+    const int area = (int)q.size();
+    // not in the way in: a tile off the gate's gap at least, and off the door's front
+    auto by_gate = [&](int x, int y) {
+        for (int w = 0; w < 3; w++) {
+            if (!(e->yard_gates & (1 << w))) continue;
+            YardGate g;
+            yard_gate(e->type, e->x, e->y, w, &g);
+            for (int t = 0; t < 2; t++)
+                if (abs(x - g.gap[t][0]) <= 1 && abs(y - g.gap[t][1]) <= 1) return true;
+        }
+        return y == e->y + sz && x >= e->x && x < e->x + sz;
+    };
+    // Its slots: the inside cells on a 2-tile grid that shears a column a row
+    // as the walls do, so the stones stand in the yard's own rows whatever
+    // shape the fence closed round.
+    std::vector<std::pair<int, int>> slots;
+    for (const auto& c : q) {
+        const int x = c.first, y = c.second, dy = y - e->y;
+        if (dy < 2 || (dy & 1) || !((x - (L + (B - y))) & 1) || by_gate(x, y)) continue;
+        int tx = x, ty = y;                              // canonical, for the stone
+        if (!in_world(&tx, &ty) || !overlay_site_dry(map, tx, ty)) continue;   // not in the shallows
+        slots.push_back({ x, y });
+    }
+    std::sort(slots.begin(), slots.end());               // the flood's order is the map's; the shuffle's start is fixed
+    const int count = std::min((int)slots.size(), (area + TILES_PER_STONE / 2) / TILES_PER_STONE);
 
-    // Fill half to three quarters of the slots, so a yard reads as tended rather
-    // than packed. Written as a fraction of the slots so it scales with the yard:
-    // at the large yard's 36 this is exactly the 18-28 it has always placed.
-    rng = rng * 1664525u + 1013904223u;
-    int count = nslots / 2 + (int)((rng >> 16) % (unsigned)(nslots / 4 + 2));
-    if (count > nslots) count = nslots;
-
-    // Fisher-Yates shuffle of slot indices so the selection is random
-    static int order[MAX_SLOTS];
-    for (int i = 0; i < nslots; i++) order[i] = i;
-    for (int i = nslots - 1; i > 0; i--) {
+    // Fisher-Yates shuffle, so which slots take stones is the yard's own
+    for (int i = (int)slots.size() - 1; i > 0; i--) {
         rng = rng * 1664525u + 1013904223u;
         int j = (int)((rng >> 16) % (unsigned)(i + 1));
-        int tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+        std::swap(slots[i], slots[j]);
     }
-
     for (int i = 0; i < count; i++) {
-        int dx = slots[order[i]][0];
-        int dy = slots[order[i]][1];
-        // Canonical, so a stone beside the seam lands on the far side of it.
-        int tx = e->x + dx, ty = e->y + dy;
-        if (!in_world(&tx, &ty)) continue;
-        if (!tilemap_is_walkable(map, tx, ty)) continue;
-        // Same bank clearance the overlays get — a gravestone standing in
-        // the shallows reads as a mistake rather than as a graveyard.
-        if (!overlay_site_dry(map, tx, ty)) continue;
-        if (tile_is_route(map, tx, ty)) continue;
-        resource_nodes_add_gravestone(resources,
-            (float)(tx * TILE_SIZE), (float)(ty * TILE_SIZE),
-            0, 0, -1, -1);
+        int tx = slots[i].first, ty = slots[i].second;   // canonical, so a stone beside the seam lands on the far side of it
+        in_world(&tx, &ty);
+        resource_nodes_add_gravestone(resources, (float)(tx * TILE_SIZE), (float)(ty * TILE_SIZE), 0, 0, -1, -1);
     }
     cull_destroyed_nodes(resources, first);
 }

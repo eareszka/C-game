@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0955-bx-stall-a-wooden-horse-stall-plank-walls-a-clos",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 504 characters>",
+      "format": "png"
+    },
+    "description": "a wooden horse stall: plank walls, a closed wooden half door with an X brace, the dark empty inside, no animal, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "332609ad-31ac-4717-b23d-442e72cbf835",
+    "generation_id": "5c4bf6e1-85cb-4ee4-b3fb-8804101c788b"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "ba-stall-o.png"
+  ]
+}

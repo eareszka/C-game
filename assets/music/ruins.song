@@ -1,0 +1,89 @@
+; Ruins. Rain carries the tune, Army Dillo 2 answers.
+; Each source step becomes a quarter note at the existing dungeon tempo.
+bpm 104.35
+bar 4
+loop 1
+echo 287 0.34 0.33
+gain 0.93
+
+; Soft attacks and fading octaves from the Barracks Settlement arrangement.
+; Rain's repeated G#3 is near 202 Hz. Keep the two tunings on separate voices.
+voice rain   chime vol=0.62 gate=1.42 pan=-0.08 echo=0.41 detune=-43
+voice mist   chime vol=0.27 gate=1.05 pan=0.16 echo=0.48 detune=-46
+voice spring tri   vol=0.29 gate=0.84 pan=0 echo=0.07 detune=-43
+voice clay   chime vol=0.60 gate=1.25 pan=-0.08 echo=0.44
+voice air    chime vol=0.24 gate=0.96 pan=0.16 echo=0.51 detune=-5
+voice base   chime vol=0.38 gate=0.94 pan=0.05 echo=0.22
+voice floor  tri   vol=0.22 gate=0.65 pan=0 echo=0.05
+voice room   pad   vol=0.18 gate=0.96 pan=0.14 echo=0.41
+
+; Rain, 0:01.83-0:11.61. Four six-note figures across six bars.
+motif drops: db3:1 ab3 bb3 gb3 bb3 b3
+motif open: db3:1 ab3 bb3 e3 gb3 ab3
+motif close: db3:1 ab3 bb3 gb3 e3 gb3
+motif rainline: @drops @open | @drops @close
+motif pool: db2:3 r:2 b1:1 db2:3 r:1 ab1:2
+motif ripple: db2:2 ab2:2 r:1 b1:1 db2:2 ab1:1 e2:1 gb2:2
+motif still: db3+ab3:6 e3+ab3:6 | db3+ab3:6 gb3+db4:6
+
+; Army Dillo 2, 0:03.47 and 0:34.61. Keep the short attacks and intervening rests.
+motif first: r:2 ab4:1/2 r:3/2 | c5:1/2 r f4 r f4:2 | r:2 g4:1/2 r:3/2 | c5:1/2 r eb4 r eb4:2
+motif second: r:2 f4:1/2 r:3/2 | g4:1/2 r f4 r g4 r d4:1 | r:1 g4:1/2 r g4 r:3/2
+motif caves: @first | @second | d4:1/2 r eb4 r c4:2
+motif stairs: a4:3/2 r:1/2 g4:3/2 r:1/2 | f4:3/2 r:1/2 e4:3/2 r:1/2 | d4:3/2 r:1/2 c4:3/2 r:1/2 | b3:3/2 r:1/2 a3:3/2 r:1/2
+motif turn: ab4:3/2 r:1/2 g4:3/2 r:1/2 | f4:3/2 r:1/2 e4:3/2 r:1/2 | d4:3/2 r:1/2 gb4:3/2 r:1/2 | g4:3/2 r:1/2 b4:3/2 r:1/2
+motif fm: f2:1 c2 f2 c2
+motif cm: c2:1 g1 c2 g1
+motif g: g1:1 d2 g1 d2
+motif tread: @fm | @fm | @cm | @cm | @g | @g | @cm | @cm
+motif descent: a1:1 db2 a1 db2 | @fm | d2:1 a1 d2 a1 | b1:1 eb2 b1 eb2 | ab1:1 eb2 ab1 eb2 | f2:1 a1 f2 a1 | d2:1 a1 d2 a1 | g1:1 g1 g1 g1
+
+; 1-8. Lift the end of Rain into the register of the answering chime.
+rain: @rainline | ab3:1 bb3:1 db4:3/2 r:1/2 | r:4 |
+mist: @rainline,t12 | ab4:1 bb4:1 db5:1 r:1 | r:4 |
+spring: @pool | @pool | db2:2 r:2 | r:4 |
+clay: r:28 | c5:1 ab4:1 g4:1 f4:1 |
+air: r:32 |
+base: r:28 | c3:2 f3:2 |
+floor: r:28 | c2:2 f2:2 |
+room: r:12 | db3+ab3:6 gb3+db4:6 | ab3+db4:3 r:1 | ab3+c4:4 |
+
+; 9-18. Alternate roots and fifths. The final C climbs back to Db.
+clay: @caves | c4:1 eb4:1 g4:1 r:1 | r:4 |
+air: @caves,t12 | r:8 |
+base: @tread,t12 | c3:2 g3:1 r:1 | r:4 |
+floor: @tread | c2:3 r:1 | r:4 |
+room: ab3+c4:8 | eb3+g3:8 | b3+d4:8 | eb3+g3:8 | eb3+g3:3 r:1 | ab3+db4:4 |
+rain: r:36 | ab3:1 gb3:1 e3:1 gb3:1 |
+mist: r:36 | ab4:1 gb4:1 e4:1 gb4:1 |
+spring: r:36 | ab1:3 r:1 |
+
+; 19-26. Exchange the octave balance and draw the descending phrase out of Ab.
+rain: vol=0.86 @rainline | ab3:2 e4:1 r:1 | r:4 |
+mist: vol=1.55 @rainline,t12 | ab4:2 e5:1 r:1 | r:4 |
+spring: @ripple | @ripple | ab1:2 r:2 | r:4 |
+room: @still | e3+ab3:3 r:1 | a3+e4:4 |
+clay: r:28 | e4:1 gb4:1 ab4:1 r:1 |
+air: r:32 |
+base: r:28 | a2:2 e3:2 |
+floor: r:28 | a1:2 e2:2 |
+
+; 27-36. Resolve the high B through C and leave a beat for the echo.
+clay: @stairs | @turn | c5:3/2 g4:1/2 eb4:1 r:1 | r:4 |
+air: @stairs,t12 | @turn,t12 | r:8 |
+base: @descent,t12 | c3:2 g3:1 r:1 | r:4 |
+floor: @descent | c2:3 r:1 | r:4 |
+room: a3+db4:4 | a3+c4:4 | gb3+a3:4 | b3+eb4:4 | ab3+c4:4 | a3+c4:4 | gb3+a3:4 | g3+b3:4 | g3+c4:3 r:1 | r:4 |
+rain: r:36 | bb3:1 gb3:1 e3:1 gb3:1 |
+mist: r:40 |
+spring: r:36 | ab1:3 r:1 |
+
+; 37-44. Bring back the opening figure. The four-note pickup closes the loop.
+rain: @rainline | db3:2 ab3:2 | bb3:1 gb3 e3 gb3 |
+mist: @rainline,t12 | db4:2 ab4:2 | bb4:1 gb4 e4 gb4 |
+spring: @pool | @ripple | db2:3 r:1 | ab1:2 r:2 |
+room: @still | db3+ab3:3 r:1 | r:4 |
+clay: r:32 |
+air: r:32 |
+base: r:32 |
+floor: r:32 |

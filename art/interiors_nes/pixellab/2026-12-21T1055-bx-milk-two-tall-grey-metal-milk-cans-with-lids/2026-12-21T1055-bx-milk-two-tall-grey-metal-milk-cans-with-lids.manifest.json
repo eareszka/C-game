@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1055-bx-milk-two-tall-grey-metal-milk-cans-with-lids",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 272 characters>",
+      "format": "png"
+    },
+    "description": "two tall grey metal milk cans with lids, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "90d338ae-4e9e-429c-b995-ce4bbd2a0851",
+    "generation_id": "c29fa7f5-9331-4264-b262-c3478aeac7c6"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bh-milk-o.png"
+  ]
+}

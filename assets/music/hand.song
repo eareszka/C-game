@@ -1,0 +1,105 @@
+; Itqiirpak rematch. Obscured by Clouds: 1:32 lead, 2:06 high answer.
+; A quiet 4-bar build-up plays once, then stops dead for half a beat. The full
+; band lands at 6.5 s, and the song loops from there.
+; A held under the changing upper voices. The second half moves away from
+; the pedal before the high line returns over the opening bass.
+bpm 148
+bar 4
+loop 5
+echo 203 0.29 0.32
+gain 0.78
+
+voice lead pulse25 vol=0.51 pan=0.05 echo=0.48 gate=0.95
+voice horn brass vol=0.55 pan=0.22 echo=0.38 gate=0.93
+voice crun crunch vol=0.50 pan=-0.34 echo=0.12 gate=0.77
+voice wire strings vol=0.39 pan=-0.14 echo=0.42 gate=1
+voice keys keys vol=0.65 pan=0.10 echo=0.58 gate=0.93
+voice choir choir vol=0.29 pan=0.34 echo=0.47 gate=0.98
+voice bass tri vol=0.48 echo=0.02 gate=0.86
+voice kit drums vol=0.70 echo=0.10
+
+motif bend: g4:1/2 g#4:1/2 a4:3 | e4:2 r:1 d4:1
+motif theme: @hand | @hand_answer | @hand_peak | @bend
+motif high: a4:1/2 bb4 b4 c5 b4 a4 g4 g#4 | a4:3 r:1 | @hand_peak | a4:1/2 b4 c5:1 g4:3/4 g#4:1/4 a4:1 | e4:3 r:1 | @hand_peak
+motif root: a1:3/4 a2:1/4 a1:1/2 e2 a2:3/4 a1:1/4 r a1 g2:1/2
+motif claw: a2:3/4 a2:1/4 r a2 e3:1/2 a2:3/4 a2:1/4 r a2 g2:1/2
+motif swell: a3+e4:4 | a3+g4:4 | g3+d4:4 | a3+e4:4 | a3+c4:4 | g3+d4:4 | a3+e4:4 | g3+d4:2 e3+b3:2
+motif ripple: a3:1/4 e4 a4 c5 e5 c5 a4 e4
+motif white: a3:1/4 e4 a4 c#5 e5 c#5 a4 e4
+motif flood: @ripple @ripple | @ripple @ripple | @white,t-2 @white,t-2 | @ripple @ripple | @white,t-4 @white,t-4 | @white,t-2 @white,t-2 | @ripple @ripple | @white,t-2 @white,t-5
+motif echoing: r:2 e4:1/2 g4 a4 c5 | r:2 a4:1/2 g4 e4 d4
+motif under: @root,t-4 | @root,t-2 | @root | @root | @root,t-7 | @root,t-4 | @root,t-5 | e2:1/2 b2 e3 b2 e2:1/4 f2 g2 g#2 b2 g#2 f2 e2
+motif hammer: @claw,t-4 | @claw,t-2 | @claw | @claw | @claw,t5 | @claw,t-4 | @claw,t-5 | e3:1/2 e3 r e3 e3:1/4 e3 e3 e3 r:1
+motif tide: f3+c4:4 | g3+d4:4 | a3+e4:4 | c4+e4:4 | d4+f4:4 | a3+c4:4 | g#3+b3:4 | e3+b3:4
+motif reach: e5:3/2 f5:1/2 a5:1 g5 | d5:1/2 g5 b5:1 a5:1/2 g5 d5 g5 | @hand,t12 | f5:1 d5:1/2 a4 c5:1 d5 | e5:3/4 f5:1/4 e5:1 c5:1 a4 | b4:1/2 e5 g#5:1 b5:3/2 g#5:1/2 | e5:3 r:1
+motif rush: @white,t-4 @white,t-4 | @white,t-2 @white,t-2 | @ripple @ripple | @ripple @ripple | @ripple,t5 @ripple,t5 | @white,t-4 @white,t-4 | @white,t-5 @white,t-5 | e4:1/4 g#4 b4 e5 g#5 e5 b4 g#4 e4 g#4 b4 e5 r:1
+
+; The build-up: its three notes from deep down over the held A, then E7.
+keys: vol=0.80 @hand,t-12 | vol=0.92 c4:5/2 b3:1/2 g3:1 | e3:1/4 g#3 b3 d4 e4 g#4 b4 d5 e5:3/2 r:1/2 |
+choir: r:4 | vol=0.60 a3:4 | vol=0.80 c4:4 | b3:7/2 r:1/2 |
+bass: vol=0.58 a1:4 | vol=0.64 a1:2 a1:1 e2:1 | vol=0.74 ( f2:1/2 )x8 | vol=0.88 ( e2:1/2 )x7 r:1/2 |
+wire: r:4 | vol=0.45 a3+e4:4 | vol=0.68 a3+f4:4 | vol=0.92 g#3+e4:7/2 r:1/2 |
+horn: r:12 | vol=0.60 e3:2 g#3:1 b3:1/2 r |
+crun: r:12 | vol=0.42 e2:1/2 e2 e2 e2 vol=0.64 e2 e2 e2 r |
+lead: r:12 | r:2 vol=0.75 g#4:1/2 b4 d5 r |
+kit: vol=0.45 t:1 r:2 t:1 | vol=0.52 t:1 r k:1/2 k t:1 | vol=0.60 t:1/2 t k t t t k t | vol=0.60 k:1/2 t s t vol=0.75 s:1/4 s s s vol=0.92 t t r:1/2 |
+
+; Bars 1-8
+lead: @theme |
+horn: @hand,t-12 | r:8 | @hand_peak,t-12 | @bend,t-12 |
+crun: ( @claw | )x8 |
+wire: @swell |
+keys: ( @echoing | )x4 |
+choir: r:16 | a3:4 | g3:4 | a3:4 | e3:4 |
+bass: ( @root | )x8 |
+kit: ( k:1/2 h s k:1/4 k h:1/2 k s h | k:3/4 k:1/4 s:1/2 h k k:1/4 k s:1/2 o | )x3 k:1/2 h s k:1/4 k h:1/2 k s h | k:1/2 k s h k:1/4 k t t s s t t |
+
+; Bars 9-16
+lead: @high,t12 |
+horn: @theme |
+crun: ( @claw | )x8 |
+wire: @swell |
+keys: vol=0.7 @flood |
+choir: r:16 | @hand_peak,t-12 | @hand,t-12 |
+bass: ( @root | )x8 |
+kit: ( k:1/2 k s h k k s h | k:1/2 h s k:1/4 k h:1/2 k s h | )x3 k:1/2 k s h k k s h | k:1/2 k s h k:1/4 k t t s s t t |
+
+; Bars 17-24
+lead: @reach |
+horn: r:8 | @hand | @echoing | e4:4 | b3:3 r:1 |
+crun: @hammer |
+wire: @tide |
+keys: vol=0.68 @rush |
+choir: f3:4 | g3:4 | a3:8 | d4:4 | c4:4 | b3:4 | e3:4 |
+bass: @under |
+kit: ( k:3/4 k:1/4 s:1/2 h k k:1/4 k s:1/2 o | k:1/2 k s h k k s h | )x3 k:1/2 h s k:1/4 k h:1/2 k s h | k:1/2 k s h k:1/4 k t t s s t t |
+
+; Bars 25-32
+lead: r:16 | @hand_peak | @bend |
+horn: @hand,t-12 | @hand_answer,t-12 | r:8 | @bend,t-12 |
+crun: r:16 | ( @claw | )x4 |
+wire: @swell |
+keys: @theme,t12 |
+choir: @hand | @hand_answer | a3:4 | g3:4 | a3:4 | e3:4 |
+bass: a1:4 | a2:4 | a1:4 | e2:2 g2:2 | ( @root | )x4 |
+kit: ( vol=0.72 k:1 h s:1/2 k t:1 | )x4 vol=1 k:1/2 h s k:1/4 k h:1/2 k s h | k:3/4 k:1/4 s:1/2 h k k:1/4 k s:1/2 o | k:1/2 k s h k k s h | k:1/2 k s h k:1/4 k t t s s t t |
+
+; Bars 33-40
+lead: @reach |
+horn: @hand | @hand_peak | d4:2 a4:2 | c5:2 a4:2 | g#4:2 b4:2 | e4:3 r:1 |
+crun: @hammer |
+wire: @tide |
+keys: vol=0.74 @rush |
+choir: @reach,t-24 |
+bass: @under |
+kit: ( k:1/2 k s h k k s h | k:3/4 k:1/4 s:1/2 h k k:1/4 k s:1/2 o | )x3 k:1/2 k s h k k s h | k:1/2 k s h k:1/4 k t t s s t t |
+
+; Bars 41-48
+lead: @theme,t12 |
+horn: @theme |
+crun: ( @claw | )x7 a2:1/2 a2 r g2 e3:1 r:1 |
+wire: @swell |
+keys: vol=0.76 @flood |
+choir: @hand,t-12 | @hand_answer,t-12 | @hand_peak,t-12 | @bend,t-12 |
+bass: ( @root | )x7 a1:1/2 a2 g2 e2 d2:1/4 eb2 e2 g2 r:1 |
+kit: ( k:1/2 h s k:1/4 k h:1/2 k s h | k:1/2 k s h k k s h | )x3 k:3/4 k:1/4 s:1/2 h k k:1/4 k s:1/2 o | k:1/2 k s k t:1/4 t s s r:1 |

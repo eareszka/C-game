@@ -43,7 +43,7 @@ static void interior_find_entry(InteriorMap* im);
 // them is drawn from the sheet as before.
 #define NES_W (IMAP_W * IMAP_TILE / 2)
 #define NES_H (IMAP_H * IMAP_TILE / 2)
-#define MAX_NES_ROOMS 64
+#define MAX_NES_ROOMS 1280  // town rooms below 12, the villages' 12-79 (src/village_rooms.inc), the barns' 128 on (src/barn_rooms.inc)
 struct NesRoom {
     bool tried, ok;
     uint8_t drop[2][NES_H][NES_W];
@@ -55,11 +55,22 @@ struct NesRoom {
     int anim_layer, anim_x, anim_y, anim_w, anim_h, anim_n;
     bool anim_tried;
     SDL_Texture* anim_tex;
-    // stairs to another floor (room_N_stairs.txt, a line each: the room they
-    // reach, the feet's box that takes them x0 y0 x1 y1, and where the feet
-    // arrive there, ax ay -- all in screen pixels)
+    // its doors to other rooms -- stairs, a stairwell's doors, a ladder (room_N_stairs.txt,
+    // a line each: the room it reaches; its wall, L a left wall's slant (x + y = c along
+    // it), R a right wall's (y - x = c), B a back wall (y = c); its first and last
+    // columns; c -- in screen pixels). Each works as the front door does (interior_at_exit):
+    // the feet take it from the floor straight across from it, out to DOOR_REACH; and
+    // whoever comes in by it stands a step past that, before its middle (warp_before).
     int n_stairs;
-    struct { int to; float x0, y0, x1, y1, ax, ay; } stairs[4];
+    struct Warp { int to; char kind; float x0, x1, c; } stairs[4];
+    // a stairwell (room_N_slope.txt; tools/interior_nes.py stairwell()): a sideways
+    // move that meets the flight climbs or drops it at 45 degrees, as Mother 1's
+    bool slope;
+    // a chest (room_N_chest.txt, tools/barn_variants.py: every barn has one): drawn shut in
+    // the furniture's layer; opened, assets/interiors/barn_chest_open.png goes over it at
+    // (x, y, w, h), its front on row fy; the prompt is asked from (px, py) -- screen pixels
+    bool chest;
+    int chest_x, chest_y, chest_w, chest_h, chest_fy, chest_px, chest_py;
     char base[64];          // its files' path without the ending: assets/interiors/room_N
 };
 static NesRoom* nes_rooms[MAX_NES_ROOMS];
@@ -115,11 +126,18 @@ static const NesRoom* nes_room_load(NesRoom** slot, const char* base)
     SDL_snprintf(path, sizeof path, "%s_stairs.txt", base);
     if (FILE* sf = fopen(path, "r")) {
         while (r->n_stairs < 4 &&
-               fscanf(sf, "%d %f %f %f %f %f %f", &r->stairs[r->n_stairs].to, &r->stairs[r->n_stairs].x0,
-                      &r->stairs[r->n_stairs].y0, &r->stairs[r->n_stairs].x1, &r->stairs[r->n_stairs].y1,
-                      &r->stairs[r->n_stairs].ax, &r->stairs[r->n_stairs].ay) == 7)
+               fscanf(sf, " %d %c %f %f %f", &r->stairs[r->n_stairs].to, &r->stairs[r->n_stairs].kind,
+                      &r->stairs[r->n_stairs].x0, &r->stairs[r->n_stairs].x1, &r->stairs[r->n_stairs].c) == 5)
             r->n_stairs++;
         fclose(sf);
+    }
+    SDL_snprintf(path, sizeof path, "%s_slope.txt", base);
+    if (FILE* lf = fopen(path, "r")) { r->slope = true; fclose(lf); }
+    SDL_snprintf(path, sizeof path, "%s_chest.txt", base);
+    if (FILE* cf = fopen(path, "r")) {
+        r->chest = fscanf(cf, "%d %d %d %d %d %d %d", &r->chest_x, &r->chest_y, &r->chest_w, &r->chest_h,
+                          &r->chest_fy, &r->chest_px, &r->chest_py) == 7;
+        fclose(cf);
     }
     r->ok = true;
     return r;
@@ -320,6 +338,12 @@ void interior_player_update(InteriorPlayer* ip, Player* player, const Input* in,
         float ny = ip->y + dy * ip->speed * dt;
         float px = ip->x, py = ip->y;
         if (can_occupy(im, nx, ip->y, interior_solid)) ip->x = nx;
+        else if (dx != 0.0f && dy == 0.0f && im->nes && nes_room(im->id) && nes_room(im->id)->slope) {
+            // a stairwell: up the flight if it rises that way, else down it
+            float step = fabsf(nx - ip->x);
+            if (can_occupy(im, nx, ip->y - step, interior_solid))      { ip->x = nx; ip->y -= step; ny = ip->y; }
+            else if (can_occupy(im, nx, ip->y + step, interior_solid)) { ip->x = nx; ip->y += step; ny = ip->y; }
+        }
         if (can_occupy(im, ip->x, ny, interior_solid)) ip->y = ny;
         if (ip->x == px && ip->y == py) player->is_moving = 0;
     }
@@ -340,17 +364,80 @@ bool interior_at_exit(const InteriorMap* im, float feet_x, float feet_y)
     return out >= 0 && out <= DOOR_REACH && wall >= DOOR_X0 && wall <= DOOR_X1;
 }
 
-int interior_stairs(const InteriorMap* im, float feet_x, float feet_y, float* arrive_x, float* arrive_y)
+// A door to another room (NesRoom::Warp): does it take feet at (fx, fy)? As the front
+// door: out from its wall straight across, 0 to DOOR_REACH, along its columns.
+static bool warp_hit(const NesRoom::Warp& w, float fx, float fy)
+{
+    float out, wall;
+    if (w.kind == 'L')      { out = fx + fy - w.c; wall = fx - out; }
+    else if (w.kind == 'R') { out = fy - fx - w.c; wall = fx + out; }
+    else                    { out = fy - w.c;      wall = fx; }
+    return out >= 0 && out <= DOOR_REACH && wall >= w.x0 && wall <= w.x1;
+}
+
+// Where whoever comes in by it stands: before its middle, a step past its reach, facing
+// into the room -- the front door's own rule (interior_player_init), for every way in.
+static void warp_before(const NesRoom::Warp& w, float* ax, float* ay, int* face)
+{
+    float m = (w.x0 + w.x1) * 0.5f, d = DOOR_REACH + 1;
+    if (w.kind == 'L')      { *ax = m + d; *ay = w.c - m; if (face) *face = FACE_RIGHT; }
+    else if (w.kind == 'R') { *ax = m - d; *ay = w.c + m; if (face) *face = FACE_LEFT; }
+    else                    { *ax = m;     *ay = w.c + d; if (face) *face = FACE_DOWN; }
+}
+
+// Room `to`'s door back to room `from`, and where the feet arrive by it.
+static bool arrive_by(int to, int from, float* ax, float* ay, int* face)
+{
+    const NesRoom* dst = nes_room(to);
+    for (int i = 0; dst && i < dst->n_stairs; i++)
+        if (dst->stairs[i].to == from) { warp_before(dst->stairs[i], ax, ay, face); return true; }
+    *ax = IMAP_W * IMAP_TILE * 0.5f; *ay = IMAP_H * IMAP_TILE * 0.5f;    // none: the middle
+    if (face) *face = FACE_DOWN;
+    return false;
+}
+
+bool interior_stairs_info(int room, int i, int* to, float* arrive_x, float* arrive_y)
+{
+    const NesRoom* nr = nes_room(room);
+    if (!nr || i < 0 || i >= nr->n_stairs) return false;
+    *to = nr->stairs[i].to;
+    arrive_by(*to, room, arrive_x, arrive_y, nullptr);
+    return true;
+}
+
+int interior_stairs(const InteriorMap* im, float feet_x, float feet_y, float* arrive_x, float* arrive_y, int* face)
 {
     const NesRoom* nr = im->nes ? nes_room(im->id) : nullptr;
-    for (int i = 0; nr && i < nr->n_stairs; i++) {
-        const auto& s = nr->stairs[i];
-        if (feet_x >= s.x0 && feet_x <= s.x1 && feet_y >= s.y0 && feet_y <= s.y1) {
-            *arrive_x = s.ax; *arrive_y = s.ay;
-            return s.to;
+    for (int i = 0; nr && i < nr->n_stairs; i++)
+        if (warp_hit(nr->stairs[i], feet_x, feet_y)) {
+            arrive_by(nr->stairs[i].to, im->id, arrive_x, arrive_y, face);
+            return nr->stairs[i].to;
         }
-    }
     return -1;
+}
+
+
+// The room's chest opened, or not: set by the game each frame (its own record, per barn).
+static bool s_chest_open;
+static SDL_Texture* s_chest_open_tex;
+void interior_set_chest_open(bool open) { s_chest_open = open; }
+
+bool interior_chest(const InteriorMap* im, float* px, float* py)
+{
+    const NesRoom* nr = im->nes ? nes_room(im->id) : nullptr;
+    if (!nr || !nr->chest) return false;
+    *px = (float)nr->chest_px; *py = (float)nr->chest_py;
+    return true;
+}
+
+// The open chest over the shut one, when it is open.
+static void draw_open_chest(const NesRoom* nr, SDL_Renderer* ren)
+{
+    if (!nr || !nr->chest || !s_chest_open) return;
+    if (!s_chest_open_tex) s_chest_open_tex = IMG_LoadTexture(ren, "assets/interiors/barn_chest_open.png");
+    if (!s_chest_open_tex) return;
+    SDL_Rect dst = { nr->chest_x, nr->chest_y, nr->chest_w, nr->chest_h };
+    SDL_RenderCopy(ren, s_chest_open_tex, nullptr, &dst);
 }
 
 void interior_draw_over_player(const InteriorMap* im, SDL_Renderer* ren,
@@ -378,6 +465,10 @@ void interior_draw_over_player(const InteriorMap* im, SDL_Renderer* ren,
                     SDL_RenderCopy(ren, tex, &src, &dst);
                 }
             }
+        // the open chest, in front of feet behind its front (it was just drawn over them shut)
+        if (nr->chest && nr->chest_fy > feet_y && x < nr->chest_x + nr->chest_w && x + w > nr->chest_x &&
+            y < nr->chest_y + nr->chest_h && y + h > nr->chest_y)
+            draw_open_chest(nr, ren);
         return;
     }
     for (int ty = (int)(y / IMAP_TILE); ty <= (int)((y + h - 1) / IMAP_TILE); ty++)
@@ -402,6 +493,7 @@ void interior_draw(const InteriorMap* im, SDL_Renderer* ren, SDL_Texture* atlas_
                 SDL_RenderCopy(ren, tex, &src, &dst);
                 nes_room_anim(nes_room(im->id), ren, layer);
             }
+            draw_open_chest(nes_room(im->id), ren);
             return;
         }
     }

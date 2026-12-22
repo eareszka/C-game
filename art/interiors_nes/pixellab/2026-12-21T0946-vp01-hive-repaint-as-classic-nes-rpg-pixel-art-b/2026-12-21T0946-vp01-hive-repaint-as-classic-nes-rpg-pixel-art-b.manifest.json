@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0946-vp01-hive-repaint-as-classic-nes-rpg-pixel-art-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 260 characters>",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: three white wooden beehive boxes stacked one on another under a flat grey lid",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "a15e7bb4-f78e-417a-911f-21d53d9510ac",
+    "generation_id": "bbb4b5b3-eeb7-4887-ae51-8fe7f07a16d7"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp01-hive.png"
+  ]
+}

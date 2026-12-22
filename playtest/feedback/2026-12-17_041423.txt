@@ -1,0 +1,8 @@
+road problem again
+
+state overworld
+seed 1755
+player px 47299,6339 tile 1478,198
+worldgen 27
+frame 1280x960
+taken 2026-12-17 04:14:23

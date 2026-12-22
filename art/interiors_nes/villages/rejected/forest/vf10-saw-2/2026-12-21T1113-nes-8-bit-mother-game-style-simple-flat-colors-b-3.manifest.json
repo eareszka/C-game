@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1113-nes-8-bit-mother-game-style-simple-flat-colors-b-3",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "NES 8-bit Mother game style, simple flat colors, black outline, no ground, no shadow, a long flat steel crosscut saw blade with jagged teeth and an upright wooden handle at each end, lying horizontal, an object only, no people",
+    "image_size": {
+      "width": 48,
+      "height": 48
+    },
+    "outline": "single color black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vf10-saw.png"
+  ]
+}

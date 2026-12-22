@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1043-bx-wagon-a-wooden-farm-hay-wagon-with-two-big-wo",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 456 characters>",
+      "format": "png"
+    },
+    "description": "a wooden farm hay wagon with two big wooden spoked wheels, loaded with golden hay, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "5715c3e0-885b-4cba-acba-def82cb6e920",
+    "generation_id": "8b5af3b2-42c3-4a86-9404-adb1cfeb8201"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bg-wagon-o.png"
+  ]
+}

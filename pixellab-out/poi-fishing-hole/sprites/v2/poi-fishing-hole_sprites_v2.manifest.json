@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-fishing-hole_sprites_v2",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a patch of pale blue ice with a round dark blue hole cut in it, a small three-legged wooden stool next to the hole, a fishing rod propped over the hole with its line in the water, flat colours, simple bold shape",
+    "image_size": {
+      "width": 96,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAHAAAAAQCAIAAABBdmxGAAAAZ0lEQVR4nO3QMQ2AQADF0AMJsDBcGFBwAwENOGDBFJpQgwokkJ907Js7tSuhYx+ifrzeqK/PGvVznaK+nXfUb22J+j6q9cuhMIfCHApzKMyhMIfCHApzKMyhMIfCHApzKMyhMIcW1gedIgUU5aqLtwAAAABJRU5ErkJggg==",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "fishing-hole.png"
+  ]
+}

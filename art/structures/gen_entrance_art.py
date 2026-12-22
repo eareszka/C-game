@@ -204,6 +204,62 @@ LANDMARKS = [
     ("CAIRN", "LM_SNOW", "landmarks/cairn.png", 14, 176),
     ("GATE", "LM_WASTE", "landmarks/gate.png", 18, 176),      # the lone gate (2026-10-27), where the burnt wagon stood
     ("BOAT", "LM_COAST", "landmarks/boat.png", 23, 176),
+    # the 54 new landmarks (art/structures/landmarks/lm_set.py; list approved 2026-12-20), packed
+    # along the band from column 40, grouped by ground
+    ("SHRINE", "LM_GRASS", "landmarks/shrine.png", 40, 176),
+    ("DOVECOTE", "LM_GRASS", "landmarks/dovecote.png", 43, 176),
+    ("FALLEN_BELL", "LM_GRASS", "landmarks/fallen_bell.png", 46, 176),
+    ("SUNDIAL", "LM_GRASS", "landmarks/sundial.png", 49, 176),
+    ("MARKET_STALL", "LM_GRASS", "landmarks/market_stall.png", 52, 176),
+    ("BREAD_OVEN", "LM_GRASS", "landmarks/bread_oven.png", 56, 176),
+    ("CHIMNEY", "LM_GRASS", "landmarks/chimney.png", 60, 176),
+    ("STOCKS", "LM_GRASS", "landmarks/stocks.png", 63, 176),
+    ("ARCHERY_TARGET", "LM_GRASS", "landmarks/archery_target.png", 66, 176),
+    ("TOLL_GATE", "LM_GRASS", "landmarks/toll_gate.png", 69, 176),
+    ("BEEHIVES", "LM_GRASS", "landmarks/beehives.png", 73, 176),
+    ("CANNON", "LM_GRASS", "landmarks/cannon.png", 77, 176),
+    ("NOTICE_BOARD", "LM_GRASS", "landmarks/notice_board.png", 81, 176),
+    ("SWORD_STONE", "LM_GRASS", "landmarks/sword_stone.png", 84, 176),
+    ("HUNTERS_BLIND", "LM_FOREST", "landmarks/hunters_blind.png", 87, 176),
+    ("SLUMPED_ARMOUR", "LM_FOREST", "landmarks/slumped_armour.png", 90, 176),
+    ("HAMMOCK", "LM_FOREST", "landmarks/hammock.png", 93, 176),
+    ("MILLSTONE", "LM_FOREST", "landmarks/millstone.png", 97, 176),
+    ("CARVED_BENCH", "LM_FOREST", "landmarks/carved_bench.png", 100, 176),
+    ("GIANT_PINECONE", "LM_FOREST", "landmarks/giant_pinecone.png", 104, 176),
+    ("ROCKING_HORSE", "LM_FOREST", "landmarks/rocking_horse.png", 107, 176),
+    ("PULLEY_FRAME", "LM_FOREST", "landmarks/pulley_frame.png", 110, 176),
+    ("EASEL", "LM_FOREST", "landmarks/easel.png", 113, 176),
+    ("BIRDBATH", "LM_FOREST", "landmarks/birdbath.png", 116, 176),
+    ("CANOPY_RUG", "LM_SAND", "landmarks/canopy_rug.png", 119, 176),
+    ("DRY_FOUNTAIN", "LM_SAND", "landmarks/dry_fountain.png", 123, 176),
+    ("ROCKER_BOX", "LM_SAND", "landmarks/rocker_box.png", 127, 176),
+    ("CAMEL_SADDLE", "LM_SAND", "landmarks/camel_saddle.png", 130, 176),
+    ("WATER_TOWER", "LM_SAND", "landmarks/water_tower.png", 133, 176),
+    ("PRAYER_FLAGS", "LM_SAND", "landmarks/prayer_flags.png", 136, 176),
+    ("SNAKE_BASKET", "LM_SAND", "landmarks/snake_basket.png", 140, 176),
+    ("ARMILLARY", "LM_SAND", "landmarks/armillary.png", 143, 176),
+    ("IGLOO", "LM_SNOW", "landmarks/igloo.png", 146, 176),
+    ("SNOW_FORT", "LM_SNOW", "landmarks/snow_fort.png", 150, 176),
+    ("LOOKOUT", "LM_SNOW", "landmarks/lookout.png", 154, 176),
+    ("WEATHER_STATION", "LM_SNOW", "landmarks/weather_station.png", 157, 176),
+    ("TELESCOPE", "LM_SNOW", "landmarks/telescope.png", 160, 176),
+    ("ICICLE_CHIMES", "LM_SNOW", "landmarks/icicle_chimes.png", 163, 176),
+    ("KENNELS", "LM_SNOW", "landmarks/kennels.png", 166, 176),
+    ("HOCKEY_GOAL", "LM_SNOW", "landmarks/hockey_goal.png", 170, 176),
+    ("VENDING_MACHINES", "LM_WASTE", "landmarks/vending_machines.png", 173, 176),
+    ("TELEVISION", "LM_WASTE", "landmarks/television.png", 176, 176),
+    ("PHONE_BOOTH", "LM_WASTE", "landmarks/phone_booth.png", 179, 176),
+    ("BUS_STOP", "LM_WASTE", "landmarks/bus_stop.png", 182, 176),
+    ("TRAFFIC_LIGHT", "LM_WASTE", "landmarks/traffic_light.png", 186, 176),
+    ("STONE_HAND", "LM_WASTE", "landmarks/stone_hand.png", 189, 176),
+    ("BIRDCAGE", "LM_WASTE", "landmarks/birdcage.png", 192, 176),
+    ("FALLEN_CLOCK", "LM_WASTE", "landmarks/fallen_clock.png", 195, 176),
+    ("ANCHOR", "LM_COAST", "landmarks/anchor.png", 198, 176),
+    ("LOBSTER_POTS", "LM_COAST", "landmarks/lobster_pots.png", 201, 176),
+    ("NET_RACK", "LM_COAST", "landmarks/net_rack.png", 204, 176),
+    ("SHIP_WHEEL", "LM_COAST", "landmarks/ship_wheel.png", 208, 176),
+    ("BUOY", "LM_COAST", "landmarks/buoy.png", 211, 176),
+    ("SANDCASTLE", "LM_COAST", "landmarks/sandcastle.png", 214, 176),
 ]
 # (export, sheet col, sheet row) -- the chest, shut and open (landmarks/
 # chest_design.py): every landmark's cache and every dungeon's chest (the
@@ -215,7 +271,7 @@ CHEST = ("landmarks/chest.png", 28, 176)
 NODES = ("nodes/nodes.png", 30, 176)
 # (col0, row0, col1, row1), inclusive: the sheet's cells the landmarks own --
 # cleared before they are written, so a cell one no longer draws is emptied.
-LANDMARK_BAND = (0, 176, 39, 179)
+LANDMARK_BAND = (0, 176, 255, 179)
 
 # (set, export, sheet col, sheet row) -- the villages' building sets
 # (villages/<set>_design.py, village_shapes.strip): three houses and a well
@@ -345,7 +401,7 @@ def blocks():
         lay = prop_layers(pr, im)
         out.append(("TOWN_HOUSE", 0, im, col, row, roles("TOWN_HOUSE", -1, im, lay[1]), "-1", lay))
     for name, stand, im, feet, col, row in poi_blocks():
-        footy, foot, way = prop_table.layers(feet, 'low' if stand == 'pool' else stand)
+        footy, foot, way = poi_layers(feet, 'low' if stand == 'pool' else stand)
         if stand == 'pool':         # closed ground and never over anyone: a bather stands in it
             footy = [[-1] * im.width for _ in range(im.height)]
         lay = (footy, foot, 0, way)
@@ -391,7 +447,10 @@ def landmarks(legal):
         "// The overworld's stone rock, and the gold ore vein beside it (NODE_COL + 1, then its",
         "// three twinkling frames).",
         "enum { NODE_COL = %d, NODE_ROW = %d };" % NODES[1:],
-        "static const LandmarkKind LANDMARK_KINDS[] = {"] + rows + ["};", ""]), px
+        "static const LandmarkKind LANDMARK_KINDS[] = {"] + rows + ["};",
+        "// Each kind by name, its row above: for the few laid with something more (the",
+        "// sandcastle's patch of sand).",
+        "enum LandmarkKindId { " + ", ".join("LMK_%s" % n for n, g, *_ in LANDMARKS if g) + " };", ""]), px
 
 
 # (export, sheet col, sheet row) -- a ground's block drawn from a design
@@ -491,6 +550,25 @@ def props(legal):
 POI_BAND = (0, 238, 255, 245)
 
 
+def poi_layers(feet, stand):
+    """prop_table.layers for one feet image, or for a list of them (the chess pieces on their
+    board), each meeting the ground on its own base line; a later one, nearer, wins its pixels."""
+    if not isinstance(feet, list):
+        return prop_table.layers(feet, stand)
+    w, h = feet[0].size
+    footy = [[-1] * w for _ in range(h)]
+    foot = [['.'] * w for _ in range(h)]
+    way = ['.' * w for _ in range(h)]
+    for f in feet:
+        fy, ft, _ = prop_table.layers(f, stand)
+        p = f.load()
+        for y in range(h):
+            for x in range(w):
+                if p[x, y][3]:
+                    footy[y][x], foot[y][x] = fy[y][x], ft[y][x]
+    return footy, [''.join(r) for r in foot], way
+
+
 def poi_blocks():
     """[(name, stand, image, its feet's image, col, row)]: every piece of the unique places
     (pois/pois.py PIECES), shelf-packed into POI_BAND in the table's order."""
@@ -500,6 +578,11 @@ def poi_blocks():
         path = os.path.join(HERE, "pois", name)
         im = Image.open(path + ".png").convert("RGBA")
         feet = Image.open(path + "_feet.png").convert("RGBA") if os.path.exists(path + "_feet.png") else im
+        if os.path.exists(path + "_feet_0.png"):    # several things standing at their own depths: a feet image each
+            feet, i = [], 0
+            while os.path.exists("%s_feet_%d.png" % (path, i)):
+                feet.append(Image.open("%s_feet_%d.png" % (path, i)).convert("RGBA"))
+                i += 1
         w, h = im.width // CELL, im.height // CELL
         if col + w > c1 + 1:
             col, row, shelf = c0, row + shelf, 0

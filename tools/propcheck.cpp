@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include "tilemap.h"
+#include "collision.h"
 #include "core.h"
 #include "persist.h"
 #include "crafting.h"
@@ -67,6 +68,31 @@ int main(int argc, char** argv) {
     printf("seed %u: %d of %d kinds laid\n", seed, KINDS - missing, KINDS);
 
     int failed = 0;
+    // every barn's doors open its room (src/tilemap.cpp barn_room(), rooms 128 on): feet fit on
+    // the door's step somewhere across it, standing there finds that door, and the ground
+    // straight before it is free to stand on (where leaving puts the player)
+    {
+        int barns = 0, shut = 0;
+        for (int i = 0; i < g_map.num_doors; i++) {
+            const InteriorDoor& d = g_map.doors[i];
+            if (d.interior_id < 128) continue;                       // the barns' rooms (src/barn_rooms.inc)
+            barns++;
+            bool in = false;
+            const float fy = (d.y + 1) * (float)TILE_SIZE - 2.0f;
+            for (float fx = d.x * (float)TILE_SIZE + 2; fx < (d.x + d.w) * (float)TILE_SIZE - 2 && !in; fx += 1.0f)
+                in = tilemap_door_at(&g_map, fx, fy) == i &&
+                     can_occupy(&g_map, fx - (HB_X1 + HB_X2) * 0.5f, fy - (HB_Y1 + HB_Y2) * 0.5f, tilemap_pixel_solid);
+            const float bx = (d.x + d.w * 0.5f) * TILE_SIZE, by = (d.y + 1) * TILE_SIZE + TILE_SIZE * 0.5f;
+            bool before = can_occupy(&g_map, bx - (HB_X1 + HB_X2) * 0.5f, by - (HB_Y1 + HB_Y2) * 0.5f, tilemap_pixel_solid);
+            if (!in || !before) {
+                if (shut < 8) printf("barn door %d at %d,%d (room %d): step %s, before it %s  FAIL\n",
+                                     i, d.x, d.y, d.interior_id, in ? "ok" : "shut", before ? "ok" : "blocked");
+                shut++;
+            }
+        }
+        printf("barn doors: %d of %d doors, %d not walkable into  %s\n", barns, g_map.num_doors, shut, shut ? "FAIL" : "ok");
+        failed += shut > 0;
+    }
     for (int s = 0; s < 5; s++) {
         int k = want[s];
         if (k < 0) { printf("slot %d: none found\n", s); failed++; continue; }

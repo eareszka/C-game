@@ -1,0 +1,117 @@
+; Battle 2. SimCity 2000 Music 10005, from the supplied MoldyPond MP3.
+; 1-4 a quiet build-up, once only: the hook alone, then the band gathers and
+; stops dead for half a beat. Everything after it loops, counted from bar 5:
+; 1-16 two passes of the riff, 17-32 open melody, 33-40 piano break,
+; 41-48 up a tone, 49-64 return with the two melodies together.
+bpm 148
+bar 4
+loop 5
+echo 203 0.28 0.30
+gain 0.80
+
+voice lead  pulse25 vol=0.54 pan=0.05  echo=0.48 gate=0.92
+voice horns brass   vol=0.58 pan=0.26  echo=0.38 gate=0.94
+voice crun  crunch  vol=0.49 pan=-0.34 echo=0.10 gate=0.72
+voice bowed strings vol=0.36 pan=-0.14 echo=0.42 gate=1
+voice keys  keys    vol=0.68 pan=0.10  echo=0.65 gate=0.96
+voice wood  pluck   vol=0.33 pan=0.52  echo=0.30 gate=0.60
+voice bass  tri     vol=0.46 echo=0.02 gate=0.84
+voice kit   drums   vol=0.70 echo=0.10
+
+; Preserve the space before the second F and the displaced low answers.
+motif hook: c5:1/4 eb5 f5:1/2 r:1/4 f5:5/4 r:3/2 | g4:1/4 bb4 c5:1/2 r:1/4 c5:3/4 r:2
+motif low: c4:1/4 eb4 f4:1/2 r:1/4 f4:3/4 r:3/2 g4:1/2 | r:1/2 c4:1/2 r:1/4 c4:1/2 r:9/4
+motif turn: c5:1/4 eb5 f5:1/2 eb5:1/4 f5:1/2 r:7/4 g5:1/2 | r:1/2 g4:1/2 bb4:1/4 c5 r c5:1/2 r:7/4
+motif end: c4:1/4 eb4 f4:1/2 r:1/4 f4:1/2 r:5/4 f4:1/2 g4 | g4:1/4 r c4:1/2 r:1/4 c4:1/2 r:1/4 c4 r:7/4
+motif riff: @hook | @low | @turn | @end
+motif line: r:1/2 g2:1/4 r g2:1/2 bb2 c3:1/4 c2 r c2 r c2 eb2:1/2
+motif bite: c3:1/2 r:3/4 g3:1/4 bb3:1/2 c3:1/4 vol=0.5 c3 r c3 r c3 vol=1 eb3:1/2
+motif shots: r:5/2 g4:1/4 bb4 c5:1/2 eb5 | r:2 eb5:1/2 d5:1/4 c5 bb4:1/2 g4
+motif rain: c4:1/4 g4 c5 eb5 g5 eb5 c5 g4 bb3 g4 bb4 d5 f5 d5 bb4 g4
+motif run: @rain | @rain,t-2 | @rain,t-5 | g3:1/4 d4 g4 b4 d5 b4 g4 d4 g4 b4 d5 f5 g5 f5 d5 b4
+motif sparks: r:5/2 c5:1/4 d5 eb5 f5 g5 bb5 | r:2 g5:1/4 eb5 d5 c5 bb4 g4 f4 eb4
+motif flurry: @sparks | @sparks,t5 | @sparks | r:2 f5:1/4 eb5 c5 bb4 g4 f4 eb4 d4 | r:2 c5:1/4 d5 eb5 f5 g5 ab5 bb5 b5
+motif stab: r:1/2 eb4+g4:1/2 r:1/4 eb4+g4:3/4 r:1 bb3+d4:1/2 eb4+g4
+
+; The long line keeps the first three notes of the hook.
+motif flight: c5:1/4 eb5 f5:1/2 eb5:3/2 c5:1/2 ab4 c5 | d5:3/4 eb5:1/4 f5:1 g5:1/2 f5 d5 bb4 | g5:2 r:1/2 eb5:1/4 f5 g5:1/2 bb5 | g5:1 f5:1/2 eb5 d5:1 bb4
+motif dive: ab5:3/2 g5:1/2 f5 c5 eb5 f5 | g5:3/4 ab5:1/4 g5:1 f5:1/2 d5 b4 g4 | c5:1/4 eb5 f5:1/2 r:1/4 f5:3/4 g5:1 eb5 | d5:1/2 eb5 f5 d5 b4:1 g4
+motif peak: c6:1 bb5:1/2 ab5 g5:1 f5 | b5:3/2 g5:1/2 d5 f5 g5 b5 | c6:2 g5:1/2 eb5 d5 c5 | b4:1/2 d5 g5 b5 c6:1 r:1
+motif pedal: c2:1/2 c3:1/4 c2 r c2 g2:1/2 c3:1/2 c2:1/4 c2 g2:1/2 bb2
+motif roots: @pedal,t-4 | @pedal,t-2 | @pedal | @pedal,t3 | @pedal,t5 | g2:1/2 g3:1/4 g2 r g2 d3:1/2 g3:1/2 g2:1/4 g2 d3:1/2 b2 | @pedal | g2:1/2 d3 g3 d3 g2:1/4 b2 d3 f3 g3 f3 d3 b2
+motif hit: c3:3/4 c3:1/4 r c3 c3:1/2 g3:1/2 c3:1/4 c3 r c3 g3:1/2
+motif drive: @hit,t-4 | @hit,t-2 | @hit | @hit,t3 | @hit,t5 | @hit,t7 | @hit | g3:1/2 g3 r g3 g3:1/4 g3 g3 g3 r:1
+motif sky: ab3+c4:4 | bb3+d4:4 | c4+eb4:4 | bb3+g4:4 | ab3+f4:4 | b3+d4:4 | c4+eb4:4 | b3+d4:3 r:1
+motif roll: c4:1/4 g4 c5 eb5 g5 eb5 c5 g4 c4 g4 c5 eb5 g5 eb5 c5 g4
+motif major: c4:1/4 g4 c5 e5 g5 e5 c5 g4 c4 g4 c5 e5 g5 e5 c5 g4
+motif arc: @major,t-4 | @major,t-2 | @roll | @major,t3 | @roll,t5 | g4:1/4 b4 d5 g5 b5 g5 d5 b4 g4 b4 d5 g5 b5 g5 d5 b4 | @roll | r:2 g4:1/4 b4 d5 f5 g5 f5 d5 b4
+
+; The build-up (the user, 2026-12-14: the full band on the first note was too
+; intense; it comes a few seconds in).
+keys: vol=0.80 @hook,t-12 | vol=0.90 c4:1/4 eb4 f4:1/2 eb4:1/4 f4:1/2 r:7/4 g4:1/2 | g3:1/4 b3 d4 f4 g4 b4 d5 f5 g5:3/2 r:1/2 |
+bass: vol=0.55 c2:3 g2:1 | vol=0.62 c2:1 c2 c2 g1 | vol=0.72 ab1:1/2 ab1 ab2 ab1 ab1 ab1 ab2 ab1 | vol=0.88 g1:1/2 g1 g2 g1 g1 g1 g2 r |
+bowed: r:4 | vol=0.45 c4+eb4:4 | vol=0.65 c4+ab4:4 | vol=0.90 b3+g4:7/2 r:1/2 |
+wood: r:8 | vol=0.40 @major,t-4 | vol=0.65 g3:1/4 b3 d4 g4 b4 g4 d4 b3 d4 g4 b4 d5 f5 g5 r:1/2 |
+horns: r:12 | vol=0.60 g3:2 b3:1 d4:1/2 r:1/2 |
+crun: r:12 | vol=0.45 g2:1/2 g2 g2 g2 vol=0.65 g2 g2 g2 r |
+lead: r:12 | r:2 vol=0.75 d5:1/2 f5 g5 r |
+kit: vol=0.40 h:1 h h h | vol=0.50 k:1 h k h | vol=0.60 k:1/2 h h h k h s h | vol=0.60 k:1/2 s k s vol=0.75 s:1/4 s s s vol=0.92 s s r:1/2 |
+
+; First statement. The brass fills the gaps, then takes over.
+lead: @riff |
+horns: vol=0.82 @shots | @shots,t-5 | @shots | r:6 g4:1/2 bb4 b4 g4 |
+crun: ( @bite | )x7 c3:1/2 r:3/4 g3:1/4 bb3:1/2 c3:1/4 r:7/4 |
+bowed: r:16 | c4+g4:4 | bb3+g4:4 | ab3+f4:4 | g3+d4:3 r:1 |
+keys: r:8 | @low,t12 | r:8 | @end,t12 |
+wood: vol=0.72 @flurry |
+bass: c2:1/2 g2:1/4 r g2:1/2 bb2 c3:1/4 c2 r c2 r c2 eb2:1/2 | ( @line | )x7
+kit: ( k:1/2 h s k:1/4 k h:1/2 k s h | k:1/2 k:1/4 h s:1/2 h k h s k | )x3 k:1/2 h s k h k s h | k:1/2 k s h k:1/4 k s s t t s s |
+
+lead: @flurry |
+horns: @riff |
+crun: ( @bite | )x8
+bowed: ( @stab | )x8
+keys: vol=0.72 @hook,t-12 | @low,t12 | @turn,t-12 | @end,t12 |
+wood: vol=0.68 ( @rain | )x8
+bass: ( @line | )x8
+kit: ( k:1/2 k s h k k:1/4 h s:1/2 o | k:1/2 h s k:1/4 k h:1/2 k s h | )x3 k:1/2 h s k k k s o | k:1/2 k s h t:1/4 t s s k k s s |
+
+; 17-32. Swap the long line between the pulse and brass.
+lead: @flight | @dive | vol=0.76 @arc,n64 | vol=1 @peak |
+horns: vol=0.75 @hook,t-12 | @low | @turn,t-12 | @end | vol=1 @flight | @dive |
+crun: @drive | @drive |
+bowed: @sky | @sky |
+keys: vol=0.65 @arc | r:16 | @home,n4,t-2 | g4:1/2 b4 d5 f5 g5:2 | @hook |
+wood: r:16 | @shots | @shots,t-5 | r:16 | vol=0.78 @run |
+bass: @roots | @roots |
+kit: ( ( k:1/2 h s k:1/4 k o:1/2 k s h | k:1/2 k s h k:1/4 k h:1/2 s o | )x3 k:1/2 h s k k k s h | k:1/2 k s k s:1/4 s t t s:1/2 r | )x2
+
+; 33-40. Leave room for Home. Rebuild on an A dominant.
+keys: @home,n4,t-2 | @home,n4,t-4 | @hook | @low,t12 | d5:1/4 f5 a5:1/2 c6:1 a5:1 f5 | a4:1/4 c#5 e5 g5 a5 g5 e5 c#5 a4 c#5 e5 g5 a5 b5 c#6 e6 |
+lead: r:16 | @hook | d5:1/4 f5 g5:1/2 f5:1/4 g5:1/2 r:7/4 a5:1/2 | e5:1 c#5:1 a4:1 r:1 |
+horns: r:24 | d4:1/2 f4 a4 c5 d5:2 | c#5:3 r:1 |
+crun: r:16 | @hit | @hit,t-2 | @hit,t2 | a3:1/2 a3 a3 a3 a3:1/4 a3 a3 a3 r:1 |
+bowed: c4+g4:4 | bb3+f4:4 | ab3+eb4:4 | g3+d4:4 | c4+eb4:4 | bb3+d4:4 | d4+f4:4 | c#4+e4:3 r:1 |
+wood: r:16 | @roll | @major,t-2 | @roll,t2 | r:4 |
+bass: c2:3 g2:1 | bb1:3 f2:1 | ab1:3 eb2:1 | g1:2 g2:2 | @pedal | @pedal,t-2 | @pedal,t2 | a2:1/2 a2 a2 a2 a2:1/4 a2 a2 a2 r:1 |
+kit: r:8 | ( vol=0.6 k:1 h s h | )x2 ( vol=1 k:1/2 h s h k k s h | )x3 k:1/2 k s s s:1/4 s s s r:1 |
+
+; 41-48. D minor.
+lead: @riff,t2 |
+horns: @flight,t-10 | @dive,t-10 |
+crun: @drive,t2 |
+bowed: @sky,t2 |
+keys: r:16 | @turn,t2 | @end,t14 |
+wood: vol=0.82 @arc,t2 |
+bass: @roots,t2 |
+kit: ( k:1/2 k:1/4 k s:1/2 h k k s o | k:1/2 k s h k:1/4 k h:1/2 s k | )x3 k:1/2 k s h k k s h | k:1/2 k s h t:1/4 t t t s s k k |
+
+; 49-64. Back to C minor, then a cut into the first attack.
+lead: @hook | @low,t12 | @turn | @end,t12 | @flight | @peak |
+horns: @riff | @riff |
+crun: ( @bite | )x8 @drive |
+bowed: ( @stab | )x4 c4+g4:4 | bb3+g4:4 | ab3+f4:4 | g3+d4:4 | @sky |
+keys: @flurry | vol=0.67 @arc |
+wood: vol=0.72 ( @rain | )x8 r:16 | @shots | r:4 | g4:1/4 b4 d5 f5 g5 f5 d5 b4 g4 f4 d4 b3 r:1 |
+bass: ( @line | )x8 @roots |
+kit: ( k:1/2 h s k:1/4 k h:1/2 k s h | k:1/2 k s o k k:1/4 k s:1/2 k | )x7 k:1/2 h s k k k s h | k:1/4 k s s t t s s k:1/2 s r:1 |

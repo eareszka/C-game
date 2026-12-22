@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "landmark-armillary_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a brass armillary sphere of rings on a carved stone plinth, half buried in sand, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAHAAAAAQCAIAAABBdmxGAAAAZklEQVR4nO3QMRGAMADF0NIFA2wMOKgFdFQAJhiQgwBsVBRI4P5dxrw5U6YS6v2I+u0dWb+fUb/OT9Qv7Yr6Vu+or1GtXw6FORTmUJhDYQ6FORTmUJhDYQ6FORTmUJhDYQ6FObSwPoO/BmKvh97RAAAAAElFTkSuQmCC",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lm-armillary.png"
+  ]
+}

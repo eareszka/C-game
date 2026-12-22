@@ -1,0 +1,39 @@
+; Ruins, a new tune. Kept from the old one: the sound (soft chimes an octave
+; apart, the tread, the haze) and what made it catchy: short notes with air
+; between them, a 2-bar shape you learn at once, the same shape on each chord.
+; New: the shape itself (a turn, then an answer that climbs to a held note),
+; its rhythm, and the chords (Cm Ab Bb G, not Fm Cm G). The last pair rises.
+bpm 104.35
+bar 4
+loop 1
+echo 287 0.34 0.33
+gain 0.92
+
+voice clay  chime vol=0.61 pan=-0.08 gate=1.30 echo=0.44
+voice air   chime vol=0.24 pan=0.16 gate=0.96 echo=0.51 detune=-5
+voice wood  keys  vol=0.14 pan=-0.17 gate=0.68 echo=0.28
+voice base  chime vol=0.40 pan=0.05 gate=0.94 echo=0.22
+voice floor tri   vol=0.22 pan=0 gate=0.65 echo=0.05
+voice room  pad   vol=0.19 pan=0.14 gate=0.96 echo=0.41
+
+; The shape: a turn, then the climb.  Cm Cm | Ab Ab | Bb Bb | G G
+motif turn: r:1 eb5:1/2 r c5 r d5:1 | r:1/2 g4:1/2 c5 r eb5:2
+motif tune: @turn | r:1 c5:1/2 r ab4 r bb4:1 | r:1/2 eb4:1/2 ab4 r c5:2 | r:1 d5:1/2 r bb4 r c5:1 | r:1/2 f4:1/2 bb4 r d5:2 | r:1 b4:1/2 r d5 r f5:1 | eb5:1/2 r d5 r b4:2
+
+; The middle: longer notes, each pair ending on a leap up.  Fm Fm Cm Cm Ab Bb G G
+motif lift: c5:3/2 r:1/2 ab4:1/2 r bb4 r | c5:1/2 r f5:1 r:2 | eb5:3/2 r:1/2 c5:1/2 r d5 r | eb5:1/2 r g5:1 r:2 | f5:1 eb5:1/2 r c5:1 ab4 | bb4:1 c5:1/2 r d5:2 | d5:1/2 r eb5 r d5 r b4 r | g4:3 r:1
+
+; A long note, then the octave and the fifth.
+motif step: c2:3/2 g2:1/2 c2:1 g1:1
+motif walk: @step | @step | @step,t-4 | @step,t-4 | @step,t-2 | @step,t-2 | @step,t-5 | @step,t-5
+motif mid: @step,t5 | @step,t5 | @step | @step | @step,t-4 | @step,t-2 | @step,t-5 | g1:1 d2 g1 d2
+motif haze: eb3+g3:8 | ab3+c4:8 | bb3+d4:8 | b3+d4:8
+motif mist: f3+ab3:8 | eb3+g3:8 | ab3+c4:4 | bb3+d4:4 | b3+d4:7 r:1
+
+; 1-8 the tune, 9-16 the middle, 17-24 the tune, 25-32 the tune low and alone.
+clay: @tune | @lift | @tune | @tune,t-12 |
+air:  @tune,t12 | @lift,t12 | @tune,t12 | r:32 |
+wood: @tune | @lift | @tune | vol=0.22 @tune,t-12 |
+base: @walk,t12 | @mid,t12 | @walk,t12 | @walk,t12 |
+floor: @walk | @mid | @walk | @walk |
+room: @haze | @mist | @haze | @haze |

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1004-vp14-stand-repaint-as-classic-nes-rpg-pixel-art",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 272 characters>",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: a tall wooden stand with a small domed birdcage on top holding a blue bird",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "ca06f0da-3b5d-410b-9627-90046a6d8b7f",
+    "generation_id": "534114ee-4c85-4fa8-9cdb-94fbfa6e598d"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp14-stand.png"
+  ]
+}

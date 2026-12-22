@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0953-vp04-sacks-repaint-as-classic-nes-rpg-pixel-art",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAUCAYAAACXtf2DAAAAeUlEQVR4nGNgoDFgJELNf1pa8P/YmVuUmM/AREvD8VlAFcNxWUA1w7FZQFXD0S2guuHIFtDEcFgypSidwwAuB7LgkyQWWJmokZUPqAKYhrQFViZqtLPAChIvjEy0NJyBFkFkhWQ41S2wQjOcqhZgMxwmQJWcjKvyAgByDSP5zK9lZAAAAABJRU5ErkJggg==",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: three plump white flour sacks tied at the top, leaning together",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "03c37b0a-603d-4e5d-b983-1cfab9353d91",
+    "generation_id": "fe8263be-84d1-44c0-b380-b2370452376a"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp04-sacks.png"
+  ]
+}

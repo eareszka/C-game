@@ -1,0 +1,8 @@
+catacombs/graveyards large ground should be replaced with trail blob
+
+state overworld
+seed 1639
+player px 47211,5124 tile 1475,160
+worldgen 28
+frame 1280x960
+taken 2026-12-17 06:40:21

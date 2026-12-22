@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1059-vf02-basket-repaint-this-exact-drawing-as-nes-8",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 276 characters>",
+      "format": "png"
+    },
+    "description": "<elided 379 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "ae46034e-f0d6-4d57-b056-4cb9d66b6a46",
+    "generation_id": "c0c27a29-e481-43b8-aa26-7abcf8e51448"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vf02-basket.png"
+  ]
+}

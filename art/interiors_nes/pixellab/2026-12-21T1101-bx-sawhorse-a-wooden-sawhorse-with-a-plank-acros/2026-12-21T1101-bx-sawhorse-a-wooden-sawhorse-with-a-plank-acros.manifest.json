@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1101-bx-sawhorse-a-wooden-sawhorse-with-a-plank-acros",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 284 characters>",
+      "format": "png"
+    },
+    "description": "a wooden sawhorse with a plank across it, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "6ec5389c-81e4-46a5-968d-0500c50462e3",
+    "generation_id": "30547f87-bd87-4d19-96b1-acc967f12cb3"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bc-sawhorse-o.png"
+  ]
+}

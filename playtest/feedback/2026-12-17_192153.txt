@@ -1,0 +1,8 @@
+ground should have darker brown outline exactly like roads
+
+state overworld
+seed 2361
+player px 37464,52549 tile 1170,1642
+worldgen 29
+frame 1280x960
+taken 2026-12-17 19:21:53

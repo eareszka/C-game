@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "landmark-snake-basket_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a snake charmer's round woven basket with its lid off, a flute lying beside it, a cobra peeking out, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAHAAAAAQCAIAAABBdmxGAAAAaElEQVR4nO3QsQ1AYAAF4Z+QiGk09FoTqA0hBjCCEUxgLUsYQV5y5X31VVeV0LEOUd88b9RP1xz17XZH/XjuUd8tfdTXUa1fDoU5FOZQmENhDoU5FOZQmENhDoU5FOZQmENhDoU5tLA+f08GYnfwdA4AAAAASUVORK5CYII=",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lm-snake-basket.png"
+  ]
+}

@@ -1,0 +1,71 @@
+; Four Castle Chronicles - Victory
+; Keep the fretting hand still. The low strings mark the accents while the
+; high strings brush across them a little late. The dog calls from bar 2.
+bpm 136
+bar 4
+loop 1
+gain 0.61
+echo 221 0.30 0.29
+
+voice left   crunch  vol=0.72 pan=-0.84 echo=0.09 detune=-4
+voice right  crunch  vol=0.57 pan=0.88  echo=0.10 detune=5
+voice ring   guitar  vol=0.41 pan=0.30  echo=0.23 gate=0.64
+voice dog    pulse25 vol=0.34 pan=-0.05 echo=0.50 gate=0.84
+voice answer keys    vol=0.34 pan=-0.28 echo=0.52 gate=0.82
+voice veil   strings vol=0.19 pan=0.08  echo=0.38 gate=0.98
+voice bass   tri     vol=0.56           echo=0.04 gate=0.97
+voice kit    drums   vol=0.46           echo=0.16
+
+; Three triplets, three triplets, a long-short pair, three triplets.
+; The higher octave catches on a different upstroke in the answering bar.
+motif sweep: vol=1 gate=0.80 e3:1/3 vol=0.55 gate=0.36 e3 vol=0.77 gate=0.48 e4
+motif sweep: vol=0.87 gate=0.59 e3:1/3 vol=0.54 gate=0.33 e3 vol=0.96 gate=0.66 e3
+motif sweep: vol=1 gate=0.75 e3:2/3 vol=0.66 gate=0.41 e4:1/3
+motif sweep: vol=0.84 gate=0.55 e3:1/3 vol=0.54 gate=0.33 e3 vol=0.77 gate=0.45 e3
+motif lift: vol=1 gate=0.80 e3:1/3 vol=0.55 gate=0.36 e3 vol=0.77 gate=0.48 e3
+motif lift: vol=0.91 gate=0.76 e3:2/3 vol=0.66 gate=0.40 e4:1/3
+motif lift: vol=0.9 gate=0.61 e3:1/3 vol=0.54 gate=0.33 e3 vol=0.92 gate=0.58 e4
+motif lift: vol=0.95 gate=0.77 e3:2/3 vol=0.67 gate=0.38 e3:1/3
+
+; The opposite pick reaches the strings 1/48 beat later, about 9 ms.
+motif brush: r:1/48 vol=0.93 gate=0.68 e4:1/3 vol=0.64 gate=0.32 e4 vol=0.80 gate=0.46 e4
+motif brush: vol=0.87 gate=0.58 e4:1/3 vol=0.63 gate=0.35 e4 vol=1 gate=0.67 e4
+motif brush: vol=0.93 gate=0.73 e4:2/3 vol=0.72 gate=0.41 e4:1/3
+motif brush: vol=0.87 gate=0.54 e4:1/3 vol=0.61 gate=0.35 e4 vol=0.82 gate=0.48 e4:5/16
+motif turn: r:1/48 vol=0.93 gate=0.68 e4:1/3 vol=0.64 gate=0.32 e4 vol=0.80 gate=0.46 e4
+motif turn: vol=0.87 gate=0.73 e4:2/3 vol=0.78 gate=0.41 e4:1/3
+motif turn: vol=0.93 gate=0.63 e4:1/3 vol=0.61 gate=0.34 e4 vol=0.92 gate=0.56 e4
+motif turn: vol=0.89 gate=0.70 e4:2/3 vol=0.69 gate=0.38 e4:5/16
+
+left:  ( @sweep | @sweep | @sweep | @lift | )x2 @sweep | @lift |
+left:  @sweep,t5 | @lift,t5 | @sweep | @sweep | @sweep | @lift |
+right: ( @brush | @brush | @brush | @turn | )x2 @brush | @turn |
+right: @brush,t5 | @turn,t5 | @brush | @brush | @brush | @turn |
+
+; A clean pair of strings rings across the shorter strokes. At bar 12
+; only the major third drops, C# to C, while E keeps ringing on top.
+motif glint: g#4+b4:5/3 vol=0.70 b4:1/3 vol=0.88 g#4+b4:4/3 vol=0.63 g#4:2/3
+ring: ( @glint | )x10
+ring: a3+e4+c#5:5/3 e5:1/3 c#5+e5:2 | a3+e4+c5:5/3 e5:1/3 c5+e5:2 |
+ring: ( @glint | )x3 g#4+b4:5/3 e5:1/3 b4+e5:4/3 r:2/3 |
+
+; A quick call, a space for the keys, then the same memory at half speed.
+dog: r:4 | @home,n4,t6 | b5:3/2 r:1/2 g#5:1 e5:1 | r:4 |
+dog: r:1/2 b4:1/2 e5:3/2 r:1/2 g#5:1 | f#5:1/2 e5:3/2 r:2 |
+dog: @home,n4,t6,s2 | b5:2 r:2 | r:4 |
+dog: r:2 e5:1/2 a5:3/2 | r:1 c6:1/2 b5:1/2 a5:2 |
+dog: g#5:2 b5:1/2 r:1/2 e5:1 | r:4 | r:1 b4:1/2 e5:1/2 g#5:3/2 f#5:1/2 | e5:2 r:2 |
+
+answer: r:12 | r:1/2 g#4:1/2 b4:1 e5:3/2 b4:1/2 |
+answer: r:4 | r:2 b4:1/2 g#4:1/2 e4:1 | r:8 |
+answer: r:2 g#4:2 | b4:3/2 r:1/2 e5:1 b4:1 |
+answer: c#5:3 r:1 | c5:3 r:1 | r:4 | r:1/2 e5:1 b4:1/2 g#4:2 | r:4 | r:2 b4:2 |
+veil: e4:16 | b3+e4:16 | e4:8 | a3+e4:8 | b3+e4:16 |
+bass: ( e2:7/2 e2:1/2 | e2:4 | )x5 a2:4 | a2:4 | ( e2:7/2 e2:1/2 | e2:4 | )x2
+
+; The crash can decay across the picking. Leave air around the backbeat.
+kit: ( vol=1 k+c:1 s+o:1 k:2/3 vol=0.67 o:1/3 vol=0.88 s+o:1 | vol=0.94 k+o:1 s:2/3 vol=0.65 o:1/3 vol=0.94 k:1 s+o:1 | vol=1 k+o:1 s+o:1 k:2/3 vol=0.67 o:1/3 vol=0.88 s+o:1 | vol=0.94 k:1 s+o:1 k:2/3 vol=0.67 k:1/3 vol=0.90 s:2/3 o:1/3 | )x2
+kit: k+c:1 s+o:1 k:1 s+o:1 | k+o:1 s:1 k:2/3 o:1/3 s:1 |
+kit: k+c:1 o:1 s+o:1 o:1 | k+o:1 o:1 s:1 vol=0.60 t:2/3 o:1/3 |
+kit: k+c:1 s+o:1 k:2/3 o:1/3 s+o:1 | k+o:1 s:1 k:1 s+o:1 |
+kit: k+o:1 s+o:1 k:2/3 o:1/3 s+o:1 | k+o:1 s:1 k:1 vol=0.80 s:2/3 o:1/3 |

@@ -16,8 +16,10 @@ from interior_nes import *
 PAL = {'W': '7c0a1b', 'Z': '5d1e1f', 'm': 'bcbeca', 'R': '375a94'}
 
 # down: feet at the doorway, before it -> room 6, before its stairs
-_ME, _THEM = stairs_cols('stairs_down', STAIRS_LEFT), stairs_cols('stairs_up', STAIRS_RIGHT)   # the slots as the user drew them
-STAIRS = [stairs_trigger(6, _ME[0], _THEM[0], w=_ME[1], arrive_w=_THEM[1])]   # the slot in the side wall, as Mother 1's (the user's reference)
+# the door to the stairwell (room 11): where a front door stands in the left wall (IR.door,
+# columns 34 on), so it sits as every room's way in does
+STAIRS_DOOR = 34
+STAIRS = [wall_warp(11, STAIRS_DOOR)]
 
 
 def design():
@@ -25,8 +27,9 @@ def design():
     rug(r, 100, 114, 40, 10)
     piece(r, lambda: counter(r, 80, BACK + 8, w=40, high=13), art('h7_bench'),
           choices=['d7a175', 'b2966a', '815423', 'a4aaba'])            # top, its shade, the front's dark, the tools' iron
-    # the staircase: the user's hand-drawn stairs_down.png (Aseprite) over the coded one
-    stairs_from_sprite(r, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stairs_down.png'), STAIRS_LEFT)
+    # the way to the stairwell (room 11): a door in the side wall where the user's stairs
+    # slot was (the user's pick, 2026-12-20; the slot's drawing stays in art/interiors_nes)
+    side_door(r, STAIRS_DOOR)
     # on the back wall, behind everyone
     pb = art('h7_parcels')
     sprite_rich(r, pb, 158, 26, BACK, cut=lambda x, y: y > 20,

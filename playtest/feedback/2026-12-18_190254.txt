@@ -1,0 +1,8 @@
+if graveyard is mixed with water or any surrounding obsticle the ground/trail should only take up the grass area needed percisely instead of forming these 1x1 boxes by accident.
+
+state overworld
+seed 1603
+player px 39195,84334 tile 1224,2635
+worldgen 32
+frame 1280x960
+taken 2026-12-18 19:02:54

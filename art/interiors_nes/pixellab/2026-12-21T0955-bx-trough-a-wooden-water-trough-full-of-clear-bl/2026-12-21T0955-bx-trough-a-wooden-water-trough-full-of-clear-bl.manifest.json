@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0955-bx-trough-a-wooden-water-trough-full-of-clear-bl",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAQCAYAAAB3AH1ZAAAAh0lEQVR4nGNgGGDAiEfu/0A64P/1haU0tbh14UaGJftuMbDgsnwtWwlNLA7+1QO2HAaYBtJydAfQ3XIQYKRnnKMDUBpgpFdqj3FSw+oAFhBjSoEtTS3PmXAYpxwTwwABkO9BSYBpIC2HEXRNA8iWgwBd0wC65SBAtyjAZjlMgC5RQKDiGzgAAB0aPlbUPHOnAAAAAElFTkSuQmCC",
+      "format": "png"
+    },
+    "description": "a wooden water trough full of clear blue water, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "87573ae9-7ef5-43e0-9782-89880c1764fc",
+    "generation_id": "3108b418-eb8d-4cd1-9986-35d509c485f6"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "ba-trough-o.png"
+  ]
+}

@@ -1,0 +1,8 @@
+south entrance is messed up still should appear seemless
+
+state overworld
+seed 1603
+player px 59269,38288 tile 1852,1196
+worldgen 34
+frame 1280x960
+taken 2026-12-18 22:48:11

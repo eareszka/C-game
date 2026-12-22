@@ -1,0 +1,8 @@
+transition should be seemless
+
+state overworld
+seed 1603
+player px 46114,28247 tile 1441,882
+worldgen 31
+frame 1280x960
+taken 2026-12-18 15:55:33

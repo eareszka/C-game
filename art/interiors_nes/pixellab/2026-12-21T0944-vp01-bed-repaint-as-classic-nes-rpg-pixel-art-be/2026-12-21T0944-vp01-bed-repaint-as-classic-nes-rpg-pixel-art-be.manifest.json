@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0944-vp01-bed-repaint-as-classic-nes-rpg-pixel-art-be",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 364 characters>",
+      "format": "png"
+    },
+    "description": "<elided 271 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "19e639be-1c01-4ee6-9eb2-5a155ba6b178",
+    "generation_id": "87741bea-62d5-402e-9e4d-0dfd4da3bf63"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp01-bed.png"
+  ]
+}

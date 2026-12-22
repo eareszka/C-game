@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "run": "2026-12-20T1043-nes-8-bit-mother-game-style-simple-flat-colors-b-3",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "NES 8-bit Mother game style, simple flat colors, black outline, the great lamp of a lighthouse: a tall brass frame around a big glass lens glowing yellow, standing on a short pedestal, front view",
+    "image_size": {
+      "width": 32,
+      "height": 32
+    },
+    "outline": "single color black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "rr-great-lamp.png"
+  ]
+}

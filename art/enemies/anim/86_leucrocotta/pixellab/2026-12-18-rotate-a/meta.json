@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "2026-12-18T0052-start-80-from-eight-angles",
+  "provider": "pixellab",
+  "route": "generate-8-rotations-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 1560 characters>",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "ffc073a7-8780-45ad-b2fa-dc03d61f271b",
+    "generation_id": "6cf59cc7-33c0-4b3c-80f2-88b7308e417a"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "start-80-south-00.png",
+    "start-80-south-east-01.png",
+    "start-80-east-02.png",
+    "start-80-north-east-03.png",
+    "start-80-north-04.png",
+    "start-80-north-west-05.png",
+    "start-80-west-06.png",
+    "start-80-south-west-07.png"
+  ]
+}

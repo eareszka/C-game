@@ -1,0 +1,8 @@
+ground surrounding the pyramid should be oblique projection box
+
+state overworld
+seed 1603
+player px 83171,5640 tile 2599,176
+worldgen 31
+frame 1280x960
+taken 2026-12-18 15:54:22

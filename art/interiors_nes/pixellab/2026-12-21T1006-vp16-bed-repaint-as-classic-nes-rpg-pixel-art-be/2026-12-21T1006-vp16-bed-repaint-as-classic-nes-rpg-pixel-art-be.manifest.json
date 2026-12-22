@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1006-vp16-bed-repaint-as-classic-nes-rpg-pixel-art-be",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 380 characters>",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: a wooden bed with a lace-trimmed pink and white quilt and a white pillow",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "f29413cb-7dee-4072-86d4-19995b3b6f8c",
+    "generation_id": "c8d3510f-6f9c-432e-af6a-0d82a609597b"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp16-bed.png"
+  ]
+}

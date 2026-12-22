@@ -1,0 +1,101 @@
+; Battle 4. Hard and Severe tiers - Lounge Act instrumental. Bass pickup at 0:04.1.
+; Expose the two-bar riff once, then loop from the band's entrance.
+bpm 154
+bar 4
+loop 3
+echo 146 0.22 0.24
+gain 0.78
+
+voice bass tri     vol=0.56 gate=0.98 echo=0.02
+voice pick guitar  vol=0.61 gate=1 glide=54 pan=0.11 echo=0.12
+voice left crunch  vol=0.53 gate=0.79 pan=-0.47 echo=0.09
+voice right crunch vol=0.44 gate=0.87 pan=0.49 echo=0.11 detune=-7
+voice lead pulse25 vol=0.43 gate=0.93 pan=0.04 echo=0.43
+voice reply brass  vol=0.36 gate=0.88 pan=-0.16 echo=0.26
+voice kit drums    vol=0.81 echo=0.09
+
+; The two endings of the opening bass hook. The picked octave follows the slides.
+motif head: b1:1 d2:1/2 c#2 f#1:1 g1:1/2 f#1
+motif climb: g1:1 a1:1/4 b1 d2:1 c2:1/2 b1 a1
+motif back: g1:1 a1:1/4 bb1 c2:1 b1:1/2 a1 a1
+motif hook: @head | @climb | @head | @back
+motif slash: b2:3/4 r:1/4 b2:1/2 d3 f#2:3/4 r:1/4 g2:1/2 f#2
+motif drag: g2:1 r:1/2 d3:3/4 r:1/4 c3:1/2 b2 a2
+motif grind: @slash | @drag | @slash | g2:3/4 r:1/4 g2:1/2 c3:1 b2:1/2 a2:1
+motif wide: b2:3/2 d3:1/2 f#2:2 | g2:3/2 d3:1 c3:1/2 b2 a2 | b2:1 d3:1 f#2:3/2 r:1/2 | g2:3/2 c3:1 b2:1/2 a2:1
+motif sparks: r:2 f#4:1/2 g4 a4 b4 | d5:1 c#5:1/2 b4 a4:1 r:1
+motif answer: r:1 b4:1/2 d5 f#5:3/4 e5:1/4 d5:1/2 b4 | c5:3/2 b4:1/2 a4:1 f#4:1
+
+; Mt. Itoi: compress the D pedal and E pickup into the first two beats.
+; The Ab-Bb-A turn lands on G with the bass on the next downbeat.
+motif knock: d5:1/2 d5:1/4 r d5:1/2 d5:1/4 e5
+motif itoi: @knock ab4:3/4 bb4:1/4 a4:1 | g4:3/2 d5:1/2 r:1/2 b4:1/2 a4:1
+
+; New refrain. The bass keeps moving under the longer melody.
+motif run: e2:1/2 e2 b2:1/4 a2 g2:1/2 e2:1/2 b2 d3 b2
+motif rush: @run | @run,t-7 | @run,t-2 | g1:1/2 g1 d2 g2 a1 a1 e2 a2
+motif saw: e3:3/4 e3:1/4 r e3 b2:1/2 e3:3/4 e3:1/4 r e3 d3:1/2
+motif teeth: @saw | @saw,t-7 | @saw,t-2 | g2:3/4 g2:1/4 r g2 d3:1/2 a2:3/4 a2:1/4 r a2 e3:1/2
+motif ring: e3:3 b2:1 | b2:2 d3:3/2 r:1/2 | d3:3 a2:1 | g2:2 a2:3/2 r:1/2
+motif shout: e5:3/2 d5:1/2 b4:1 g4:1/2 a4 | b4:3/4 d5:1/4 b4:1 f#4:3/2 r:1/2 | a4:1 d5:3/4 e5:1/4 f#5:1 e5:1/2 d5 | b4:1/2 a4 g4 b4 a4:3/2 r:1/2
+motif high: g5:1 f#5:1/2 e5 d5:1 b4:1 | f#5:3/2 d5:1/2 b4:1 a4:1/2 b4 | d5:1/2 e5 f#5 a5 f#5:1 e5:1/2 d5 | g5:3/4 f#5:1/4 e5:1 c#5:1 a4:1/2 r
+motif low: r:2 e4:1/2 g4 a4 b4 | r:2 d4:1/2 f#4 a4 b4 | r:2 d4:1/2 f#4 a4 d5 | b4:1 g4:1 e4:1 r:1
+
+; Two bars alone, with a snare pickup.
+bass: @head | @climb |
+pick: @head,t12 | @climb,t12 |
+left: r:8 |
+right: r:8 |
+lead: r:8 |
+reply: r:8 |
+kit: r:4 | r:2 k:1/2 t s:1/4 s s s |
+
+; 1-8. Repeat the two-bar pulse lick over both endings of the bass riff.
+bass: @hook | @hook |
+pick: @hook,t12 | @hook,t12 |
+left: @grind | @grind |
+right: @wide | @hook,t12 |
+lead: gate=0.82 @itoi | @itoi | @itoi | @answer |
+reply: r:16 | vol=0.75 @itoi,t-12 | r:8 |
+kit: ( k+c:1/2 h s h k:1/4 k h:1/2 s o | k:1/2 h s k h k s h | k:1/4 k h:1/2 s h k h s o | k:1/2 h s h k:1/4 k t t s:1/2 o | )x2
+
+; 9-16. Open chords on the right against the muted left guitar.
+bass: @rush | @rush |
+pick: @rush,t12 | @rush,t12 |
+left: @teeth | @teeth |
+right: @ring | @ring |
+lead: @shout | @high |
+reply: @low | @shout,t-12 |
+kit: ( k+c:1/2 o s h k:1/4 k h:1/2 s o | k:1/4 k h:1/2 s h k h s:1/4 k o:1/2 | k:1/2 o s h k:1/4 k h:1/2 s o | k:1/2 k s h k:1/4 k s s t t s s | )x2
+
+; 17-20. Cut the chords short and let the bass play through the holes.
+bass: @hook |
+pick: @hook,t12 |
+left: b2:1/2 r:3/2 f#2:1/2 r:3/2 | g2:1/2 r:1 d3:1/2 r:2 | @slash | g2:1/2 r g2 c3:1/2 r b2 a2 r |
+right: r:8 | b2:1 r f#2:1 r | g2:1/2 r g2 c3:1/2 r b2 a2 r |
+lead: r:8 | gate=0.82 @itoi |
+reply: @itoi,t-12 | r:8 |
+kit: k+c:1 r s:1 r | k:1/2 h h k s:1 r | k:1/2 h k h s h k h | k:1/2 r k k t:1/4 t s s s:1/2 r |
+
+; 21-28. The hook breaks out in octaves. A descending guitar turnaround
+; from the instrumental at 0:46 leads back into the refrain.
+motif drop: a2:1 a2:1/2 a2 ab2:1 g2:1 | g2:1 d3:1/2 g2 a2:3/2 r:1/2
+motif dive: a4:2 ab4:1 g4:1 | d5:1/2 b4 g4 d4 e4:1 a4:1
+bass: @hook | @drop,t-12 | @drop,t-12 |
+pick: @hook,t12 | @drop | @drop |
+left: @grind | @drop | @drop |
+right: @hook,t12 | @drop | a2:1/2 a2 a2 a2 ab2 ab2 g2 g2 | g2:1/2 g2 d3 g2 a2:1 r:1 |
+lead: @head,t36 | @climb,t36 | gate=0.82 @itoi | gate=0.93 @dive | @dive |
+reply: @sparks,t-12 | @itoi,t-12 | r:8 | @dive,t-12 |
+kit: ( k+c:1/2 h s h k:1/4 k h:1/2 s o | k:1/2 h s k h k s o | )x2
+kit: k:1/2 h k h s h k h | k:1/2 k h k s h t t | k:1/4 k h h s:1/2 k k h s o | k:1/2 h s h t:1/4 t s s r:1 |
+
+; 29-40. Refrain at full volume, then leave the opening pickup to the bass.
+bass: @rush | @rush | @hook |
+pick: @rush,t12 | @rush,t12 | @hook,t12 |
+left: @teeth | @teeth | @grind |
+right: @ring | @teeth | @wide |
+lead: @shout | @high | gate=0.82 @itoi | @itoi |
+reply: @shout,t-12 | @low | @itoi,t-12 | @knock,t-12 r:2 | r:4 |
+kit: ( k+c:1/2 o s h k:1/4 k h:1/2 s o | k:1/4 k h:1/2 s h k h s:1/4 k o:1/2 | k:1/2 o s h k:1/4 k h:1/2 s o | k:1/2 k s h k:1/4 k s s t t s s | )x2
+kit: k+c:1/2 h s h k:1/4 k h:1/2 s o | k:1/2 h s k h k s h | k:1/4 k h:1/2 s h k h s o | k:1/2 h s k t:1/4 t s s r:1 |

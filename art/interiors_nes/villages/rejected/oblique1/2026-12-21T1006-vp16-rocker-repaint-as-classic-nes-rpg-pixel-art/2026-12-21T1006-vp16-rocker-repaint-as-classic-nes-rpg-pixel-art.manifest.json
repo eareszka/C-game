@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1006-vp16-rocker-repaint-as-classic-nes-rpg-pixel-art",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 280 characters>",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: a wooden rocking chair with a knitted shawl over its back",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "353f2efa-571b-42eb-b48d-746de133d075",
+    "generation_id": "66aa4c23-db72-4e32-b579-17cfc048aabd"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp16-rocker.png"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1110-vf12-fire-repaint-this-exact-drawing-as-nes-8-bi",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 596 characters>",
+      "format": "png"
+    },
+    "description": "<elided 427 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "9af45177-cda1-4a62-b538-5bfef6b63666",
+    "generation_id": "bd7c26b0-3acb-4b40-a484-411d80c49869"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vf12-fire.png"
+  ]
+}

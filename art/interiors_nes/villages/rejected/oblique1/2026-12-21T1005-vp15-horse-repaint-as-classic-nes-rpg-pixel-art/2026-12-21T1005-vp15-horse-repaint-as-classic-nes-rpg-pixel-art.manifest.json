@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1005-vp15-horse-repaint-as-classic-nes-rpg-pixel-art",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAYCAYAAACbU/80AAAAfklEQVR4nGNgGGDAiEfuPz3sZsFl+bEzt2hms5WJGpzNRG/L0QHTQFqO7gC6W47sgAGxHARYYKkdOWFQExDyGAsxisgFxHiKiWGAAdOoAxhGo2CAAdOoAxhGWhRYQUpHxgFxgBWa5XR1ADbL6eYAXJbTxQH4LIdJ0KX1iwsAAGLRHcZct7gDAAAAAElFTkSuQmCC",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: a wooden rocking horse painted white with a red saddle",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "3a950762-1dfe-4108-8b6c-d856b0012e58",
+    "generation_id": "0677f5b8-6a1f-43fb-a451-117e4c06346d"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp15-horse.png"
+  ]
+}

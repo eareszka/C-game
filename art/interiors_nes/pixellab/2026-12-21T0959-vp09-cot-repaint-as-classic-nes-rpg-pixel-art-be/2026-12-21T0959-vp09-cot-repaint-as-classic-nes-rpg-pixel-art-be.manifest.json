@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0959-vp09-cot-repaint-as-classic-nes-rpg-pixel-art-be",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 360 characters>",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: a plain soldier's cot with a grey wool army blanket folded neatly, side view",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "56c4f85a-5dd9-487b-9496-cdacbe06e600",
+    "generation_id": "d3facd1a-6e3d-40f9-9922-9dbc5992d859"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp09-cot.png"
+  ]
+}

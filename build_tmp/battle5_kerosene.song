@@ -1,0 +1,63 @@
+; Battle 5. Kerosene (slowed), with a square-wave opening and a guitar drop.
+; Start with the high answer from 0:08.6 so the hook lands on the first beat.
+bpm 100
+bar 4
+loop 5
+echo 150 0.17 0.17
+gain 0.81
+
+voice lead pulse50 vol=0.49 pan=-0.11 gate=0.89 echo=0.18
+voice chip pulse50 vol=0.44 pan=0.11  gate=0.81 echo=0.18
+voice root pulse50 vol=0.49 pan=0     gate=0.80 echo=0.08
+voice bass tri     vol=0.42 gate=0.94 glide=28 echo=0.02
+voice solo crunch  vol=0.70 pan=0.06 gate=0.97 echo=0.25
+voice left crunch  vol=0.54 pan=-0.44 gate=0.69 echo=0.11
+voice right crunch vol=0.48 pan=0.44 gate=0.89 echo=0.11 detune=-6
+voice kit  drums   vol=0.60 echo=0.08
+
+; The high line pushes against the syncopated bass attacks.
+motif hook: db4:1/2 gb4:1 b4:1/2 bb4 b4 bb4 ab4 | bb4:1/2 eb5:1 b4:1/2 b4 bb4:1 ab4:1/2
+motif turn: f4:1/2 d4 f4 ab4 d4:1/2 f4 bb4 ab4 | eb4:1/2 gb4:1 a4:1/2 gb4 eb4 gb4 eb4
+motif theme: @hook | @turn
+
+; Higher sustained voices in the later refrain, around 1:25.
+motif crest: ab4:1 gb4:1/2 bb4 bb4:1/2 ab4 db5:1 | bb4:1/2 eb5:1 b4:1/2 bb4:3/2 ab4:1/2
+motif fall: db5:3 eb5:1 | gb4:2 g4:1 gb4:1
+motif refrain: @crest | @fall
+motif pulse: ab2:3/4 ab2 ab2 ab2 ab2:1
+motif roots: @pulse | @pulse,t-5 | @pulse,t2 | @pulse,t3
+motif cut: ab2:1/2 ab2:1/4 ab2:1/2 ab2:1/4 ab2:1/2 r:1/2 ab2:1/2 ab2:1/4 ab2:1/2 ab2:1/4
+motif palm: @cut | @cut,t-5 | @cut,t2 | @cut,t3
+motif drive: ab2:3/2 ab2:1 eb3:3/2 | eb3:3/2 eb3:1 bb2:3/2 | bb2:3/2 bb2:1 f3:3/2 | b2:3/2 b2:1 gb3:3/2
+motif low: @pulse,t-12 | @pulse,t-5 | @pulse,t-10 | @pulse,t-9
+
+; Square waves a fourth apart. Short bursts of noise under the melody.
+lead: @theme,t12 |
+chip: @theme,t7 |
+root: @roots |
+bass: r:16 |
+solo: r:16 |
+left: r:16 |
+right: r:16 |
+kit: vol=2.30 ( h:1/4 h o:1/2 h:1/4 h o:1/2 )x7 h:1/4 h o h t t s s |
+
+; The guitar takes over at 9.6 seconds, with kicks running in sixteenths.
+lead: r:32 |
+chip: r:32 |
+root: r:32 |
+bass: @low | @low |
+solo: @theme | @refrain |
+left: @palm | @palm |
+right: @drive | @drive |
+kit: k+c:1/4 k k+s+o+h k k k k+s+o+h k ( k:1/4 k k+s+o+h k k k k+s+o+h k )x6 k:1/4 k k+s+o+h k t t s s |
+kit: ( k+c:1/4 k h k s+o+h k h k k:1/4 k h k s+o h k k )x3 k:1/4 k h k s+o+h k h k k:1/4 k s+o k t t s s |
+
+; Square-wave reprise over the dying chord, then straight back to the guitars.
+lead: @theme,t12 |
+chip: @theme,t7 |
+root: @roots |
+bass: ab1:2 r:14 |
+solo: r:16 |
+left: ab2:2 r:14 |
+right: ab2:2 r:14 |
+kit: c:1 r vol=2.30 ( h:1/4 h o:1/2 h:1/4 h o:1/2 )x6 h:1/4 h o h t t s s |

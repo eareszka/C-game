@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1002-vp12-tower-repaint-as-classic-nes-rpg-pixel-art",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 312 characters>",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: a tall tower of woven wicker baskets stacked inside each other",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "94e55499-b3b2-428c-abfe-68a883dd9212",
+    "generation_id": "54d5e9c2-655b-4680-aed6-9064194242c1"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp12-tower.png"
+  ]
+}

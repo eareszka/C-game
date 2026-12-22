@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "landmark-weather-station_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a weather station, a white slatted box on legs and a tall pole with spinning wind cups, snow on top, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 96
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAHAAAAAQCAIAAABBdmxGAAAAZ0lEQVR4nO3QMQ2AQADF0AMJsDBcGFBwAwENOGDBFJpQgwokkJ907Js7tSuhYx+ifrzeqK/PGvVznaK+nXfUb22J+j6q9cuhMIfCHApzKMyhMIfCHApzKMyhMIfCHApzKMyhMIcW1gedIgUU5aqLtwAAAABJRU5ErkJggg==",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lm-weather-station.png"
+  ]
+}

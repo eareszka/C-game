@@ -1,0 +1,8 @@
+cliff island prevents me from entering graveyard
+
+state overworld
+seed 1356
+player px 58365,85344 tile 1823,2667
+worldgen 31
+frame 1280x960
+taken 2026-12-18 16:11:36

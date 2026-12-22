@@ -43,6 +43,13 @@ bool persist_wild_has(uint32_t key);
 bool persist_wilds_write(FILE* f);
 bool persist_wilds_read(FILE* f);
 
+// A barn's chest opened, for good: keyed by the barn's door tile (tile_key of its
+// InteriorDoor). Kept among the wilds' keys with the top bit set -- a wild's key never
+// reaches it (wild_key: chunks x pack slots) -- so saves carry it without a new block.
+inline uint32_t barn_chest_key(uint32_t door_tile_key) { return 0x80000000u | door_tile_key; }
+inline void persist_barn_chest_open(uint32_t door_tile_key) { persist_wild_beaten(barn_chest_key(door_tile_key)); }
+inline bool persist_barn_chest_has(uint32_t door_tile_key) { return persist_wild_has(barn_chest_key(door_tile_key)); }
+
 // The save's block: counts, then the lists. False on a short or bad read.
 bool persist_write(FILE* f);
 bool persist_read(FILE* f);

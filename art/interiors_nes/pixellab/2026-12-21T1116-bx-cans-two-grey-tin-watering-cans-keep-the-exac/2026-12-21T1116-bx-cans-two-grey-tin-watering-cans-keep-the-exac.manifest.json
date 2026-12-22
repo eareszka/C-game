@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1116-bx-cans-two-grey-tin-watering-cans-keep-the-exac",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 276 characters>",
+      "format": "png"
+    },
+    "description": "two grey tin watering cans, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "6533e4dc-0163-4d56-a776-6a3934e2defa",
+    "generation_id": "f359f54e-8b45-4da1-b622-ccda85ca4e96"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "be-cans-o.png"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0952-vp03-bench-repaint-as-classic-nes-rpg-pixel-art",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 268 characters>",
+      "format": "png"
+    },
+    "description": "<elided 265 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "ac7b7df6-2c87-45ee-8264-5d3b8d2a9283",
+    "generation_id": "f4dbc4a5-cdac-467e-b400-3bf49fe29bd1"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp03-bench.png"
+  ]
+}

@@ -1,0 +1,17 @@
+; The leitmotifs, quoted by the songs as @name (docs/music.md). A change here
+; reaches every track that quotes it.
+
+; The road's fifth and octave, also heard a tone higher in snow.
+rise: e4:2 b4:1 e5:1
+
+; Itqiirpak. Obscured by Clouds, the lead over the A pedal.
+hand: e4:3 g4:1 a4:4
+hand_answer: g4:2 d4:3/2 eb4:1/2 | e4:4
+hand_peak: c5:5/2 b4:1/2 g4:1 | a4:4
+
+; The lost dog, and the main theme (approved 2026-12-13). home is the tune's
+; first half and its first four notes (@home,n4) are the fragment; _ask leaves
+; it open, _answer brings it home.
+home: d5:1 f5:1/2 a5:3/2 g5:1 | g5:1/2 e5:5/2 c5:1 | d5:1 f5:1/2 bb5:3/2 a5:1 | f5:1/2 c5:5/2 a4:1
+home_ask:    bb4:1 d5:1/2 g5:3/2 f5:1 | d5:3 bb4:1 | c5:1 ab4:1/2 f5:3/2 eb5:1 | f5:2 e5
+home_answer: bb4:1 d5:1/2 g5:3/2 f5:1 | e5:1 g5:1/2 bb5:3/2 a5:1 | ab5:1 f5:1/2 c5:3/2 eb5:1 | f5:3 r:1

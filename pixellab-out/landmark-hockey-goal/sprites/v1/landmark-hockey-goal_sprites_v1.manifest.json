@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "landmark-hockey-goal_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, an ice hockey goal net on a small frozen patch, a stick and a puck lying in front, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAHAAAAAQCAIAAABBdmxGAAAAaklEQVR4nO3QMRFAcABG8T8FaMCkhCpyOAkkMAoihAR2FUwGEdx398b3m9/0qhKatjfq+7mL+vG5o745r6gfjj3q22WN+jqq9cuhMIfCHApzKMyhMIfCHApzKMyhMIfCHApzKMyhMIcW1gdI0AkUt3tWQQAAAABJRU5ErkJggg==",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lm-hockey-goal.png"
+  ]
+}

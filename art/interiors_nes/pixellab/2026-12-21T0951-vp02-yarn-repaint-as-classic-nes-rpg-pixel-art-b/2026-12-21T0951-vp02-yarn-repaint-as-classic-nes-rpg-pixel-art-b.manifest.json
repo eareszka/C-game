@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0951-vp02-yarn-repaint-as-classic-nes-rpg-pixel-art-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAABQAAAAQCAYAAAAWGF8bAAAAcklEQVR4nGNgGHGAEY/cf2oa+P/6wlKSDNp7/gRDzoTDDEzUMgwGmKhpGLqBFBuGYiA1DAMBFjDJwPBfM76bgRQwpcAWp4H/SXUdNstzJhwGUYzYYplkkAM1DEQwUdMwBkoNRDeMIgOxGQYTICvP4sq2AFqKLS0HyjmCAAAAAElFTkSuQmCC",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: a wicker basket full of round balls of coloured yarn",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "809ab4da-50a5-43c5-ae8e-b312c1cc1ccd",
+    "generation_id": "f875858c-9671-446e-b9b8-cf78232dc01d"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp02-yarn.png"
+  ]
+}

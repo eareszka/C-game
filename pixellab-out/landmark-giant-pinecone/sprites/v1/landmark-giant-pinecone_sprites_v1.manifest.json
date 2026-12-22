@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "landmark-giant-pinecone_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, one enormous brown pine cone lying on the forest floor, as big as a person, flat colours, simple bold shape",
+    "image_size": {
+      "width": 64,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAHAAAAAQCAIAAABBdmxGAAAAYklEQVR4nO3QIQ6AMAAEwUJNBQYDbUIwaP7/rT6BJ5BLVu7oy4ldSuh9tmg/9iPa1zqj/Tmy/95atL+vHu3XaK1fBoUZFGZQmEFhBoUZFGZQmEFhBoUZFGZQmEFhBoUZtLA+2MoCcuV/Z98AAAAASUVORK5CYII=",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lm-giant-pinecone.png"
+  ]
+}

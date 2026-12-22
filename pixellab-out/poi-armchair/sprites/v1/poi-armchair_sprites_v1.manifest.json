@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-armchair_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, one old padded armchair with a tall back and wooden legs, front view, flat colours, simple bold shape",
+    "image_size": {
+      "width": 32,
+      "height": 64
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAHAAAAAQCAIAAABBdmxGAAAAaUlEQVR4nO3QsQ1AUAAG4UdMoFRI3gCiEjNYxQAmUJpGZSdLGEH+5Mr76quuKaFt7aN+rmPUd/cb9cM+RX29nqhfziPq26jWL4fCHApzKMyhMIfCHApzKMyhMIfCHApzKMyhMIfCHFpYH0SxBgZFAudaAAAAAElFTkSuQmCC",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "armchair.png"
+  ]
+}

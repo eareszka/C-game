@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-bandstand_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, a small round wooden gazebo bandstand, a pointed roof on thin white posts, a raised floor with two steps, three empty music stands inside, no people, flat colours, simple bold shape",
+    "image_size": {
+      "width": 160,
+      "height": 128
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAKAAAAAQCAIAAAAeZ+MPAAAAd0lEQVR4nO3RoQ2AMAAFUYqrI1AUoknZAWZAswETMCKePdgBVWb4kp97+tyFRrStvdR3ZZf6XG+pH4cs9TG+Uh/mQ+qnekl9Wk6pL+mR+laq8TsMNsdgcww2x2BzDDbHYHMMNsdgcww2x2BzDDbHYHMMNsfgxtsH5j8IqG7765YAAAAASUVORK5CYII=",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bandstand.png"
+  ]
+}

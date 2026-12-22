@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1045-vp03-bench-repaint-this-exact-drawing-as-nes-8-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 436 characters>",
+      "format": "png"
+    },
+    "description": "<elided 406 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "30417089-fcae-4234-a071-8d2d5f8a662e",
+    "generation_id": "b4693386-fb23-4d1c-897c-77038bf6fb44"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp03-bench.png"
+  ]
+}

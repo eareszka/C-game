@@ -121,7 +121,96 @@ seemlessly"). It has no cells on the sheet. The game draws it
 24 px deep across: three rows of edge, twenty of paving, one of edge --
 winding with the route and rounded at every bend, and it runs into a street's
 end with no join to see. So it keeps the ground rule without art: a flat fill,
-no speckle, no black. A wasteland trail is the same band.
+no speckle, no black. A wasteland trail is the same band. (Tried and taken
+out 2026-12-16: roads and trails redrawn at the final stage as thin dirt
+paths, 14 and 8 px with a one-pixel rim and a wobbling edge. The user
+preferred the roads as they look while the world is still being built,
+which is this band.)
+
+**A road never runs ruler-straight** (the user, 2026-12-15: a road running
+straight north and south "looks off in the game's world"). Its line, routed
+straight, is bent by a meander in `route_network`: a long wave of 32 to 50
+tiles (`MEANDER_P_MIN`, `MEANDER_P_MAX`) about five tiles to each side
+(`MEANDER_AMP`), a slower one at a third of its height so the bends come
+unevenly, and a small drift on top, at most six and a half tiles off the line
+(`MEANDER_CLAMP`). It swings out no faster than 0.7 of a tile a point
+(`TRAIL_SLOPE`) and eases to nothing at its ends and at a bridge, so it still
+meets a gate, a street's end and a deck square on. How far each point may
+swing is worked out ahead (`room`): the way out to it must be ground the
+track may take and paint, with no river or lava on it, so a bend eases off
+well before a cliff, a pond or a river instead of snapping back beside it and
+parting the stroke. Its stroke is every tile within a tile of the line, two
+across at any slant, as a trail's is (stamped two by two, a slant came out
+three thick and lumpy), but for its last few points at each end, and where
+that stroke is cut to one tile beside an obstacle the two-by-two goes down too.
+
+**A road is laid in pieces** (the user, 2026-12-16: "trails going diaglonal
+for a while look off. all countryside/roads/trails etc should look like theyre
+built from tileset peices like the reference"; the reference's paths run
+straight and at 45 degrees). Away from bridges, gates and street ends the bent
+line is only a guide: the stroke goes down two by two in steps of one of eight
+directions, keeping a direction while within 1.5 tiles of the line
+(`PIECE_TOL`), turning after at least four steps (`PIECE_MIN_RUN`) and by 45
+degrees at a time. So every stretch is a run two tiles across or a diagonal
+stair three across, and the road's band draws each with a straight edge; a
+turn is a short diagonal between two runs. Where the ground refuses a
+stretch's pieces it is laid along its line as before. Since the user's first Ctrl+S
+feedback (2026-12-16: the lumpy roads beside rivers were "bad", the clean
+45-degree ones "good" and "perfect"), a refused step turns 45 degrees round
+what refuses it, and only where nothing two by two fits does the line's own
+stroke take over, for three points; edge ends are pieces too. Only a bridge's
+own run-ups keep their laying. A barn's doors keep a strip four wide and six
+deep clear of props, a lane takes up one-tile props as it does trees, and the
+stub to the doors joins the lane in pieces.
+
+**Dead ends** (the user, 2026-12-16: the last pass of roads "that are dead ends
+and stop at pois/dungeons/etc mostly farmsteads need to follow the visual
+rules"). A lane -- to a barn, a camp, an expedition, the old desert trail -- is
+one designed shape, not a walked line: straight out of the place four tiles
+where it has a way in (south from a barn's doors), then at most one 45-degree
+leg and one straight leg to the nearest road tile it fits to, a road out ahead
+of the doors first. It lies on new ground until it meets the road. Where no
+such shape fits, the routed line is laid in pieces, with no sway. The pieces are the
+road's own drawing, made by code, in today's colours and width (the user chose
+that over new art; a PixelLab piece set was tried on 2026-12-15 and dropped:
+the pieces looked bad, trails were too thin and the shapes still wandered).
+
+**Every road comes to a door or a gate the same way** (the user's second round
+of Ctrl+S notes, 2026-12-17: roads to pyramids hooked round and ended beside
+them, lanes came out lumpy, two strokes made one wide blob). A road into a
+dungeon, a unique place or a yard is aimed at the middle of the side it is
+entered from (a pyramid's door, not its court's corner), and its last stretch
+is the lane's designed approach: straight out of the way in four tiles, then
+one 45-degree leg and one straight to where the walked road stops. A lane's
+brush never steps aside for road it is already on, so it stays one even width.
+
+**An oasis's pool has the hot spring's ring of stones** (the user, 2026-12-17),
+kept the pool's size: `art/structures/pois/oasis_ring.py` lays them on the
+drawn shore, open at the bottom for the ladder, and the water is the hot
+spring's blue with white glints. Only drawn; the pool is still pond tiles.
+
+**A walled graveyard's yard and a pyramid's court are paved as road** (the
+user, 2026-12-17: "catacombs/graveyards large ground should be replaced with
+trail blob"). The yard is the road's paving from wall to wall, square to the
+walls, and the road through the gate runs straight on into it. A pyramid's
+court is a blob of road with the road's soft edge, paved under the pyramid
+itself. Laid last of the road passes (`lay_courts`), so no road joins a court
+along its edge, but drawn as paving from the moment the site is placed
+(`court_at`), so the world never shows the old dirt while it forms.
+The yard's floor has the road's edge tone hugging the walls as they are
+drawn (three pixels under, two beside, one above; `draw_yard_rim`), and the
+road runs on into the gate at full width and stops flat against the yard, as
+it does against a bridge (2026-12-17).
+
+**A yard has one to three gates** (the user, 2026-12-17): in the middle of
+its south wall, its left side and its right side, the number rolled per yard;
+a gate whose ground will not take a road is left out (the south gap stays
+open, roadless, if none is left). Every gate has its own road on the network,
+leaving in the yard's projection as a road leaves a bridge: from the south
+gate one row straight between the posts, then six rows of the slanted band
+running back along the walls' slant and a two by two lead; from a side gate
+six tiles level, straight out (`yard_gate`). Castle
+grounds keep their own ground.
 
 **A track is in the trail tones of the ground it lies on** (the user,
 2026-10-13: "trail colors need to match the biome they belong to"). Each
@@ -142,34 +231,33 @@ so there is no straight line across it anywhere.
 | wasteland | `2b190e` `110000` |
 | snow | `c6ccda` `a4aaba` |
 
-**A trail is the road's band, thinner** (the user, 2026-11-09: "i want to
-have a smaller set of trails that connect to a road and go to specific dungeon
-types, however i also want some dungeon types to be not found by trails";
-then, of the look, "the same color as the roads" and "truly thinner than
-roads"). A trail leaves a road for a graveyard of either size, the catacombs, ruins,
-a stone circle, a pyramid or an oasis; caves and the great trees have none
-(small graveyards were added later the same day: "small graveyard yes"). It never crosses the start island, a town or a village.
-It is the road's band in the road's own tones -- no materials of its own --
-and the road's own drawing at half size (the user, 2026-11-17: "basicially
-the same drawing code/logic as roads but half the diameter"): the road's
-two-by-two brush and its masks by eight neighbours, on a grid of half-tile
-cells (`s_trail_sub`, laid from each trail's centre line `s_trail_segs`;
-`s_sub_on`, `trail_mask` in `src/tilemap.cpp`). So 12 px deep where a road is
-24, with the road's rim kept: three rows of edge above the paving, one below.
-It bends and rounds as a road does, at half the scale, its edge cut by how
-much of the stroke lies round each pixel over a wider ring than a road's
-(`TRAIL_KERNEL_R`), so its steps blend smooth (the user, 2026-11-17: "trails
-edges should be slightly less rough"). A trail and a road are drawn as two
-tracks together, bands before pavings, and over its last tile and a quarter
-to a road the trail flares out (`TRAIL_FLARE`), so it opens into the road in
-a smooth funnel (the user, 2026-11-17: "transition from roads to trails
-should be seemless"); a branch's loose end is carried on to the track it joins. Its
-run-up to a bridge (a trail tile beside a run-up or a deck) is drawn at the
-road's width, as the deck is. Earlier tries, rejected: the road's tiles
-shrunk 5 px (it swelled where the tile stroke lay three thick), and a disc
-round the line (even, but not a road's look). It winds as much as a road
-does, no more (the user, 2026-11-17: "the trails are too snakey compared to
-the roads. the roads and trails should be the same ammount"), and comes
+**Country roads: one network, one rule set** (the user, 2026-12-16: "roads
+and trails have different logic still. they should just be all under one
+catagory. country roads. and they should all follow how roads are drawn and
+formed currently"). The dungeons and unique places the trails used to reach
+are nodes of the road network itself, joined with the towns and villages by
+one spanning tree (connect_all), over road ground, bridging water and the void
+on road bridges. The lanes to barns, camps and expeditions, laid after the
+props so they go round them, keep the road's clearance and bridges and join
+the nearest road. Which places get one is unchanged in kind: caves and the
+great trees are still found by looking. Before this, history: **A trail is a road** (the user, 2026-12-16: "trails should be exactly like
+roads. no point in trails anymore", and asked, they should be roads in play
+too, enemies keeping off them). The branches still go where trails went (the
+user, 2026-11-09: "i want to have a smaller set of trails that connect to a
+road and go to specific dungeon types, however i also want some dungeon types
+to be not found by trails"): off a road to a graveyard of either size, the
+catacombs, ruins, a stone circle, a pyramid or an oasis; caves and the great
+trees have none (small graveyards were added later the same day: "small
+graveyard yes"). It never crosses the start island, a town or a village.
+They are laid as trails (`ROUTE_TRAIL`) and drawn as roads from the moment
+they are laid, and once the barn lanes, scraps and holes are done they become
+roads (`ROUTE_ROAD`). Earlier looks, all turned down: the road's band shrunk
+5 px, a disc round the line, the road's drawing at half size (12 px, then
+8 px), and on 2026-12-16 a thin dirt path, a grassy band and stepping stones.
+It winds as much as a road
+does, by the same meander, no more (the user, 2026-11-17: "the trails are too snakey compared to
+the roads. the roads and trails should be the same ammount"; 2026-12-15, both
+given gentle bends), and comes
 back onto the line by its ends so it meets the road and the door square on. Trails reach about two thirds of
 their dungeons (the user, 2026-11-09: "should be more expansive, so far they
 seem to only connect to the dungeons closest to the roads"; then "have them
@@ -454,6 +542,14 @@ People are `poi_npcs.py`, on the townsperson body.
 - They are laid before the dungeons and the props, which keep off them, and 150
   tiles from prop groups they would pass for. `make poicensus` proves each one
   is laid, whole, on its ground and reachable over eight worlds.
+
+Batch 2 (2026-12-15) is seventeen more, drawn by `poi_design2.py`, with the same rules and
+one more: **nothing like anything the world already has** (`lookalike_board.py` puts each
+draft beside its nearest kin). A piece that animates is three pieces, `<name>_f0..2`; the
+`_f0` is laid and `POI_ANIM` (`src/poi_layout.inc`) draws the frame the world's beat is on.
+Two grounds of the places' own: the shore (`PB_COAST`, land with the ocean just in front)
+and the sea off it (`PB_SEA`, where the Lone Chair's one tile of sand is laid). Trees are
+the game's own or none: a place built on a tree drawn anew did not sit with the forest.
 
 ## How to check
 

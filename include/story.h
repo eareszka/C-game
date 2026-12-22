@@ -97,8 +97,10 @@ const char* story_npc_answer(const StoryNpcPos& p, const StoryWhere& where, cons
 extern const char* const STORY_DOG_ASK;
 bool story_npc_can_ask(const StoryNpcPos& p);
 // Their answer: on the island they never knew he had a dog; past it, dogs
-// are monsters (17 Qiqirn, 36 Cu Sith) -- why would he want one?
-const char* story_npc_dog_answer(const StoryNpcPos& p);
+// are monsters (17 Qiqirn, 36 Cu Sith) -- why would he want one? With where
+// he stands (w), the book shop's owner adds the way to a settlement over the
+// water and marks it.
+const char* story_npc_dog_answer(const StoryNpcPos& p, const StoryWhere* w = nullptr);
 void story_npc_resume(const StoryNpcPos& p);
 bool story_npc_can_talk(const StoryNpcPos& p);
 // Location-aware topic shared by NPCs, including interiors identified by entrance.
@@ -169,6 +171,39 @@ void        story_hole_draw(SDL_Renderer* ren, const Camera* cam, const Tilemap*
 // "NORTH-EAST, FAR, IN THE SAND." from a tile to a boss's site; "nobody knows"
 // for a boss with no site.
 void        story_lead(const Tilemap* map, int from_tx, int from_ty, int boss, char* buf, int n);
+// "north-east, far" for a tile offset (wrapped already): the map's list.
+void        story_dir_short(int dx, int dy, char* buf, int n);
+
+// The marks on the boy's map (M): the places he has been told of. Saved whole
+// (save version 23). places: bit 0 the port town, bit 2 + v village v.
+// leads: bit i = STORY_BOSSES[i]'s site told of. An errand's marks (the great
+// tree, the asps' nest, the herder's trail, the soft sand) are read off the
+// errand's own flags and kept nowhere.
+struct StoryMarks { uint32_t places; uint16_t leads; uint16_t pad; };
+StoryMarks* story_marks_state();
+// Every mark that shows now (MapMark: tilemap.h): a lead's goes when its boss
+// falls. The names are static strings.
+struct MapMark;
+int         story_marks(const Tilemap* map, const Player* player, MapMark out[], int max);
+
+// The sailor's exchange (docs/story.md, "Finding the way"): asked after the
+// dog, he asks three things back; the right answer to each (choices[right])
+// and he marks the port town and every village on the map. A wrong one ends
+// it, to be tried again. Open once the dog is gone, until he has marked it.
+enum { STORY_SAILOR_STEPS = 3 };
+struct StorySailorStep { const char* prompt; const char* choices[3]; int right; };
+bool                   story_sailor_open(const StoryNpcPos& p);
+const StorySailorStep* story_sailor_step(int k);
+const char*            story_sailor_wrong();
+const char*            story_sailor_mark(const Tilemap* map);   // marks them; what he says doing it
+
+// Boss 30's lead: the village nearest its site, the worm's village aside,
+// whose speaker tells of it; -1 without a site or a second village.
+int         story_dajna_village(const Tilemap* map);
+// The settlement the book shop's owner points at: one of the port town
+// (-1) and the villages (its index), the same one all game in one world.
+// False with no settlement at all. tx, ty: its middle.
+bool        story_bookshop_pick(const Tilemap* map, int* village, int* tx, int* ty);
 
 // The lighthouse keeper's errand: the great bat (12 Ebigane) roosts in the
 // large tree nearest the coastal town -- that entrance's index, or -1 -- and

@@ -1,0 +1,121 @@
+; Overworld, the grand version: the tune, chords and guitar riff of overworld.song
+; at a march, each of its bars spread over two. E minor, out to E major at the top.
+;   1-2 fanfare on B (once)   3-10 the tune, horns   11-18 again, climbing
+;   19-26 the middle, soaring   27-34 camp: the old guitar riff, the dog's four notes
+;   35-38 those four notes climb   39-48 the tune at full height, then round to bar 3
+bpm 118
+bar 4
+loop 3
+echo 254 0.32 0.32
+gain 0.78
+
+voice horn  brass   vol=0.88 pan=-0.12 echo=0.45 gate=0.94
+voice lead  pulse25 vol=0.32 pan=0.14  echo=0.45 gate=0.92
+voice pick  guitar  vol=0.36 pan=-0.42 echo=0.28 gate=0.95
+voice bowed strings vol=0.44 pan=0.28  echo=0.40 gate=1
+voice choir choir   vol=0.26 pan=-0.05 echo=0.50 gate=1
+voice keys  keys    vol=0.26 pan=0.45  echo=0.50 gate=0.90
+voice bass  tri     vol=0.44 echo=0.04 gate=0.85
+voice kit   drums   vol=0.50 echo=0.14
+
+; The tune. overworld.song's call, twice as long, with a leap of a fifth to start it.
+motif tune: e4:1 b4:3/2 g4:1/2 b4:1 | d5:2 b4:1 a4:1 | c5:3 a4:1 | g4:3/2 e4:1/2 g4:1 a4:1
+motif fall: e4:1 b4:3/2 g4:1/2 b4:1 | e5:2 d5:1 c5:1 | c5:3/2 b4:1/2 a4:1 c5:1 | b4:3/2 a4:1/2 f#4:1 d#5:1
+motif high: e4:1 b4:3/2 g4:1/2 b4:1 | d5:2 e5:1/2 d5:1/2 b4:1 | c5:2 a4:1/2 c5:1/2 f5:1 | e5:3 g4:1
+motif climb: a4:1 e5:3/2 c5:1/2 e5:1 | g5:2 d5:1 b4:1 | c5:1 d5 e5 g5
+motif soar: g5:3 e5:1 | f#5:2 d5:1 a4:1 | b4:1 d5:1 g5:2 | b5:2 a5:1/2 g5:1/2 e5:1
+motif soar2: a5:3/2 g5:1/2 e5:1 c5:1 | e5:2 d5:1 c5:1 | c5:3/2 a4:1/2 c5:1 e5:1 | d#5:2 f#5:1 b4:1
+; The gallop under it: bass on E, guitar on E minor and on C major, moved by t.
+motif ride: e2:1/2 e2:1/4 e2 e2:1/2 b2 e2:1/2 e2:1/4 e2 b2:1/2 e2
+motif gmin: e3:1/2 b3:1/4 e4 g4:1/2 b3 e4:1/2 b3:1/4 e4 g4:1/2 b3
+motif gmaj: c3:1/2 g3:1/4 c4 e4:1/2 g3 c4:1/2 g3:1/4 c4 e4:1/2 g3
+; overworld.song's guitar, played at half speed by s2.
+motif road: e3:1/2 g3+b3:3/4 b3+e4:1/4 g3:1/2 d3:1/2 g3+b3:1 d4:1/2
+motif bend: f3:1/2 a3+c4:3/4 c4+e4:1/4 a3:1/2 e3:1/2 g3+c4:1 g3:1/2
+motif rest: e3:1/2 g3+b3:3/4 b3+e4:1/4 g3:1/2 c3:1/2 g3+c4:1 e4:1/2
+motif turn: a2:1/2 e3+c4:1 g3:1/2 b2:1/2 a3+d#4:1 f#3:1/2
+
+; ---- 1-2: the fanfare, B ----
+horn:  b3:3/2 b3:1/4 b3 b3+f#4:2 | b3+f#4:1 d#4+a4:1/2 f#4+b4 f#4+d#5:2 |
+lead:  r:4 | r:2 d#5:1/4 e5 f#5 g5 a5 b5 c6 d#6 |
+pick:  b2+f#3+b3:4 | b2+f#3+b3:2 b3+d#4+f#4:2 |
+bowed: f#3+b3+f#4:4 | f#3+b3+d#4:2 a3+d#4+f#4:2 |
+choir: r:4 | b3+f#4:4 |
+keys:  r:8 |
+bass:  b1:4 | b1:2 b1:1/2 b1 b1 d#2 |
+kit:   c+k:2 t:1/2 t t:1/4 t t t | k:1 t:1/2 t vol=0.6 s:1/4 s vol=0.75 s s vol=0.9 s s vol=1 s s |
+
+; ---- 3-10: Em G F C/E, Em C Am B ----
+horn:  @tune | @fall |
+lead:  r:12 | r:2 c5:1/2 d5 e5 f#5 | r:12 | r:2 b4:1/2 d#5 f#5 b5 |
+pick:  @gmin | @gmaj,t-5 | @gmaj,t5 | @gmaj | @gmin | @gmaj | @gmin,t5 | @gmaj,t-1 |
+bowed: g3+b3+e4:4 | g3+b3+d4 | a3+c4+f4 | g3+c4+e4 | g3+b3+e4 | g3+c4+e4 | a3+c4+e4 | a3+b3+d#4 |
+choir: r:32 |
+keys:  r:32 |
+bass:  @ride | @ride,t3 | @ride,t1 | @ride,t-4 | @ride | @ride,t-4 | @ride,t5 | @ride,t-5 |
+kit:   c+k:1/2 h:1/4 h s:1/2 h k:1/2 k:1/4 h s:1/2 h |
+kit:   ( k+h:1/2 h:1/4 h s+h:1/2 h k+h:1/2 k:1/4 h s+h:1/2 h | )x6
+kit:   k+h:1/2 h:1/4 h s+h:1/2 h k:1/2 s:1/4 s s t t t |
+
+; ---- 11-18: Em G F C/E, Am G/B C D ----
+horn:  @high | @climb | d4+f#5:3 d5:1/2 f#5 |
+lead:  @high,t12 | @climb | f#5:1 a5 d6 c6 |
+pick:  @gmin | @gmaj,t-5 | @gmaj,t5 | @gmaj | @gmin,t5 | @gmaj,t-5 | @gmaj | @gmaj,t2 |
+bowed: g3+b3+e4:4 | g3+b3+d4 | a3+c4+f4 | g3+c4+e4 | a3+c4+e4 | b3+d4+g4 | c4+e4+g4 | d4+f#4+a4 |
+choir: e4+b4:4 | d4+b4 | c4+a4 | c4+g4 | e4+c5 | d4+b4 | e4+c5 | f#4+d5 |
+keys:  r:32 |
+bass:  @ride | @ride,t3 | @ride,t1 | @ride,t-4 | @ride,t5 | @ride,t-5 | @ride,t-4 | @ride,t-2 |
+kit:   c+k:1/2 h:1/4 h s:1/2 h k:1/2 k:1/4 h s:1/2 h |
+kit:   ( k+h:1/2 h:1/4 h s+h:1/2 h k+h:1/2 k:1/4 h s+h:1/2 o | )x6
+kit:   k:1/2 s:1/4 s s:1/2 s k:1/4 s s s s t t t |
+
+; ---- 19-26, the middle: C D G/B Em, Am C/G F#o B. Half-time, so it opens out ----
+horn:  @soar,t-12 | @soar2,t-12 |
+lead:  vol=1.15 @soar | @soar2 |
+pick:  c3+g3+e4:2 g4:1 e4 | d3+a3+f#4:2 a4:1 f#4 | b2+g3+d4:2 g4:1 d4 | e3+b3+g4:2 b4:1 g4 |
+pick:  a2+e3+c4:2 e4:1 c4 | g2+e3+c4:2 e4:1 c4 | f#2+e3+a3:2 c4:1 e4 | b2+f#3+d#4:2 f#4:1 a4 |
+bowed: c4+e4+g4:4 | d4+f#4+a4 | d4+g4+b4 | e4+g4+b4 | e4+a4+c5 | e4+g4+c5 | e4+a4+c5 | d#4+f#4+b4 |
+choir: e4+g4:4 | f#4+a4 | g4+b4 | g4+b4 | e4+a4 | e4+g4 | c4+e4 | d#4+f#4 |
+keys:  ( c5:1/2 e5 g5 e5 )x2 | ( d5:1/2 f#5 a5 f#5 )x2 | ( b4:1/2 d5 g5 d5 )x2 | ( b4:1/2 e5 g5 e5 )x2 |
+keys:  ( a4:1/2 c5 e5 c5 )x2 | ( g4:1/2 c5 e5 c5 )x2 | ( a4:1/2 c5 e5 c5 )x2 | ( a4:1/2 b4 d#5 f#5 )x2 |
+bass:  c2:3 g2:1 | d2:3 a2:1 | b1:3 d2:1 | e2:3 b2:1 | a2:3 e2:1 | g2:3 e2:1 | f#2:3 c2:1 | b1:2 d#2:1 f#2 |
+kit:   c+k:1 h s:1 h:1/2 k | ( k+h:1 h s+h:1 h:1/2 k | )x6 k:1 h s:1/2 t t:1/4 t t t |
+
+; ---- 27-34, camp: the old riff alone; the keys find the dog's four notes ----
+horn:  r:32 |
+lead:  r:32 |
+pick:  vol=1.2 @road,s2 | @bend,s2 | @rest,s2 | @turn,s2 |
+bowed: vol=0.6 r:8 | a3+c4:4 | g3+c4 | g3+b3 | g3+c4 | a3+c4 | a3+d#4 |
+choir: r:16 | vol=0.7 e4+b4:4 | e4+g4 | c4+e4 | d#4+f#4 |
+keys:  vol=1.6 r:4 | r:2 b4:1 d5 | c5:3 a4:1 | g4:4 | @home,n4,t2 | g5:3 e5:1 | c5:2 e5:1 a4 | b4:4 |
+bass:  vol=0.8 e2:3 b2:1 | g2:4 | f2:3 c2:1 | e2:4 | e2:3 b2:1 | c2:4 | a2:3 e2:1 | b1:4 |
+kit:   r:16 | ( vol=0.5 k:1 h t:1/2 h h:1 | )x4
+
+; ---- 35-38, the climb: those four notes again and again, over a held B ----
+horn:  vol=0.7 @home,n4,t-15 | vol=0.8 c4:1 e4:1/2 g4:3/2 f#4:1 | vol=0.9 d4:1 f#4:1/2 a4:3/2 g4:1 | vol=1 f#4:1 b4:1/2 d#5 d#4+f#5:2 |
+lead:  r:12 | r:2 b4:1/4 c5 d#5 e5 f#5 g5 a5 b5 |
+pick:  ( b2+f#3:1/2 b3:1/4 b3 )x4 | ( c3+g3:1/2 c4:1/4 c4 )x4 | ( d3+a3:1/2 d4:1/4 d4 )x4 | ( b2+f#3:1/2 d#4:1/4 d#4 )x4 |
+bowed: vol=0.7 b3+d4+f#4:4 | vol=0.8 c4+e4+g4 | vol=0.9 d4+f#4+a4 | vol=1 d#4+f#4+b4 |
+choir: r:8 | f#4+a4:4 | f#4+b4 |
+keys:  r:16 |
+bass:  ( b1:1/2 b1:1/4 b1 )x16 |
+kit:   ( vol=0.6 k:1/2 t:1/4 t t:1/2 t )x2 | ( vol=0.7 k:1/2 t:1/4 t s:1/2 t )x2 | ( vol=0.8 k:1/2 s:1/4 s s:1/2 s )x2 |
+kit:   vol=0.6 ( s:1/4 )x4 vol=0.75 ( s:1/4 )x4 vol=0.9 ( s:1/4 )x4 vol=1 s+t:1/4 s+t s+t s+t |
+
+; ---- 39-48, the height: Em G F C/E Am G/B, then C D E, and B to go round ----
+horn:  vol=1.1 @high | @climb | d5+f#5:2 f#5+a5:1 d5+f#5 | b4+e5+g#5:3 e5:1 | d#5+f#5:1 b4+d#5 f#4+b4:2 |
+lead:  vol=1.1 @high,t12 | @climb | f#5:2 a5:1 f#5 | g#5:1 b5 e6 b5 | f#5:1/2 a5 b5 a5 f#5 d#5 c5 b4 |
+pick:  @gmin | @gmaj,t-5 | @gmaj,t5 | @gmaj | @gmin,t5 | @gmaj,t-5 | @gmaj | @gmaj,t2 | @gmaj,t4 | @gmaj,t-1 |
+bowed: vol=1.1 ( e4:1/4 g4 b4 g4 )x4 | ( d4:1/4 g4 b4 g4 )x4 | ( f4:1/4 a4 c5 a4 )x4 | ( e4:1/4 g4 c5 g4 )x4 |
+bowed: vol=1.1 ( e4:1/4 a4 c5 a4 )x4 | ( d4:1/4 g4 b4 g4 )x4 | ( e4:1/4 g4 c5 g4 )x4 | ( f#4:1/4 a4 d5 a4 )x4 |
+bowed: vol=1.1 g#3+e4+g#4+b4:4 | a3+d#4+f#4+b4:4 |
+choir: vol=0.8 g4+b4+e5:4 | g4+b4+d5 | f4+a4+c5 | e4+g4+c5 | e4+a4+c5 | d4+g4+b4 | e4+g4+c5 | f#4+a4+d5 | g#4+b4+e5 | f#4+b4+d#5 |
+keys:  r:32 | ( e5:1/4 g#5 b5 g#5 )x4 | r:4 |
+bass:  @ride | @ride,t3 | @ride,t1 | @ride,t-4 | @ride,t5 | @ride,t-5 | @ride,t-4 | @ride,t-2 | @ride | @ride,t-5 |
+kit:   c+k:1/2 h:1/4 h s:1/2 h k:1/2 k:1/4 h s:1/2 o |
+kit:   ( k+h:1/2 h:1/4 h s+h:1/2 h k+h:1/2 k:1/4 h s+h:1/2 o | )x3
+kit:   c+k:1/2 h:1/4 h s:1/2 h k:1/2 k:1/4 h s:1/2 o |
+kit:   ( k+h:1/2 h:1/4 h s+h:1/2 h k+h:1/2 k:1/4 h s+h:1/2 o | )x2
+kit:   k:1/2 s:1/4 s s:1/2 s k:1/2 s:1/4 s s t t t |
+kit:   c+k:1/2 h:1/4 h s:1/2 h k:1/2 k:1/4 h s:1/2 o |
+kit:   k:1/2 t:1/4 t s:1/2 t k:1/2 s:1/4 s s s t t |

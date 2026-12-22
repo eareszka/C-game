@@ -4,15 +4,15 @@
     python tools/draw_views.py <design.json> art/structures/entrances/oasis_water
 
 One 16x16 cell that repeats across every tile of an oasis's pool (COVER_OASIS
-in src/tilemap.cpp). Flatter than the ponds' and rivers' foamy water: one deep
-teal-blue from the palette, apart from the sky blue the world's other water
-is, with two short pale ripples, kept off the cell's edges so the repeat shows
-no seam.
+in src/tilemap.cpp). Flatter than the ponds' and rivers' foamy water, with two
+short ripples kept off the cell's edges so the repeat shows no seam. Since
+2026-12-17 the hot spring's blue and white glints, under the ring of stones
+round the pool (pois/oasis_ring.py).
 """
 import json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
 
-PAL = {'w': '3e91cc', 'r': '84a7e9'}
+PAL = {'w': '5c94fc', 'r': 'fcfcfc'}   # the hot spring's water (pois/poi_design.py), 2026-12-17
 CELL = [
     "wwwwwwwwwwwwwwww",
     "wwwwwwwwwwwwwwww",

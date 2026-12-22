@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1101-bx-firewood-a-stack-of-split-firewood-logs-round",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 384 characters>",
+      "format": "png"
+    },
+    "description": "a stack of split firewood logs, round log ends on the front, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "0360ffbe-f910-44a0-9c7c-9f1d0c7653a8",
+    "generation_id": "aa9f1914-23b6-4e98-873b-0ae163f2f87d"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bc-firewood-o.png"
+  ]
+}

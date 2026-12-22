@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0953-vp04-table-repaint-as-classic-nes-rpg-pixel-art",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 292 characters>",
+      "format": "png"
+    },
+    "description": "<elided 274 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "54018efc-c55b-420d-b5ba-adc8d08268ee",
+    "generation_id": "f86bef4d-091c-4cb5-96ab-8c8e94a0e2a9"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp04-table.png"
+  ]
+}

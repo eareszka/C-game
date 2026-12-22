@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1044-bx-bin-a-wooden-plank-grain-bin-open-at-the-top",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 332 characters>",
+      "format": "png"
+    },
+    "description": "a wooden plank grain bin, open at the top, full of golden grain, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "043b9995-5214-4bda-b712-39f7d2299dc9",
+    "generation_id": "7ee474be-856d-4663-af6d-953cf7ed9af5"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bg-bin-o.png"
+  ]
+}

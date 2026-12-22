@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "run": "poi-rope-swing_sprites_v1",
+  "provider": "pixellab",
+  "route": "create-image-pixflux",
+  "arguments": {
+    "description": "pixel art, NES style, one leafy oak tree with a long low branch, a plank rope swing hanging from the branch, swung out to one side, flat colours, simple bold shape",
+    "image_size": {
+      "width": 96,
+      "height": 128
+    },
+    "outline": "single color black outline",
+    "shading": "flat shading",
+    "detail": "low detail",
+    "view": "low top-down",
+    "no_background": true,
+    "color_image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAKAAAAAQCAIAAAAeZ+MPAAAAdUlEQVR4nO3RsQ2AMBAEQYNlySIjAVtC7oKEJqEzMuqgAALXcCGnnfj+kx2CKJ2HdrBr83Z90n66H2lf50Xax/hK+7Vq/0vO0r5tRdqP0hq/Q2BzBDZHYHMENkdgcwQ2R2BzBDZHYHMENkdgcwQ2R2BzBA7eOhtvBnKwkEdPAAAAAElFTkSuQmCC",
+      "format": "png"
+    }
+  },
+  "links": {},
+  "seed": null,
+  "ids": {},
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "rope-swing.png"
+  ]
+}

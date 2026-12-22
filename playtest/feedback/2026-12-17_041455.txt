@@ -1,0 +1,8 @@
+too wide/not correct
+
+state overworld
+seed 1755
+player px 52711,48688 tile 1647,1521
+worldgen 27
+frame 1280x960
+taken 2026-12-17 04:14:55

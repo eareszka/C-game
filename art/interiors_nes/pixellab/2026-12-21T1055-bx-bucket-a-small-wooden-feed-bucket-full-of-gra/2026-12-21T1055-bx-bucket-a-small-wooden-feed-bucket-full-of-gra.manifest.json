@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1055-bx-bucket-a-small-wooden-feed-bucket-full-of-gra",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 264 characters>",
+      "format": "png"
+    },
+    "description": "a small wooden feed bucket full of grain, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "74b7853f-acf9-4369-aec2-eb35a47f084b",
+    "generation_id": "bab46cda-9263-4ad9-ab96-b823c031e4ca"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bh-bucket-o.png"
+  ]
+}

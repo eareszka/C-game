@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0954-vp05-bed-repaint-as-classic-nes-rpg-pixel-art-be",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 364 characters>",
+      "format": "png"
+    },
+    "description": "<elided 262 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "2d24d1a9-62f4-499f-b4db-8f92246a2476",
+    "generation_id": "e4984c27-3a20-46b3-8e42-b6f891c248d5"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp05-bed.png"
+  ]
+}

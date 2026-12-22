@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1108-vf09-shelves-repaint-this-exact-drawing-as-nes-8",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 436 characters>",
+      "format": "png"
+    },
+    "description": "<elided 402 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "0cf27953-26d0-4fe3-bcee-b6924c6e459a",
+    "generation_id": "a687f459-294a-45b8-a287-d20e727a8ada"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vf09-shelves.png"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-18T0054-east-96-the-beast-gallops-to-the-right-at-full-s",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 2032 characters>",
+      "format": "png"
+    },
+    "action": "the beast gallops to the right at full speed: front legs reach forward as hind legs push off, then all four gather under the body, and it returns to the reaching pose",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "a7e6d3c9-df14-43ad-8d31-83aa976c06ec",
+    "generation_id": "fd64bd97-c0f8-4c59-9cab-744d3510ec8d"
+  },
+  "cost": {
+    "generations": 2.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "gallop-east-a-00.png",
+    "gallop-east-a-01.png",
+    "gallop-east-a-02.png",
+    "gallop-east-a-03.png",
+    "gallop-east-a-04.png",
+    "gallop-east-a-05.png",
+    "gallop-east-a-06.png",
+    "gallop-east-a-07.png",
+    "gallop-east-a-08.png"
+  ]
+}

@@ -1,0 +1,8 @@
+oasis "pool" should use hot spring rock poi sprite 
+
+state overworld
+seed 1755
+player px 47852,11329 tile 1495,354
+worldgen 27
+frame 1280x960
+taken 2026-12-17 04:16:32

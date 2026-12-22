@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0955-vp05-rack-repaint-as-classic-nes-rpg-pixel-art-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 328 characters>",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: a wooden drying rack with rows of long white candles hanging by their wicks",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "c26fc003-b7ea-4d9f-8150-49c59d3f1350",
+    "generation_id": "f25b51f2-e774-4494-b3ed-aa4f431a7d70"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp05-rack.png"
+  ]
+}

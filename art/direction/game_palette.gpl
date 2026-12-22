@@ -109,3 +109,5 @@ Columns: 8
 252 228 160	#fce4a0
 220 240 255	#dcf0ff
 252 252 252	#fcfcfc
+# The Blank (the user, 2026-12-20): the missing-texture magenta, drawn nowhere else
+248 0 248	#f800f8

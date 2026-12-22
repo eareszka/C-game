@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1107-vf08-vat-repaint-this-exact-drawing-as-nes-8-bit",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 404 characters>",
+      "format": "png"
+    },
+    "description": "<elided 416 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "6a55c75a-c6ff-4715-b477-73976651d55f",
+    "generation_id": "36409d61-14e2-4f1f-a21b-78ba700e1569"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vf08-vat.png"
+  ]
+}

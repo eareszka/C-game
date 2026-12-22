@@ -51,6 +51,8 @@ def trees():
 
 
 def chess():
+    # The game lays the oblique board now (chess_oblique.py, 2026-12-15), which stands these
+    # pieces on it from their _feet images; the squares are no longer laid.
     for name, c in (('square_light', LIGHT), ('square_dark', DARK)):
         save(Image.new('RGBA', (16, 16), c), name)
     # the dark side: two tones of wood and black, so a square still fits the cell's four colours

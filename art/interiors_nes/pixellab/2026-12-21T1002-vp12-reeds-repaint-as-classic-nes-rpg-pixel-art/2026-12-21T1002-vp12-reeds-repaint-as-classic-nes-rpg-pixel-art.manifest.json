@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1002-vp12-reeds-repaint-as-classic-nes-rpg-pixel-art",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 260 characters>",
+      "format": "png"
+    },
+    "description": "Repaint as classic NES RPG pixel art between Mother 1 and EarthBound, flat colours, thin black outlines, few colours, no gradients, keep the same oblique view, shape and size: upright bundles of dried reeds and willow sticks tied with twine",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "abcb11a0-6c73-4917-b4dc-5b7f59b71348",
+    "generation_id": "56774994-89e9-43e9-8c0f-5f81888f6c1a"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp12-reeds.png"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T0958-vp09-armour-repaint-as-classic-nes-rpg-pixel-art",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 264 characters>",
+      "format": "png"
+    },
+    "description": "<elided 267 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "5ddca9db-9e43-4bf5-9797-cdef9b652d4d",
+    "generation_id": "30f6f200-6809-476c-9e36-3dbe6eb2c7b9"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp09-armour.png"
+  ]
+}

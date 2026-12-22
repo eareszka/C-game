@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1059-vf01-frames-repaint-this-exact-drawing-as-nes-8",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 684 characters>",
+      "format": "png"
+    },
+    "description": "<elided 407 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "c9d40c99-37c2-4ad4-ad9f-c75cd70ca0ca",
+    "generation_id": "6e9a856f-aaf4-40b1-b431-db320ae61ec5"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vf01-frames.png"
+  ]
+}

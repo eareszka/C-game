@@ -1,0 +1,67 @@
+; Battle 5. KXRVD lead and bass with a chip intro and overdriven guitar drop.
+bpm 130
+bar 2
+loop 10
+echo 115 0.13 0.12
+gain 0.78
+
+voice lead  pulse50 vol=0.41 pan=-0.10 gate=0.94 echo=0.14 detune=47
+voice chip  pulse25 vol=0.26 pan=0.20  gate=0.82 echo=0.12 detune=45
+voice chipbass pulse50 vol=0.31 gate=0.76 echo=0.01
+voice bass  tri     vol=0.56 gate=1 glide=78 echo=0.01
+voice solo  crunch  vol=0.48 pan=0.06 gate=0.93 echo=0.16 detune=47
+voice left  crunch  vol=0.44 pan=-0.54 gate=0.71 echo=0.04
+voice right crunch  vol=0.39 pan=0.54 gate=0.81 echo=0.04 detune=-7
+voice kit   drums   vol=0.78 echo=0.06
+
+; Sixteenth positions in the 72-step phrase, starting at zero.
+; 0, 10, 12, 13, 14. The first answer jumps up nine semitones and back.
+motif a: c5:2 | r:1/2 g4 e5:1/4 b4 g4:1/2
+; 16, 26, 28, 29, 30. Cut the sustained Eb off one sixteenth early.
+motif b: eb5:7/4 r:1/4 | r:1/2 f5 g5:1/4 f5 eb5:1/2
+; 32, 42, 44, 45, 46. The second answer ends on Bb.
+motif c: c5:2 | r:1/2 g4 e5:1/4 g4 bb4:1/2
+; 48, 52, 54, 56, 58, 60, 62. Three separated chromatic hits.
+motif d: g4:1 g4:1/2 g4 | g5:1/4 r gb5 r f5 r eb5:1/2
+; 64, 65, 66, 67, 69, 70. Leave step 68 empty.
+motif e: gb4:1/4 g4 eb5 f5 r f5 eb5:1/2
+motif line: @a | @b | @c | @d | @e
+
+; The sub sits below the pitched kick. The last F rings into the quiet pass.
+motif sub: bb1:2 | bb1:1 c2:1/4 eb2 f2:1/2 | db2:2 | db2:3/4 d2:1/4 eb2:1 | bb1:2 | bb1:3/2 a1:1/4 ab1 | f1:1 f1 | bb1:3/2 ab1:1/2 | bb1:1/2 ab1:3/4 f1:3/4
+motif drive: bb2:2 | bb2:1 c3:1/4 eb3 f3:1/2 | db3:2 | db3:3/4 d3:1/4 eb3:1 | bb2:2 | bb2:3/2 a2:1/4 ab2 | f2:1 f2 | bb2:3/2 ab2:1/2 | bb2:1/2 ab2:3/4 f2:3/4
+
+; Re-pick the bass notes under the sustained lead.
+motif chop: bb2:1/2 bb2:1/4 bb2 r bb2 bb2:1/2
+motif palm: @chop | bb2:1/2 bb2 c3:1/4 eb3 f3:1/2 | @chop,t3 | db3:3/4 d3:1/4 eb3:1/2 eb3 | @chop | bb2:1/2 bb2 bb2 a2:1/4 ab2 | @chop,t-5 | bb2:1/2 bb2 bb2 ab2 | bb2:1/2 ab2:3/4 f2:3/4
+
+; Three square waves and short noise hits for the pickup.
+lead: vol=0.74 @a | @b | @c | @d | @e |
+chip: vol=0.62 @line,t-12 |
+chipbass: @sub |
+bass: r:18 |
+solo: r:18 |
+left: r:18 |
+right: r:18 |
+kit: vol=0.48 ( h:1/2 h s h | )x8 vol=0.72 t:1/4 t t t s s r:1/2 |
+
+; The solo guitar takes the hook under the square lead.
+lead: vol=0.77 @line | vol=0.96 @line |
+chip: r:18 | vol=0.60 @line,t-12 |
+chipbass: r:36 |
+bass: @sub | @sub |
+solo: @line,t-12 | @line,t-12 |
+left: @palm | @palm |
+right: @drive | @drive |
+kit: k+c:1/2 h k+s h | ( k:1/2 h k+s o | k:1/4 k h:1/2 k+s h | )x3 k:1/2 h k+s o | k:1/4 k t t s s t t |
+kit: ( k+c:1/2 h k+s o | k:1/4 k h:1/2 k+s h | k:1/2 h k+s:1/4 k o:1/2 | k:1/4 k h:1/2 k+s h | )x2 t:1/4 t t t s s s s |
+
+; The square voices come back into focus as the low F dies away.
+lead: @line |
+chip: @line,t-12 |
+chipbass: r:8 | bb1:2 | bb1:3/2 a1:1/4 ab1 | f1:1 f1 | bb1:3/2 ab1:1/2 | bb1:1/2 ab1:3/4 f1:3/4 |
+bass: f1:2 | vol=0.68 f1:2 | r:14 |
+solo: r:18 |
+left: f2:2 | r:16 |
+right: f2:2 | r:16 |
+kit: k+c:1 r | vol=0.48 ( h:1/2 h s h | )x6 vol=0.65 k:1/2 h s h | t:1/4 t t t s s r:1/2 |

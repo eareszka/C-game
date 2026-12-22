@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1101-vf03-bear-repaint-this-exact-drawing-as-nes-8-bi",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 488 characters>",
+      "format": "png"
+    },
+    "description": "<elided 392 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "825592ac-56d3-40d6-ba3d-437c1e3406eb",
+    "generation_id": "2a3075fc-96dc-4bc0-ab87-7e514bc0cd76"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vf03-bear.png"
+  ]
+}

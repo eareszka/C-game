@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1146-vd06-hen-repaint-this-exact-drawing-as-nes-8-bit",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAgklEQVR4nO1S2wnAIAzUEjpFB+0IDuoUErAoxF5tYl+/PQgoyeXycu7HZ/iH8bnnTp1TTCUzs52ZmUcJmi/FcIib5EFELsWgVVOVDfVcW0CnBGuk8p+XFYX28rsWUP1k2Ao5wGhIFvzVdDWUeQkf1/hGvG7BQ8a76u0A8RKtA1KVBRtIbWlvvrDbygAAAABJRU5ErkJggg==",
+      "format": "png"
+    },
+    "description": "<elided 444 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "50cacd6c-2ad9-4fc1-b97a-ee4edc80b34d",
+    "generation_id": "4a5da70a-c851-4306-8a6e-139bf61d7e8a"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vd06-hen.png"
+  ]
+}

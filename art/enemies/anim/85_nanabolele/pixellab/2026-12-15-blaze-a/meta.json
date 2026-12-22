@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-15T0553-start-80-a-hulking-green-reptile-ogre-with-branc-2",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 2156 characters>",
+      "format": "png"
+    },
+    "action": "<elided 266 characters>",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "b3accc8c-f3fa-4036-8353-70053bc6aa85",
+    "generation_id": "58655d0d-0cc4-4564-8d95-fe4a7e0477b7"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "blaze-a-00.png",
+    "blaze-a-01.png",
+    "blaze-a-02.png",
+    "blaze-a-03.png",
+    "blaze-a-04.png",
+    "blaze-a-05.png",
+    "blaze-a-06.png",
+    "blaze-a-07.png",
+    "blaze-a-08.png"
+  ]
+}

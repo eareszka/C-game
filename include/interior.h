@@ -46,7 +46,11 @@ bool interior_feet_fit(const InteriorMap* im, float x, float y);
 bool interior_at_exit(const InteriorMap* im, float feet_x, float feet_y);
 // Stairs to another floor of the house: the room they reach when feet centred
 // at (feet_x, feet_y) are on them, with where the feet arrive there; -1 if none.
-int interior_stairs(const InteriorMap* im, float feet_x, float feet_y, float* arrive_x, float* arrive_y);
+int interior_stairs(const InteriorMap* im, float feet_x, float feet_y, float* arrive_x, float* arrive_y,
+                    int* face = nullptr);   // face: the way into the room arrived in (FACE_*)
+// Room `room`'s stairs number i: the room they reach and where the feet arrive there.
+// False past its last. For starting a test run inside a room (main.cpp --room).
+bool interior_stairs_info(int room, int i, int* to, float* arrive_x, float* arrive_y);
 void interior_player_init(InteriorPlayer* ip, Player* player, const InteriorMap* im);
 void interior_player_update(InteriorPlayer* ip, Player* player, const Input* in,
                             float dt, const InteriorMap* im);
@@ -55,6 +59,11 @@ void interior_player_update(InteriorPlayer* ip, Player* player, const Input* in,
 void interior_draw(const InteriorMap* im, SDL_Renderer* ren, SDL_Texture* atlas_tex);
 // After the player, as tilemap_draw_over_player: what in a drawn room stands in
 // front of them -- the box their sprite covers, feet meeting the floor at feet_y.
+// A room's chest (a barn's, room_N_chest.txt): the point its prompt is asked from, screen
+// pixels; false if the room has none.
+bool interior_chest(const InteriorMap* im, float* px, float* py);
+// Whether to draw the room's chest open (the game keeps that per barn: persist_barn_chest_*).
+void interior_set_chest_open(bool open);
 void interior_draw_over_player(const InteriorMap* im, SDL_Renderer* ren,
                                float x, float y, float w, float h, float feet_y);
 

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1044-bx-bales-tall-golden-hay-bales-stacked-in-three",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 456 characters>",
+      "format": "png"
+    },
+    "description": "golden hay bales stacked in three steps, tied with string, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "f0023987-5159-4a21-8694-e248a2c73c3f",
+    "generation_id": "9cd820a2-02ae-4cc9-bf1a-a53291b15e32"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bg-bales-tall-o.png"
+  ]
+}

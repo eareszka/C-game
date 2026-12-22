@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1108-vf10-bunks-repaint-this-exact-drawing-as-nes-8-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 684 characters>",
+      "format": "png"
+    },
+    "description": "<elided 415 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "e42b0747-e552-4960-9cbe-2646731cc45e",
+    "generation_id": "fdd49a2c-8d17-4074-9e7f-51b6aa9b284b"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vf10-bunks.png"
+  ]
+}

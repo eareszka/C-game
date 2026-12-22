@@ -1,5 +1,9 @@
 #include "platform.h"
 #include <stdio.h>
+#include <stdlib.h>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 bool platform_init(Platform* p, const char* title, int width, int height) {
     p->window = NULL;
@@ -52,4 +56,14 @@ void platform_shutdown(Platform* p) {
     p->renderer = NULL;
     p->window = NULL;
     SDL_Quit();
+}
+
+void platform_exit_now() {
+    fflush(NULL);
+#ifdef _WIN32
+    // Not exit(): that kills the other threads first and then runs the DLLs'
+    // own cleanup, which can hang on a lock one of them was holding.
+    TerminateProcess(GetCurrentProcess(), 0);
+#endif
+    _Exit(0);
 }

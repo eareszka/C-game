@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1105-vf06-pots-repaint-this-exact-drawing-as-nes-8-bi",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 308 characters>",
+      "format": "png"
+    },
+    "description": "<elided 397 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "0bea8ff5-6daf-47c0-b1f5-3078986f0297",
+    "generation_id": "f39776a5-649e-4874-ad64-873e42e3ca44"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vf06-pots.png"
+  ]
+}

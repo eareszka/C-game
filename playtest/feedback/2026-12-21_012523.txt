@@ -1,0 +1,8 @@
+road going into bridge should be the country side 45 degree angle instead of sharp. also bridge/trail is missing peices at transition part
+
+state overworld
+seed 1159
+player px 43876,40212 tile 1371,1256
+worldgen 36
+frame 1280x960
+taken 2026-12-21 01:25:23

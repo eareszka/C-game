@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1135-bx-scale-an-old-farm-platform-scale-a-wooden-pla",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 368 characters>",
+      "format": "png"
+    },
+    "description": "an old farm platform scale: a wooden platform with an iron frame and a tall iron post, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "935a44c6-f625-469c-987f-5721106b4c7a",
+    "generation_id": "81d0d076-b97e-45ba-a354-58b7754e81fe"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bd-scale-o.png"
+  ]
+}

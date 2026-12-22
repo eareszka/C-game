@@ -1,0 +1,8 @@
+trail and ground should connect using same logic as bridge connecting
+
+state overworld
+seed 2361
+player px 39772,73115 tile 1242,2284
+worldgen 29
+frame 1280x960
+taken 2026-12-17 19:20:42

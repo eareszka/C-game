@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1054-bx-stone-stall-a-low-grey-stone-stable-stall-wit",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 456 characters>",
+      "format": "png"
+    },
+    "description": "a low grey stone stable stall with a dark open doorway, empty, no animal, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "d019709f-495d-4c01-a861-32c6e48adf85",
+    "generation_id": "259a98a2-e5cf-4f2c-b5f6-8c5cd15336c9"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bh-stall-o.png"
+  ]
+}

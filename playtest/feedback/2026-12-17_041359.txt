@@ -1,0 +1,8 @@
+wobbly problem/not correct road format
+
+state overworld
+seed 1755
+player px 49583,2807 tile 1549,87
+worldgen 27
+frame 1280x960
+taken 2026-12-17 04:13:59

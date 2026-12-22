@@ -1,0 +1,8 @@
+(no note)
+
+state battle
+seed 929
+player px 47939,50278 tile 1498,1571
+worldgen 36
+frame 1280x960
+taken 2026-12-21 01:36:47

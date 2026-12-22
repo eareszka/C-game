@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1050-vp15-horse-repaint-this-exact-drawing-as-nes-8-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 420 characters>",
+      "format": "png"
+    },
+    "description": "<elided 367 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "c6593e01-e3a7-477c-b31e-79d8b4e543f9",
+    "generation_id": "486e3ede-7f2f-4600-bca3-31ba577cc6df"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vp15-horse.png"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1055-bx-rack-a-wooden-standing-rack-holding-threshing",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 312 characters>",
+      "format": "png"
+    },
+    "description": "a wooden standing rack holding threshing flails and rakes, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "177da1ef-c6c7-45d0-8f99-db19ee3dc0fe",
+    "generation_id": "c2a37899-786e-4a67-8bd8-73e0e11de896"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bh-rack-o.png"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "run": "2026-12-15T0446-start-80-a-tall-violet-beast-with-a-pale-bowl-on",
+  "provider": "pixellab",
+  "route": "animate-with-text-v3",
+  "arguments": {
+    "first_frame": {
+      "type": "base64",
+      "base64": "<elided 1560 characters>",
+      "format": "png"
+    },
+    "action": "<elided 295 characters>",
+    "frame_count": 8,
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "e431f0d3-5bb4-4338-b184-b25168459fbe",
+    "generation_id": "b7393148-920a-4036-ab55-e28707d0de67"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "roar-a-00.png",
+    "roar-a-01.png",
+    "roar-a-02.png",
+    "roar-a-03.png",
+    "roar-a-04.png",
+    "roar-a-05.png",
+    "roar-a-06.png",
+    "roar-a-07.png",
+    "roar-a-08.png"
+  ]
+}

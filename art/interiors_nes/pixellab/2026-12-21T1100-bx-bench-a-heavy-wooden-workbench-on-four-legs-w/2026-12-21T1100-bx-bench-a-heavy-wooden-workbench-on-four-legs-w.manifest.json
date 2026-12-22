@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1100-bx-bench-a-heavy-wooden-workbench-on-four-legs-w",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 372 characters>",
+      "format": "png"
+    },
+    "description": "a heavy wooden workbench on four legs with a few hand tools lying on its top, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "134f750e-6f66-4242-9366-ded260cec7d3",
+    "generation_id": "f92a1e5c-67b4-4c55-a4f5-dbf4cfa42b8b"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bc-bench-o.png"
+  ]
+}

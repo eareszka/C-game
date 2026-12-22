@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1116-bx-shelves-wooden-potting-shelves-holding-small",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 320 characters>",
+      "format": "png"
+    },
+    "description": "wooden potting shelves holding small terracotta clay flower pots, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "1c5da4bc-c98b-426f-ba07-09d95c612385",
+    "generation_id": "0b6f499f-707b-4cda-a6e5-28fdfd70c0b0"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "be-shelves-o.png"
+  ]
+}

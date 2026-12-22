@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1135-bx-churn-a-wooden-butter-churn-with-dark-iron-ho",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 316 characters>",
+      "format": "png"
+    },
+    "description": "a wooden butter churn with dark iron hoops and a wooden plunger in its lid, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "d1851f14-ab96-485c-bb15-e2e7eef7ec95",
+    "generation_id": "f80240cd-100c-4749-8148-c9e667de7ce0"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bb-churn-o.png"
+  ]
+}

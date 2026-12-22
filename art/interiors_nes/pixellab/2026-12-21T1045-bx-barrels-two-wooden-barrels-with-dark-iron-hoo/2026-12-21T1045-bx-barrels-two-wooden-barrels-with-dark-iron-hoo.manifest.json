@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1045-bx-barrels-two-wooden-barrels-with-dark-iron-hoo",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 356 characters>",
+      "format": "png"
+    },
+    "description": "two wooden barrels with dark iron hoops, keep the exact same shape, outline and 45 degree oblique top and right side, NES 8-bit Mother game style, simple flat colors, black outline",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "66bb0d0d-3a65-4831-8b52-b60b599bbf34",
+    "generation_id": "c946d968-7da8-41c4-983b-c6bcd26d0359"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bg-barrels-o.png"
+  ]
+}

@@ -1,0 +1,8 @@
+bottom entrances should be exactly like diagonal country roads instead of this thinner perfect outline road
+
+state overworld
+seed 1603
+player px 59245,38308 tile 1851,1197
+worldgen 31
+frame 1280x960
+taken 2026-12-18 15:57:21

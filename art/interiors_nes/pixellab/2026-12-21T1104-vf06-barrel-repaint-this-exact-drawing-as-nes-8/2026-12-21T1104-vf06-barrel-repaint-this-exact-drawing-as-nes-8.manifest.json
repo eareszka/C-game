@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-21T1104-vf06-barrel-repaint-this-exact-drawing-as-nes-8",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 332 characters>",
+      "format": "png"
+    },
+    "description": "<elided 402 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "47664ce0-c62f-45ed-a71f-2364e4767da7",
+    "generation_id": "a0bab1e6-5916-4202-ae27-5a57d8d894f6"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vf06-barrel.png"
+  ]
+}

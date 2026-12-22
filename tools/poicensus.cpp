@@ -54,10 +54,16 @@ int main(int argc, char** argv) {
             if (!p.laid) { printf("  %-22s MISSING\n", poi_name(i)); bad++; continue; }
             bool whole = poi_whole(&g_map, i), reached = false, clean = true, trail = false;
             for (int x = p.x; x < p.x + w; x++) reached |= seen[(size_t)(p.y + h) * MAP_WIDTH + x] != 0;
+            const bool sea = i == POI_CHAIR;     // on its island in the sea: a raft from a shore a walker reaches
+            if (sea)
+                for (int y = p.y - 6; y < p.y + h + 6 && !reached; y++) for (int x = p.x - 6; x < p.x + w + 6; x++) {
+                    int a = x, b = y;
+                    if (in_world(&a, &b) && seen[(size_t)b * MAP_WIDTH + a]) { reached = true; break; }
+                }
             int tile = g_map.tiles[p.y][p.x];
             for (int y = p.y; y < p.y + h; y++) for (int x = p.x; x < p.x + w; x++) {
                 int t = g_map.tiles[y][x];
-                clean &= t == tile || ((t == TILE_GRASS || t == TILE_MEADOW) && (tile == TILE_GRASS || tile == TILE_MEADOW));
+                clean &= t == tile || (sea && y >= p.y + 2 && y <= p.y + 4 && x >= p.x + 2 && x <= p.x + 4) || ((t == TILE_GRASS || t == TILE_MEADOW) && (tile == TILE_GRASS || tile == TILE_MEADOW));
                 clean &= g_map.route[y][x] == ROUTE_NONE;
             }
             for (int y = p.y - 3; y < p.y + h + 4; y++) for (int x = p.x - 3; x < p.x + w + 3; x++) { int a = x, b = y; trail |= in_world(&a, &b) && g_map.route[b][a] != ROUTE_NONE; }

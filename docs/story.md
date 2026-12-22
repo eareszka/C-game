@@ -40,6 +40,16 @@ The writers take the boy's dog. He is the only one who remembers it, and he sets
 - **After leaving the island:** people answer with some version of *"Why would you ever want one? They're so dangerous."* On the mainland, dogs are known only as monsters: **17 Qiqirn** and **36 Cu Sith** are the dogs people know. (The user rejected "What's a dog?" because those two enemies make it a plot hole.)
 - Draft mainland lines, not yet approved: "Keep your voice down. If one hears you, it'll come." / "Lost one? Good. Don't go looking for it." / "You *kept* one? In your house? Are you mad?"
 
+## Finding the way (built 2026-12-15)
+The user's decisions: the aid is marks on the M map, there is no fixed first stop, and the lines below are drafts until approved.
+- **The sailor marks the map.** Asked "Where's my dog?", he asks three things back (`SAILOR_STEPS` in `src/story.cpp`). The right answers: "He's real. I'm going to find him." / "Then he's across the water." / "Ask everyone I meet." Then he marks the port town and every village. A wrong answer ("Hm. Go home, kid.") ends it; ask again to retry.
+- **The book shop's owner points at one settlement**, picked by the world and not the nearest (`story_bookshop_pick`). It is in his dog answer, because once the dog is gone that answer replaces his TALK. It marks that one place.
+- **Other marks:** a village he has spoken in, a village a rumour names, each boss site a lead names (the hall keeper's, the keeper's "She is ready", the hill village's, and the tier-2 recitations and notes after the turn), and the errands' own places while each step is open (the bat's tree, the asps' nest, the herder's trail, the soft sand). A lead's mark goes when its boss falls.
+- **The map:** a mark inside the window is a square (town white, village orange, lead pink and flashing); outside it, an arrow on the frame. The port town and the leads are listed right of the map with the way from where he stands. Zooming all the way out shows the whole world, black where unexplored.
+- **Boss 30, the walking hill:** the village nearest its site (not the worm's village) tells of it: "There is a hill in the dunes with a stone house on its back…". Every other village sends him to whichever of the two villages is nearer.
+- Marks are saved (save version 23). Checked by `make storycheck`.
+- **Known weak spot:** boss 30's site is laid anywhere in the sand, so its village can be "very far" from it (three of the four check worlds). Laying it near a village, as the worm is, would change worldgen and refuse old saves.
+
 ## The bomb and the rematch
 - **The battle bomb:** X uses one crafted `ITEM_BOMB` and clears every enemy bullet on screen. X no longer switches weapons; Q and E do.
 - **The rematch with 44** (tier 2, after the TURN): the same unavoidable opening attack. Now the boy has bombs, drops one, escapes, and the real fight begins.
