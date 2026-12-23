@@ -4648,6 +4648,20 @@ int main(int argc, char *argv[])
         // Precise frame cap: sleep most of the wait, spin the last ~1 ms
         {
             Uint64 now = SDL_GetPerformanceCounter();
+            // GAME_FPSLOG=secs: print the work each frame took (before the cap's wait), a line
+            // a second, and quit after that many seconds. For measuring a slowdown unattended.
+            static const char* fpslog = getenv("GAME_FPSLOG");
+            if (fpslog) {
+                static Uint64 t_first = now, t_line = now; static double work = 0, worst = 0; static int frames = 0;
+                double ms = (double)(now - (frame_deadline - FRAME_TICKS)) * 1000.0 / PERF_FREQ;
+                work += ms; if (ms > worst) worst = ms; frames++;
+                if (now - t_line >= PERF_FREQ) {
+                    printf("fps %d, work %.2f ms a frame, worst %.2f, state %d\n", frames, work / frames, worst, (int)state);
+                    fflush(stdout);
+                    t_line = now; work = worst = 0; frames = 0;
+                }
+                if (now - t_first >= (Uint64)atoi(fpslog) * PERF_FREQ) running = false;
+            }
             if (now < frame_deadline) {
                 Uint32 sleep_ms = (Uint32)((frame_deadline - now) * 1000 / PERF_FREQ);
                 if (sleep_ms > 1) SDL_Delay(sleep_ms - 1);

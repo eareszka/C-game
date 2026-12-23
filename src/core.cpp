@@ -62,23 +62,16 @@ static void fill_rounded(SDL_Renderer* ren, int x, int y, int w, int h) {
 }
 
 void draw_nes_panel(SDL_Renderer* ren, int x, int y, int w, int h, Uint8 r, Uint8 g, Uint8 b) {
+    // The restyle's window (2026-12-22): black, a double-line border -- the
+    // caller's colour outside, blue inside it -- every corner stepped.
     fc_draw_color(ren, 0, 0, 0, 255);
     fill_rounded(ren, x - 2, y - 2, w + 4, h + 4);     // the black edge
     fc_draw_color(ren, r, g, b, 255);
     fill_rounded(ren, x, y, w, h);
+    fc_draw_color(ren, 0x00, 0x50, 0xf8, 255);
+    fill_rounded(ren, x + 2, y + 2, w - 4, h - 4);
     fc_draw_color(ren, 0, 0, 0, 255);
-    SDL_Rect inner = {x + 4, y + 4, w - 8, h - 8};
-    SDL_RenderFillRect(ren, &inner);
-    // The frame rounds on the inside too: two stairs into each inner corner.
-    fc_draw_color(ren, r, g, b, 255);
-    int L = x + 4, R = x + w - 4, T = y + 4, B = y + h - 4;
-    SDL_Rect fill[8] = {
-        { L,     T,     4, 2 }, { L,     T + 2, 2, 2 },
-        { R - 4, T,     4, 2 }, { R - 2, T + 2, 2, 2 },
-        { L,     B - 2, 4, 2 }, { L,     B - 4, 2, 2 },
-        { R - 4, B - 2, 4, 2 }, { R - 2, B - 4, 2, 2 },
-    };
-    SDL_RenderFillRects(ren, fill, 8);
+    fill_rounded(ren, x + 4, y + 4, w - 8, h - 8);
 }
 
 // Wrapped at words into lines max_px wide at scale; a word wider than that

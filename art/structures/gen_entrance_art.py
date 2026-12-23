@@ -61,7 +61,7 @@ VILLAGES_INC = os.path.join(ROOT, "src", "village_houses.inc")
 PROPS_INC = os.path.join(ROOT, "src", "props.inc")
 POIS_INC = os.path.join(ROOT, "src", "pois.inc")
 GPL = os.path.join(ROOT, "art", "direction", "game_palette.gpl")
-CELL, KEY, MAX_COLOURS = 16, (255, 0, 0), 4
+CELL, KEY, MAX_COLOURS = 16, (255, 0, 0), 8
 ROW0 = 20                 # rows 17-19 left for the island library to grow into
 ROW_END = 60              # first row past the band this owns
 SHEET_COLS = 256
@@ -167,12 +167,12 @@ INTERIORS = [
 # front of the player is drawn over them -- placed by stamp_town_blueprint
 # from src/town_houses.inc rather than by worldgen.
 HOUSES = [
-    (0, "houses/house0.png", 75, 30),
-    (2, "houses/house2.png", 109, 79),
+    (0, "houses/house0.png", 75, 29),
+    (2, "houses/house2.png", 109, 78),
     (3, "houses/house3.png", 116, 79),
     (1, "houses/bookshop.png", 73, 87),
-    (6, "houses/house6.png", 89, 87),
-    (4, "houses/house4.png", 68, 96),
+    (6, "houses/house6.png", 89, 86),
+    (4, "houses/house4.png", 68, 95),
     (5, "houses/house5.png", 75, 96),
 ]
 

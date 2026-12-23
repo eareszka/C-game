@@ -12,6 +12,38 @@ plus the wasteland's dark browns and the cave and trail ramps. 102 colours.
 Left: the game as it first looked. Right: the same seeds and places, rendered
 by the current build (`build_compare.py`).
 
+## The restyle (2026-12-22, in progress)
+
+The user chose a new look after a video reference (`art/concept/restyle/NOTES.md`): mid-green
+grass with dark tufts, dark dithered trees, pale sand streets, deep blue water, buildings shaded
+by black checker dither, plain-walled rooms, black windows with a white and blue double-line
+border. Pass 1 covers the starting island and the menus; the rest of the world still follows the
+rules above and below. What changed for it:
+
+- Twelve colours were added to `game_palette.gpl`.
+- The cap is eight colours a 16px cell, not four (`tools/palette_pass.py`,
+  `art/structures/gen_entrance_art.py`; `build_fc_structures.py` still asserts four).
+- `tools/restyle_install.py` pastes the new ground, trees, streets and houses into their own
+  sheet cells; `tools/restyle_recolour.py` holds the exact colour changes for the player, the
+  start town's people, rooms 0-6 and enemies 0-2. PixelLab's raw results and the fitted pieces are
+  in `art/concept/restyle/v2/`.
+- The houses were redrawn inside their old silhouettes, so their design scripts no longer
+  describe their pixels, only their collision and depth. Do not re-export them from the scripts.
+- The start town's other six buildings and rooms 0-6 then took the first house's design (door,
+  window, siding, shingles, corner boards), each in its own colours: `tools/first_house_style.py`,
+  with PixelLab's layouts and the art before it in `art/concept/restyle/v4/`. Running
+  `restyle_install.py` or `restyle_recolour.py rooms` again would undo it.
+- Three of them -- the green-roofed, the blue-roofed and the two-storey red house -- also have the
+  first house's raised porch: brick foundation, steps, plank deck, and a porch roof in the house's
+  own roof colour. `tools/porch.py` holds its pixels, collision and depth together; the art before
+  it is in `art/concept/restyle/v5/before/`.
+- Those three also have the first house's whole roof, each in its own colours: the front gable with
+  its white trim and two windows, the shingles running back to a point with no outline, the deep side
+  wall, the chimney. `tools/gable.py` holds its rules; run on its own it draws the first house's roof
+  by them and compares it with the picture (0 pixels differ). The slate, the red-roofed and the
+  bookshop keep their side-on roofs, with the same open shingle edges and white trim. PixelLab's
+  layouts and the art before are in `art/concept/restyle/v6/`.
+
 ## Two rules
 
 1. **One palette.** Every colour drawn, art and UI alike, is one of

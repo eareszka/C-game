@@ -60,7 +60,10 @@ bool load_trail_mask() {
         Uint8 r,g,b,a;
         Uint32 pixel=*(Uint32*)((Uint8*)crop->pixels+y*crop->pitch+x*4);
         SDL_GetRGBA(pixel,crop->format,&r,&g,&b,&a);
-        if(a && ((r==0xd7&&g==0xa1&&b==0x75)||(r==0x8d&&g==0x6b&&b==0x4f)))
+        // The street's two tones: the restyle's sand (2026-12-22), or the tan before it.
+        // With neither found no pixel is trail, and every resident plans a route each frame.
+        if(a && ((r==0xe8&&g==0xd8&&b==0x80)||(r==0xc0&&g==0xa8&&b==0x50)||
+                 (r==0xd7&&g==0xa1&&b==0x75)||(r==0x8d&&g==0x6b&&b==0x4f)))
             trail_mask[y/16][x/16][y%16]|=1u<<(x%16);
     }
     SDL_FreeSurface(crop);trail_mask_loaded=true;return true;
@@ -205,6 +208,9 @@ bool resident_on_trail(const Tilemap* map,float x,float y,bool allow_door_approa
                 float cx=(door.x+door.w*.5f)*TILE_SIZE,bottom=(door.y+1)*TILE_SIZE;
                 // A 16px-wide straight walk from the door down onto its trail.
                 if(std::fabs(fx-cx)<=8 && fy>=bottom-8 && fy<=bottom+48)approach=true;
+                // Home's raised porch (tools/porch.py): its deck and steps lie left of
+                // the door and a tile deeper. What is solid there still stops them.
+                if(d==doors[0] && fx>=cx-32 && fx<=cx+8 && fy>=bottom-8 && fy<=bottom+80)approach=true;
             }
             if(!approach)return false;
         }

@@ -111,3 +111,18 @@ Columns: 8
 252 252 252	#fcfcfc
 # The Blank (the user, 2026-12-20): the missing-texture magenta, drawn nowhere else
 248 0 248	#f800f8
+# The restyle after the user's video reference (2026-12-22), measured from its frames
+ 44 184  68	#2cb844
+  0  48   0	#003000
+ 16 112  48	#107030
+232 216 128	#e8d880
+192 168  80	#c0a850
+  0  80 248	#0050f8
+104  88   0	#685800
+248 200 160	#f8c8a0
+176  72   0	#b04800
+248 208 136	#f8d088
+160 160 160	#a0a0a0
+ 96  96  96	#606060
+# The first house's door, and every start-town door after it (2026-12-22)
+136  88  43	#88582b

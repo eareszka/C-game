@@ -298,6 +298,12 @@ bool grass_leg(const Tilemap* map,ResidentPoint a,ResidentPoint b,std::vector<Re
     return false;
 }
 bool trail_route(const Tilemap* map,ResidentPoint start,ResidentPoint target,std::vector<ResidentPoint>& out) {
+    // Two tiles off with nothing between: just walk there. A save read back a
+    // step from a door on a raised porch need not go by the street for it.
+    if(std::hypot(target.x-start.x,target.y-start.y)<=2*TILE_SIZE&&clear_way_now(map,start,target)) {
+        out={target};
+        return true;
+    }
     ResidentPoint on,off;
     bool straight_on=trail_access(map,start,&on),straight_off=trail_access(map,target,&off);
     if((!straight_on&&!nearest_trail(map,start,&on))||(!straight_off&&!nearest_trail(map,target,&off)))return false;
@@ -308,13 +314,20 @@ bool trail_route(const Tilemap* map,ResidentPoint start,ResidentPoint target,std
     }
     // Trails wind, so the box round both ends is wide; only trail cells are
     // ever opened, so its size costs little.
-    const int step=16,margin=40*TILE_SIZE;
+    // Again on a finer grid if that finds none: a narrow branch up to a door
+    // can lie between the coarse one's points.
+    const int margin=40*TILE_SIZE;
     int ox=(int)std::min(on.x,off.x)-margin,oy=(int)std::min(on.y,off.y)-margin;
-    int w=((int)std::max(on.x,off.x)+margin-ox)/step,h=((int)std::max(on.y,off.y)+margin-oy)/step;
     std::vector<ResidentPoint> trail;ResidentPoint origin;size_t next;
-    if(!resident_find_route(on,off,step,ox,oy,w,h,false,
-        [&](ResidentPoint p){return trail_here(map,p);},
-        [&](ResidentPoint a,ResidentPoint b,bool){return clear_way(map,a,b,true);},trail,origin,next))return false;
+    bool found=false;
+    for(int step:{16,8}) {
+        int w=((int)std::max(on.x,off.x)+margin-ox)/step,h=((int)std::max(on.y,off.y)+margin-oy)/step;
+        found=resident_find_route(on,off,step,ox,oy,w,h,false,
+            [&](ResidentPoint p){return trail_here(map,p);},
+            [&](ResidentPoint a,ResidentPoint b,bool){return clear_way(map,a,b,true);},trail,origin,next,nullptr,step==16);
+        if(found)break;
+    }
+    if(!found)return false;
     out.insert(out.end(),trail.begin(),trail.end());
     if(off.x!=target.x||off.y!=target.y) {
         if(straight_off)out.push_back(target);
@@ -326,7 +339,18 @@ bool trail_route(const Tilemap* map,ResidentPoint start,ResidentPoint target,std
 bool resident_trail_route(const Tilemap* map, ResidentPoint start, ResidentPoint target,
                           std::vector<ResidentPoint>& route, ResidentPoint& route_start, size_t& next_point) {
     std::vector<ResidentPoint> out;
-    if(!checked(map,start,out,[&](std::vector<ResidentPoint>& o){return trail_route(map,start,target,o);}))return false;
+    // Over any ground, near by, when the street cannot be used: where a raised
+    // porch's steps meet its deck the feet may stand between the grid's points.
+    if(!checked(map,start,out,[&](std::vector<ResidentPoint>& o){return trail_route(map,start,target,o);})&&
+       !(std::hypot(target.x-start.x,target.y-start.y)<=4*TILE_SIZE&&
+         checked(map,start,out,[&](std::vector<ResidentPoint>& o){
+             const int step=2,reach=2*TILE_SIZE;
+             int ox=(int)std::min(start.x,target.x)-reach,oy=(int)std::min(start.y,target.y)-reach;
+             int w=((int)std::max(start.x,target.x)+reach-ox)/step,h=((int)std::max(start.y,target.y)+reach-oy)/step;
+             ResidentPoint origin;size_t next;
+             return resident_find_route(start,target,step,ox,oy,w,h,false,
+                 [&](ResidentPoint p){return walk_here(map,p);},
+                 [&](ResidentPoint a,ResidentPoint b,bool){return clear_way(map,a,b,false);},o,origin,next);})))return false;
     route.swap(out);route_start=start;next_point=0;
     return true;
 }

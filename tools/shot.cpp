@@ -609,6 +609,14 @@ int main(int argc, char** argv)
         if (nat) camera_place(&cam, (float)(at_x[pic] * TILE_SIZE), (float)(at_y[pic] * TILE_SIZE));
         SDL_SetRenderDrawColor(ren, 255, 0, 255, 255);
         SDL_RenderClear(ren);
+        // SHOT_BENCH=N times N draws of this window (base and depth), for a before and after.
+        if (const char* bn = getenv("SHOT_BENCH")) {
+            Uint64 t0 = SDL_GetPerformanceCounter();
+            int n = atoi(bn);
+            for (int i = 0; i < n; i++) { tilemap_draw_base(&g_map, &cam, ren, 0); tilemap_draw_depth(&g_map, &cam, ren, 0); }
+            printf("bench: %.2f ms a draw over %d\n",
+                   (SDL_GetPerformanceCounter() - t0) * 1000.0 / SDL_GetPerformanceFrequency() / n, n);
+        }
         tilemap_draw_base(&g_map, &cam, ren, 0);
         resource_nodes_draw(&nodes, &cam, ren, tilemap_get_town_tex());
         story_hole_draw(ren, &cam, &g_map, false);          // the hole's ring (nothing before the turn)

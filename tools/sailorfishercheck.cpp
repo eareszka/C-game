@@ -19,6 +19,11 @@
 #include <direct.h>
 #include <cstring>
 
+// The menu's own "Where am I?": the game knows a choice by its pointer (src/story.cpp).
+static const char* where_choice(const StoryNpcPos& p) {
+    for(const char* c:story_npc_conversation(p)->choices)if(c&&!strcmp(c,"Where am I?"))return c;
+    return nullptr;
+}
 static Tilemap map;
 static unsigned char explored[EXPLORE_H][EXPLORE_W];
 static void check_sailor_text(const StoryNpcPos& npc,StoryWhere where) {
@@ -38,14 +43,15 @@ static void check_sailor_text(const StoryNpcPos& npc,StoryWhere where) {
             else {
                 assert(line&&conversation&&!std::strcmp(line,conversation->prompt));
                 assert(!std::strcmp(conversation->choices[0],"What's there to do in town?"));
-                assert(!std::strcmp(conversation->choices[1],"Where am I?"));
-                assert(!std::strcmp(conversation->choices[2],"No"));
-                assert(std::strstr(story_npc_answer(npc,where,0),"cave south of town"));
-                assert(std::strstr(story_npc_answer(npc,where,1),"Bloom"));
+                int where_i=std::strcmp(conversation->choices[1],"Where's my dog?")?1:2;   // asked only once the dog is gone
+                assert(!std::strcmp(conversation->choices[where_i],"Where am I?"));
+                assert(!std::strcmp(conversation->choices[where_i+1],"No"));
+                assert(std::strstr(story_npc_answer(npc,where,story_npc_conversation(npc)->choices[0]),"cave south of town"));
+                assert(std::strstr(story_npc_answer(npc,where,where_choice(npc)),"Bloom"));
             }
             assert(story_npc_shop(npc)==nullptr);
-            for(int choice:{-1,2,3})assert(story_npc_answer(npc,where,choice)==nullptr);
-            if(!conversation)for(int choice=0;choice<=1;choice++)assert(story_npc_answer(npc,where,choice)==nullptr);
+            for(const char* choice:{(const char*)nullptr,"No","Not a choice"})assert(story_npc_answer(npc,where,choice)==nullptr);
+            if(!conversation)for(const char* choice:{"What's there to do in town?","Where am I?"})assert(story_npc_answer(npc,where,choice)==nullptr);
             story_npc_resume(npc);
             assert(std::memcmp(&before,story_flags(),sizeof(before))==0);
         }
@@ -134,17 +140,15 @@ int main(int argc,char** argv) {
         }
     }
     assert(phases==1023);
-    // Convert a genuine v14 save to the exact v13 prefix; the sailor alone starts fresh.
+    // A genuine save cut to the exact v13 prefix: refused, as all from before v19 are (src/save.cpp).
     char previous[2048];assert(_getcwd(previous,sizeof(previous)));assert(_chdir("build_tmp/npc_review/sailor_fisher_saves")==0);
     at(90000);Player player={};player.width=28;player.height=40;
     assert(save_write(seed,10,20,player,explored));
-    auto oldclock=resident_save();auto oldfisher=fisher_save();
     FILE* file=fopen("save.dat","rb");assert(file);fseek(file,0,SEEK_END);long bytes=ftell(file);rewind(file);
     std::vector<unsigned char> data(bytes);assert(fread(data.data(),data.size(),1,file)==1);fclose(file);
     unsigned version=13;memcpy(data.data()+4,&version,sizeof(version));data.resize(data.size()-sizeof(SailorFisherSave)-sizeof(MotherSave));   // v13 had neither
     file=fopen("save.dat","wb");assert(file);assert(fwrite(data.data(),data.size(),1,file)==1);fclose(file);
-    resident_reset();unsigned restored;float x,y;assert(save_read(&restored,&x,&y,&player,explored));
-    assert(resident_save().world_seconds==oldclock.world_seconds&&fisher_save().epoch==oldfisher.epoch);
+    resident_reset();unsigned restored;float x,y;assert(!save_read(&restored,&x,&y,&player,explored));
     assert(sailor_fisher_save().epoch==-1);sailor_fisher_tick(&map,1.0f/48);
     assert(sailor_fisher_view().phase==SF_FISH);assert(_chdir(previous)==0);
 

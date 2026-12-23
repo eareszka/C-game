@@ -26,6 +26,11 @@
 #include <algorithm>
 #include <cstddef>
 
+// The menu's own "Where am I?": the game knows a choice by its pointer (src/story.cpp).
+static const char* where_choice(const StoryNpcPos& p) {
+    for(const char* c:story_npc_conversation(p)->choices)if(c&&!strcmp(c,"Where am I?"))return c;
+    return nullptr;
+}
 static Tilemap map;
 static unsigned char explored[EXPLORE_H][EXPLORE_W];
 static void appearance_checks(SDL_Renderer* ren) {
@@ -84,12 +89,13 @@ static void bookshop_checks(SDL_Renderer* ren,unsigned seed) {
     const auto* conversation=story_npc_conversation(clerk);assert(conversation);
     assert(!strcmp(conversation->prompt,"Just restocking shelfs, need anything?"));
     assert(!strcmp(conversation->choices[0],"Why do I need books?"));
-    assert(!strcmp(conversation->choices[1],"Where am I?"));
-    assert(!strcmp(conversation->choices[2],"No"));
-    assert(strstr(story_npc_answer(clerk,where,0),"purpose of life"));
-    assert(strstr(story_npc_answer(clerk,where,1),"town of Bloom"));
-    assert(strstr(story_npc_answer(clerk,where,1),"Vaalbara"));
-    assert(story_npc_answer(clerk,where,2)==nullptr);
+    int where_i=strcmp(conversation->choices[1],"Where's my dog?")?1:2;   // asked only once the dog is gone
+    assert(!strcmp(conversation->choices[where_i],"Where am I?"));
+    assert(!strcmp(conversation->choices[where_i+1],"No"));
+    assert(strstr(story_npc_answer(clerk,where,story_npc_conversation(clerk)->choices[0]),"purpose of life"));
+    assert(strstr(story_npc_answer(clerk,where,where_choice(clerk)),"town of Bloom"));
+    assert(strstr(story_npc_answer(clerk,where,where_choice(clerk)),"Vaalbara"));
+    assert(story_npc_answer(clerk,where,"No")==nullptr);
     auto elsewhere=where;elsewhere.door=-1;
     assert(!bookshop_clerk_here(elsewhere,&clerk));
     assert(strstr(story_where_am_i(clerk,elsewhere),"Bloom")==nullptr);
@@ -162,8 +168,8 @@ static void bookshop_checks(SDL_Renderer* ren,unsigned seed) {
     bookshop_clerk_face(FACE_RIGHT);assert(bookshop_clerk_facing()==FACE_RIGHT);
     for(int i=0;i<30;i++)resident_tick(&map,.05f);
     auto held=bookshop_clerk_save();assert(!memcmp(&held,&frozen,sizeof(held)));
-    assert(strstr(story_npc_answer(clerk,where,0),"books"));
-    assert(strstr(story_npc_answer(clerk,where,1),"Bloom"));
+    assert(strstr(story_npc_answer(clerk,where,story_npc_conversation(clerk)->choices[0]),"books"));
+    assert(strstr(story_npc_answer(clerk,where,where_choice(clerk)),"Bloom"));
     story_npc_resume(clerk);resident_tick(&map,.05f);
     assert(bookshop_clerk_save().pause<frozen.pause);
     // The hour-skip advances the same persistent routine, not just its clock.
@@ -221,7 +227,7 @@ static void grandmother_checks(SDL_Renderer* ren,unsigned seed) {
         const auto* conversation=story_npc_conversation(actor);assert(conversation);
         assert(!strcmp(conversation->prompt,"Good day deer, what do you need?"));
         assert(!strcmp(conversation->choices[0],"What's there to do in town?"));
-        assert(strstr(story_npc_answer(actor,w,1),"Bloom"));
+        assert(strstr(story_npc_answer(actor,w,where_choice(actor)),"Bloom"));
         if(!(saved&(1u<<s.phase))) {
             if(s.location>=0 && (s.phase==GM_COUCH||s.phase==GM_SEARCH||s.phase==GM_DESK)) {
                 InteriorMap im;interior_load(&im,s.location);
@@ -562,69 +568,25 @@ int main(int argc,char** argv) {
         assert(reached);rejoined=true;
     }
     assert(rejoined);
-    // Version 5 has the same player/story record without the new footer.
     char cwd[2048];assert(_getcwd(cwd,sizeof(cwd)));
     assert(_chdir("build_tmp/npc_review/save_test")==0);
     FILE* file=fopen("save.dat","rb");assert(file);fseek(file,0,SEEK_END);long size=ftell(file);rewind(file);
     std::vector<unsigned char> bytes(size);assert(fread(bytes.data(),1,size,file)==size);fclose(file);
     const size_t base_size=size-sizeof(ResidentSave)-sizeof(BookshopClerkSave)-sizeof(GrandmotherSave)-sizeof(WoodcutterSave)-sizeof(FisherSave)-sizeof(SailorFisherSave)-sizeof(MotherSave)-sizeof(GardenerSave)-sizeof(CourierSave);
-    // V12 preserves all previous residents; the new fisher starts in bed.
-    // V14 has every resident but the mother: she starts at her stove.
-    auto version14=bytes;version14.resize(size-sizeof(MotherSave)-sizeof(GardenerSave)-sizeof(CourierSave));
-    unsigned v14=14;memcpy(version14.data()+4,&v14,4);
-    file=fopen("save.dat","wb");assert(file);assert(fwrite(version14.data(),1,version14.size(),file)==version14.size());fclose(file);
-    {unsigned sd;float sx,sy;Player pl;assert(save_read(&sd,&sx,&sy,&pl,explored));}
-    assert(mother_save().phase==MO_KITCHEN&&mother_save().location==3);
-    auto version12=bytes;version12.resize(size-sizeof(FisherSave)-sizeof(SailorFisherSave)-sizeof(MotherSave)-sizeof(GardenerSave)-sizeof(CourierSave));
-    unsigned v12=12;memcpy(version12.data()+4,&v12,4);
-    file=fopen("save.dat","wb");assert(file);assert(fwrite(version12.data(),1,version12.size(),file)==version12.size());fclose(file);
-    {unsigned sd;float sx,sy;Player pl;assert(save_read(&sd,&sx,&sy,&pl,explored));}
-    assert(fisher_save().epoch==-1);
-    // V11 has the grandmother but no woodcutter: he starts his day fresh.
-    auto version11=bytes;version11.resize(size-sizeof(WoodcutterSave)-sizeof(FisherSave)-sizeof(SailorFisherSave)-sizeof(MotherSave)-sizeof(GardenerSave)-sizeof(CourierSave));
-    unsigned v11=11;memcpy(version11.data()+4,&v11,4);
-    file=fopen("save.dat","wb");assert(file);assert(fwrite(version11.data(),1,version11.size(),file)==version11.size());fclose(file);
-    {unsigned sd;float sx,sy;Player pl;assert(save_read(&sd,&sx,&sy,&pl,explored));}
-    assert(woodcutter_save().phase==WC_CHOP&&woodcutter_save().tree_x==-1);
-    // V10 has both existing residents, but no grandmother footer.
-    auto version10=bytes;version10.resize(size-sizeof(GrandmotherSave)-sizeof(WoodcutterSave)-sizeof(FisherSave)-sizeof(SailorFisherSave)-sizeof(MotherSave)-sizeof(GardenerSave)-sizeof(CourierSave));
-    unsigned v10=10;memcpy(version10.data()+4,&v10,4);
-    file=fopen("save.dat","wb");assert(file);assert(fwrite(version10.data(),1,version10.size(),file)==version10.size());fclose(file);
-    unsigned v10seed;float v10x,v10y;Player v10player;
-    assert(save_read(&v10seed,&v10x,&v10y,&v10player,explored));
-    assert(grandmother_save().phase==GM_COUCH&&grandmother_save().elapsed==0);
-    // V9 preserves the original resident footer and starts just the new clerk.
-    ResidentSave v9_resident;memcpy(&v9_resident,bytes.data()+base_size,sizeof(v9_resident));
-    bytes.resize(base_size+sizeof(ResidentSave));
-    unsigned restored_seed;float x,y;Player player;
-    unsigned version=9;memcpy(bytes.data()+4,&version,4);
-    file=fopen("save.dat","wb");assert(file);assert(fwrite(bytes.data(),1,bytes.size(),file)==bytes.size());fclose(file);
-    assert(save_read(&restored_seed,&x,&y,&player,explored));
-    assert(resident_save().world_seconds==v9_resident.world_seconds && resident_save().phase==v9_resident.phase);
-    assert(bookshop_clerk_save().stop==0 && bookshop_clerk_save().pause==3);
-    // V7/V8 used the 56-byte prefix before transition_frame.
-    bytes.resize(base_size+offsetof(ResidentSave,transition_frame));
-    float legacy_flash=ACTOR_FLASH_STEP;
-    memcpy(bytes.data()+base_size+offsetof(ResidentSave,flash),&legacy_flash,sizeof(legacy_flash));
-    version=8;memcpy(bytes.data()+4,&version,4);
-    file=fopen("save.dat","wb");assert(file);assert(fwrite(bytes.data(),1,bytes.size(),file)==bytes.size());fclose(file);
-    assert(save_read(&restored_seed,&x,&y,&player,explored));
-    assert(resident_save().transition_frame==0 && resident_save().flash==ACTOR_APPEAR_T);
-    // V7 used the current pause field's bytes as padding. Ignore arbitrary
-    // padding rather than rejecting an otherwise valid older save.
-    version=7;memcpy(bytes.data()+4,&version,4);
-    memset(bytes.data()+base_size+offsetof(ResidentSave,kitchen_pause),255,sizeof(float));
-    file=fopen("save.dat","wb");assert(file);assert(fwrite(bytes.data(),1,bytes.size(),file)==bytes.size());fclose(file);
-    assert(save_read(&restored_seed,&x,&y,&player,explored));
-    assert(resident_save().kitchen_pause==0 && resident_save().world_seconds>0);
-    bytes.resize(base_size+offsetof(ResidentSave,kitchen_leg));version=6;memcpy(bytes.data()+4,&version,4);
-    file=fopen("save.dat","wb");assert(file);assert(fwrite(bytes.data(),1,bytes.size(),file)==bytes.size());fclose(file);
-    assert(save_read(&restored_seed,&x,&y,&player,explored));
-    assert(resident_save().kitchen_leg==0 && resident_save().world_seconds>0);
-    bytes.resize(base_size);version=5;memcpy(bytes.data()+4,&version,4);
-    file=fopen("save.dat","wb");assert(file);assert(fwrite(bytes.data(),1,bytes.size(),file)==bytes.size());fclose(file);
-    assert(save_read(&restored_seed,&x,&y,&player,explored));
-    assert(resident_save().world_seconds==0 && resident_save().phase==RES_WORK);
+    // Saves from before version 19 were played in an older world and are refused
+    // whole (src/save.cpp), whichever residents' footers they carry.
+    const size_t late=sizeof(MotherSave)+sizeof(GardenerSave)+sizeof(CourierSave);
+    const size_t fishers=late+sizeof(FisherSave)+sizeof(SailorFisherSave);
+    const struct{unsigned version;size_t size;}old_saves[]={
+        {14,size-late},{12,size-fishers},{11,size-fishers-sizeof(WoodcutterSave)},
+        {10,size-fishers-sizeof(WoodcutterSave)-sizeof(GrandmotherSave)},{9,base_size+sizeof(ResidentSave)},
+        {8,base_size+offsetof(ResidentSave,transition_frame)},{7,base_size+offsetof(ResidentSave,transition_frame)},
+        {6,base_size+offsetof(ResidentSave,kitchen_leg)},{5,base_size}};
+    for(const auto& old:old_saves) {
+        auto cut=bytes;cut.resize(old.size);memcpy(cut.data()+4,&old.version,4);
+        file=fopen("save.dat","wb");assert(file);assert(fwrite(cut.data(),1,cut.size(),file)==cut.size());fclose(file);
+        unsigned sd;float sx,sy;Player pl;assert(!save_read(&sd,&sx,&sy,&pl,explored));
+    }
     assert(_chdir(cwd)==0);
     printf("PASS: two cycles, collision, 30-minute clock, dialogue, location identity and save/load (seed %u)\n",seed);
     story_people_free();tilemap_free_tile_cache();SDL_DestroyRenderer(ren);SDL_FreeSurface(surface);IMG_Quit();SDL_Quit();

@@ -46,7 +46,7 @@ KEY = (255, 0, 0)
 BLACK = (0, 0, 0)
 MASK_WHITE = (255, 255, 255)
 CELL = 16
-MAX_COLOURS = 4
+MAX_COLOURS = 8
 
 
 def regions():

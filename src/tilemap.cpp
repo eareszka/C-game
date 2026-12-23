@@ -10447,7 +10447,7 @@ struct GroundBiome {
     uint32_t track[2];           // a track's tones over it: edge, paving; 0 for none
 };
 static GroundBiome s_biomes[] = {
-    { { TILE_GRASS,     -1, -1, -1 },                  &COVER_GRASS,  false, false, false, 0,0,0,  -1,  -1,  -1, { 0x8d6b4f, 0xd7a175 } },
+    { { TILE_GRASS,     -1, -1, -1 },                  &COVER_GRASS,  false, false, false, 0,0,0,  -1,  -1,  -1, { 0xc0a850, 0xe8d880 } },   // pale sand (the restyle, 2026-12-22)
     { { TILE_MEADOW,    -1, -1, -1 },                  &COVER_MEADOW, false, false, false, 0,0,0,  -1,  -1,  -1, { 0x967448, 0xb2966a } },
     { { TILE_SAND,      -1, -1, -1 },                  &COVER_DESERT, false, false, false, 0,0,0,  -1,  -1,  -1, { 0xb29e5c, 0xcebe82 } },
     { { TILE_WASTELAND, -1, -1, -1 },                  &COVER_WASTE,  false, false, false, 0,0,0,  -1,  -1,  -1, { 0x110000, 0x2b190e } },   // a dark worn track (2026-10-27)
