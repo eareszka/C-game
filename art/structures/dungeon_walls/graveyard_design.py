@@ -43,6 +43,13 @@ PAL = {'K': '000000',
        **dict(zip('Rrn', MATERIALS['brick']['tones'])),                      # brick (the houses'), its shade, the shaded face
        'm': MATERIALS['brick']['joint'],                                     # its mortar
        'g': '1e1e24', 'h': '292931', 'j': '34343e'}                          # the dark's faint greys
+# The restyle (art/direction/MOTHER25_STYLE.md, 2026-12-23): the same drawing in the reference's colours --
+# the original's red brick and tan boardwalk in the restyle's nearest colours (the user, 2026-12-23) -- the brick
+# house 5's, its joints black -- bone white, the dark's greys neutral.
+PAL.update({'R': 'b04800', 'r': 'b70000', 'n': 'b70000', 'm': '000000',
+            'W': 'c0a850', 'V': '88582b', 'E': '685800',
+            'B': 'fcfcfc', 'S': 'a0a0a0',
+            'g': '1e1e1e', 'h': '282828', 'j': '343434'})
 VW, VH = 128, 64
 
 

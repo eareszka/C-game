@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0821-vn06-lamp-repaint-this-exact-drawing-as-nes-8-bi",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 328 characters>",
+      "format": "png"
+    },
+    "description": "<elided 400 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "56483971-d820-44d6-a85c-d88d12842336",
+    "generation_id": "7274f3c3-7bcc-4ed1-87ca-5a962eb78b43"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vn06-lamp.png"
+  ]
+}

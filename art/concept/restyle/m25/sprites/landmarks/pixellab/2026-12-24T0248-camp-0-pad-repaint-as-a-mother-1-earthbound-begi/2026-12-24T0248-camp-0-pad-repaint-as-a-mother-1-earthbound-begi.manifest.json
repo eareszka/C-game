@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0248-camp-0-pad-repaint-as-a-mother-1-earthbound-begi",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 908 characters>",
+      "format": "png"
+    },
+    "description": "<elided 333 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "035285bc-93b6-4b5c-871c-101e36306937",
+    "generation_id": "fff998e7-6ca6-4af3-a64f-21d1009fddbe"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "camp-0.png"
+  ]
+}

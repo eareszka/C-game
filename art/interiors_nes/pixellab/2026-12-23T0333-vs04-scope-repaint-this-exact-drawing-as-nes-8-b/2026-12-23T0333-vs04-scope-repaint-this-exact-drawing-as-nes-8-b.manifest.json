@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0333-vs04-scope-repaint-this-exact-drawing-as-nes-8-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 368 characters>",
+      "format": "png"
+    },
+    "description": "<elided 375 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "f655f53c-cd23-4f27-b2e7-7898e330db57",
+    "generation_id": "d9166aee-57b6-48a6-90e7-6767478346f0"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vs04-scope.png"
+  ]
+}

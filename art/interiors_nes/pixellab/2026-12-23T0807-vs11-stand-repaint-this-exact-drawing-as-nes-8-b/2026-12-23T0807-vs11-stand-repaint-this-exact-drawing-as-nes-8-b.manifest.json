@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0807-vs11-stand-repaint-this-exact-drawing-as-nes-8-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 496 characters>",
+      "format": "png"
+    },
+    "description": "<elided 390 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "b80478e5-8315-4164-87e9-f000cf505bfd",
+    "generation_id": "e4b5fa4a-df6c-4285-a0b7-51b9abddf626"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vs11-stand.png"
+  ]
+}

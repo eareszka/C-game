@@ -20,6 +20,6 @@ def design():
          'a red camel saddle blanket with wooden horns front and back and gold tassels, on a wooden stand', PAL)
     furn(r, 'vs05_bags', lambda: sacks(r, 150, back_row(150, 18, 4) + 4, cloth='C', shade='F'),
          'leather saddlebags and a bedroll piled together, brown leather with brass buckles', PAL)
-    furn(r, 'vs05_mat', lambda: mat_bed(r, 112, 136),
+    furn(r, 'vs05_mat', lambda: mat_bed(r, *place(100, 138, 26, 9)),
          'a woven camel brown sleeping mat with cream stripes and a rolled pillow, lying flat', PAL)
     return done(r, 'desert 05', PAL)

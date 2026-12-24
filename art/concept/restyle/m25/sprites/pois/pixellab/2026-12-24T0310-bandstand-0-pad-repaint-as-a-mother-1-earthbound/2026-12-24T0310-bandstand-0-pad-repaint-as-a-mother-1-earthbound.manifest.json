@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0310-bandstand-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 1104 characters>",
+      "format": "png"
+    },
+    "description": "<elided 327 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "003ed0e5-ded4-4d2f-b094-8ab4d61d99fd",
+    "generation_id": "66f9b3d1-cd03-4f57-87be-bd91fd55686c"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bandstand-0.png"
+  ]
+}

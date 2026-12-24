@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0257-snake-basket-0-pad-repaint-as-a-mother-1-earthbo",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 452 characters>",
+      "format": "png"
+    },
+    "description": "<elided 341 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "53cb17d8-66cf-4111-88f2-74a5f21ee950",
+    "generation_id": "35a7a18a-83b2-437c-ab13-4c6c8fe51b8d"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "snake-basket-0.png"
+  ]
+}

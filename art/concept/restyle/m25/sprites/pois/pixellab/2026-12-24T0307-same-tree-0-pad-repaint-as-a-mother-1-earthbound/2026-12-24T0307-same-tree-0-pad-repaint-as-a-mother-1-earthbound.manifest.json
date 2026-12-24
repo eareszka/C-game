@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0307-same-tree-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 524 characters>",
+      "format": "png"
+    },
+    "description": "<elided 327 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "c7c561c8-1065-479b-bd42-356c43460b69",
+    "generation_id": "58efa222-5d79-458f-974a-c5aa8bfd6400"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "same-tree-0.png"
+  ]
+}

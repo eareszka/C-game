@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0317-mushrooms-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 292 characters>",
+      "format": "png"
+    },
+    "description": "<elided 327 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "19712af4-c7d7-4e80-9d78-de6fa21c22a7",
+    "generation_id": "b13bec4b-3235-4cdb-bed5-ec765a476e9c"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "mushrooms-0.png"
+  ]
+}

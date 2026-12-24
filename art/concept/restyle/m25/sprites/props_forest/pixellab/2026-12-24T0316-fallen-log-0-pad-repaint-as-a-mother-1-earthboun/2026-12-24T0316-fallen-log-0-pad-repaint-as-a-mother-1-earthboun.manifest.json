@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0316-fallen-log-0-pad-repaint-as-a-mother-1-earthboun",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 276 characters>",
+      "format": "png"
+    },
+    "description": "<elided 328 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "7684052d-262b-4af0-a09e-5e1edbae43d4",
+    "generation_id": "507d5299-6c87-40b7-9223-8baa780c51f9"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "fallen-log-0.png"
+  ]
+}

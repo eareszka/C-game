@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0819-vn03-sled-repaint-this-exact-drawing-as-nes-8-bi",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 448 characters>",
+      "format": "png"
+    },
+    "description": "<elided 402 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "ea1e27a2-bba6-4502-8049-e58477418fcf",
+    "generation_id": "51ed1ecd-3ec3-498b-a058-688b329f87a9"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vn03-sled.png"
+  ]
+}

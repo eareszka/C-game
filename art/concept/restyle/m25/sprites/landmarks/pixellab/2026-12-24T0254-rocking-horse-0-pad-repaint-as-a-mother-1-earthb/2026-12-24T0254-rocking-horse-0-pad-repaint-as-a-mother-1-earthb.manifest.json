@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0254-rocking-horse-0-pad-repaint-as-a-mother-1-earthb",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 444 characters>",
+      "format": "png"
+    },
+    "description": "<elided 342 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "452efd34-4220-4f81-81c3-3a4d3d261ef6",
+    "generation_id": "0789383c-1293-4f38-a41b-2f9d2deb1a8e"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "rocking-horse-0.png"
+  ]
+}

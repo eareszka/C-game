@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0307-odd-tree-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 532 characters>",
+      "format": "png"
+    },
+    "description": "<elided 326 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "7e6f262e-0117-4e0c-8629-7f9c87ebee16",
+    "generation_id": "bacd9c6e-bcd8-41bb-8460-0e68fe64c20e"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "odd-tree-0.png"
+  ]
+}

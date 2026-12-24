@@ -1,0 +1,60 @@
+[
+ {
+  "name": "p164_066",
+  "box": [
+   164,
+   66,
+   182,
+   87
+  ],
+  "what": "dark fishing net hanging on a wall with floats",
+  "colours": [
+   "34343e",
+   "848694",
+   "b70000"
+  ]
+ },
+ {
+  "name": "p140_069",
+  "box": [
+   140,
+   69,
+   158,
+   86
+  ],
+  "what": "framed picture of a mounted green fish",
+  "colours": [
+   "815423",
+   "d7a175",
+   "2cb844"
+  ]
+ },
+ {
+  "name": "p107_084",
+  "box": [
+   107,
+   84,
+   110,
+   112
+  ],
+  "what": "fishing rod leaning on the wall",
+  "colours": [
+   "8d6b4f"
+  ]
+ },
+ {
+  "name": "p192_102",
+  "box": [
+   192,
+   102,
+   224,
+   121
+  ],
+  "what": "single bed with a green blanket and white pillow",
+  "colours": [
+   "fce4a0",
+   "107030",
+   "fcfcfc"
+  ]
+ }
+]

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0305-cactus-man-0-pad-repaint-as-a-mother-1-earthboun",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 612 characters>",
+      "format": "png"
+    },
+    "description": "<elided 328 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "7ef843ca-2ffb-4b11-83d2-cdfd16f16112",
+    "generation_id": "1adc7c87-c4e4-48d9-a026-9eefec707e5b"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "cactus-man-0.png"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0312-staircase-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 648 characters>",
+      "format": "png"
+    },
+    "description": "<elided 327 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "afca6272-0889-404f-9582-1c1552e905b2",
+    "generation_id": "6fc35024-5d6e-4965-ab8a-34cae971fd9f"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "staircase-0.png"
+  ]
+}

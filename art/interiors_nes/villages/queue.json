@@ -339,6 +339,171 @@
   "kind": "edit",
   "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a grey stone fireplace with a dark wooden mantel, logs burning with orange and yellow flames in its arched opening"
  },
+ "vn01_auger": {
+  "kind": "sprite",
+  "prompt": "NES 8-bit Mother game style, simple flat colors, black outline, no ground, no shadow, a long iron ice auger and a frozen silver fish hanging on a line from a peg, objects only, no people",
+  "size": 24
+ },
+ "vn01_buckets": {
+  "input": "art/interiors_nes/villages/in/vn01_buckets.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: two wooden buckets, one with a short ice fishing rod standing in it"
+ },
+ "vn01_cot": {
+  "input": "art/interiors_nes/villages/in/vn01_cot.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a narrow wooden cot with an ice blue wool blanket and a white fur over its foot"
+ },
+ "vn02_bed": {
+  "input": "art/interiors_nes/villages/in/vn02_bed.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a wooden bed with a deep red quilt and a white pillow"
+ },
+ "vn02_coat": {
+  "input": "art/interiors_nes/villages/in/vn02_coat.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a long white fur coat with a dark collar on a dressmaker's stand"
+ },
+ "vn02_rack": {
+  "input": "art/interiors_nes/villages/in/vn02_rack.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a wooden standing coat rack with a red wool coat, a brown fur coat and a fur hat hung on it"
+ },
+ "vn03_bed": {
+  "input": "art/interiors_nes/villages/in/vn03_bed.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a wooden bed with a green wool blanket and a white pillow"
+ },
+ "vn03_bench": {
+  "input": "art/interiors_nes/villages/in/vn03_bench.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a long wooden carpenter's workbench on four legs with a plane and some planks on it"
+ },
+ "vn03_sled": {
+  "input": "art/interiors_nes/villages/in/vn03_sled.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a wooden sled half built, its slats and curled runners, resting up on two wooden trestles"
+ },
+ "vn04_cot": {
+  "input": "art/interiors_nes/villages/in/vn04_cot.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a narrow wooden cot with a grey wool blanket"
+ },
+ "vn04_stove": {
+  "input": "art/interiors_nes/villages/in/vn04_stove.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a big round black iron stove with a glowing orange fire behind its door and a black iron kettle on top"
+ },
+ "vn04_wood": {
+  "kind": "sprite",
+  "prompt": "NES 8-bit Mother game style, simple flat colors, black outline, no ground, no shadow, a neat stack of split firewood logs, an object only",
+  "size": 24
+ },
+ "vn05_bed": {
+  "input": "art/interiors_nes/villages/in/vn05_bed.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a wooden bed with a blue quilt with white snowflakes and a white pillow"
+ },
+ "vn05_rack": {
+  "input": "art/interiors_nes/villages/in/vn05_rack.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a wooden rack of upright skis in red, blue and natural wood with ski poles, their tips curled"
+ },
+ "vn05_skis": {
+  "kind": "sprite",
+  "prompt": "NES 8-bit Mother game style, simple flat colors, black outline, no ground, no shadow, two old wooden skis crossed in an X with two ski poles, hung on a wall, objects only",
+  "size": 32
+ },
+ "vn06_antlers": {
+  "kind": "sprite",
+  "prompt": "NES 8-bit Mother game style, simple flat colors, black outline, no ground, no shadow, a pair of deer antlers mounted on a small wooden plaque, an object only",
+  "size": 24
+ },
+ "vn06_bed": {
+  "input": "art/interiors_nes/villages/in/vn06_bed.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a wooden bed with a red wool blanket and a white pillow"
+ },
+ "vn06_lamp": {
+  "input": "art/interiors_nes/villages/in/vn06_lamp.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: an antler chandelier, a ring of deer antlers with lit candles, hanging on an iron chain"
+ },
+ "vn06_table": {
+  "input": "art/interiors_nes/villages/in/vn06_table.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a heavy wooden table on four legs with a plain wooden chair on either side"
+ },
+ "vn07_chair": {
+  "input": "art/interiors_nes/villages/in/vn07_chair.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a deep mustard yellow armchair, a little wicker basket of red and white balls of yarn beside it"
+ },
+ "vn07_cot": {
+  "input": "art/interiors_nes/villages/in/vn07_cot.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a narrow wooden cot with a knitted mustard and red blanket"
+ },
+ "vn08_counter": {
+  "input": "art/interiors_nes/villages/in/vn08_counter.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a wooden shop counter with panelled front and a brass weighing scale on top"
+ },
+ "vn08_crates": {
+  "input": "art/interiors_nes/villages/in/vn08_crates.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: wooden slatted crates of goods, a tall one behind two small ones"
+ },
+ "vn08_furs": {
+  "kind": "sprite",
+  "prompt": "NES 8-bit Mother game style, simple flat colors, black outline, no ground, no shadow, three animal pelts, white, grey and brown, hung flat on wall pegs, objects only, no animals",
+  "size": 32
+ },
+ "vn09_bed": {
+  "input": "art/interiors_nes/villages/in/vn09_bed.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a wooden bed with a thick heavy red quilt piled high and a white pillow"
+ },
+ "vn09_chest": {
+  "input": "art/interiors_nes/villages/in/vn09_chest.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: an old carved wooden chest with iron bands and a brass clasp"
+ },
+ "vn09_totem": {
+  "input": "art/interiors_nes/villages/in/vn09_totem.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a carved wooden totem post of stacked faces painted red, blue and black, spread wings at the top"
+ },
+ "vn10_bed": {
+  "input": "art/interiors_nes/villages/in/vn10_bed.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a wooden bed with a pine green blanket and a white pillow"
+ },
+ "vn10_bench": {
+  "input": "art/interiors_nes/villages/in/vn10_bench.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a low wooden workbench with a half-made snowshoe frame and coils of rawhide on it"
+ },
+ "vn10_shoes": {
+  "kind": "sprite",
+  "prompt": "NES 8-bit Mother game style, simple flat colors, black outline, no ground, no shadow, four wooden snowshoes with woven rawhide webbing hanging in a row, objects only",
+  "size": 48
+ },
+ "vn11_benches": {
+  "input": "art/interiors_nes/villages/in/vn11_benches.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: two tiers of pale slatted wooden sauna benches, the upper one behind the lower"
+ },
+ "vn11_stove": {
+  "input": "art/interiors_nes/villages/in/vn11_stove.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a black iron sauna stove heaped with grey stones, a wooden bucket of water with a ladle beside it"
+ },
+ "vn12_bed": {
+  "input": "art/interiors_nes/villages/in/vn12_bed.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a plain wooden bed with a dark grey wool blanket and a white pillow"
+ },
  "vp01_bed": {
   "input": "art/interiors_nes/villages/in/vp01_bed.png",
   "kind": "edit",
@@ -843,5 +1008,90 @@
   "input": "art/interiors_nes/villages/in/vs12_hammock.png",
   "kind": "edit",
   "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a striped red and yellow cloth hammock sagging between two wooden posts"
+ },
+ "vw01_cot": {
+  "input": "art/interiors_nes/villages/in/vw01_cot.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a low iron cot with a thin grey blanket"
+ },
+ "vw01_heap": {
+  "input": "art/interiors_nes/villages/in/vw01_heap.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a heap of rusty mismatched gears, cogs, pipes and metal plates"
+ },
+ "vw02_chair": {
+  "input": "art/interiors_nes/villages/in/vw02_chair.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a plain wooden chair seen from behind, facing away"
+ },
+ "vw02_eye": {
+  "kind": "sprite",
+  "prompt": "NES 8-bit Mother game style, simple flat colors, black outline, no ground, no shadow, a single large eye painted on a dark wall in white and red paint, wide open, flat, an object only",
+  "size": 24
+ },
+ "vw03_bunk": {
+  "input": "art/interiors_nes/villages/in/vw03_bunk.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a plain iron bunk bed, grey blankets and white pillows on both decks, a ladder at the end"
+ },
+ "vw03_shape": {
+  "input": "art/interiors_nes/villages/in/vw03_shape.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a plain iron bunk bed, grey blankets and white pillows, a still human-sized lump under the lower blanket"
+ },
+ "vw04_cot": {
+  "input": "art/interiors_nes/villages/in/vw04_cot.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a low iron cot with a thin grey blanket"
+ },
+ "vw04_lamp": {
+  "input": "art/interiors_nes/villages/in/vw04_lamp.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a thin black standing lamp with a dim yellow cloth shade"
+ },
+ "vw04_red": {
+  "input": "art/interiors_nes/villages/in/vw04_red.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a standing lamp with a red glass shade glowing red"
+ },
+ "vw06_bed": {
+  "input": "art/interiors_nes/villages/in/vw06_bed.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a plain bed with a dark red blanket and a grey pillow"
+ },
+ "vw06_bench": {
+  "input": "art/interiors_nes/villages/in/vw06_bench.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a low wooden workbench with one blank white mask lying on it"
+ },
+ "vw06_masks": {
+  "kind": "sprite",
+  "prompt": "NES 8-bit Mother game style, simple flat colors, black outline, no ground, no shadow, rows of blank white oval masks with empty eye holes hung on a dark wall, objects only, no people",
+  "size": 64
+ },
+ "vw07_chair": {
+  "input": "art/interiors_nes/villages/in/vw07_chair.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a plain wooden chair seen from behind, facing the table"
+ },
+ "vw07_cot": {
+  "input": "art/interiors_nes/villages/in/vw07_cot.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a low iron cot with a thin grey blanket"
+ },
+ "vw07_radio": {
+  "input": "art/interiors_nes/villages/in/vw07_radio.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a small wooden table with an old valve radio on it, a cloth speaker grille and a glowing orange dial"
+ },
+ "vw08_bed": {
+  "input": "art/interiors_nes/villages/in/vw08_bed.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: a small child's bed with a faded red blanket and a white pillow"
+ },
+ "vw08_dolls": {
+  "input": "art/interiors_nes/villages/in/vw08_dolls.png",
+  "kind": "edit",
+  "prompt": "Repaint this exact drawing as NES 8-bit furniture in the style of Mother 1 (EarthBound Beginnings): keep the exact same shape, outline, parts and the 45 degree oblique top and right side, front face square on; flat colours, black outline, few colours, no gradients, no shading beyond one light and one dark tone: wooden shelves full of little old dolls in faded dresses, all sitting turned to the left"
  }
 }

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0304-rope-post-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAgCAYAAAAbifjMAAAAgklEQVR4nGNgGAWjYBRQBTBiEftPpDqsEv8rIgzgnIv3H4Hp7Sff4TSEiYFCwDT0DWBE4/9/8eAAhiIJBQdsasGABV0gMTyI+i7A5wpGYtMByGBshjAxEAlAmqGu+z9g0ciIzRVM9HQBdQyQQPMGRkLCA+BpBDk6SS1QYHI4CxiSAQA/SS0ru5oszQAAAABJRU5ErkJggg==",
+      "format": "png"
+    },
+    "description": "<elided 327 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "bd76be74-fbdc-4e05-98f5-7acd32bad27e",
+    "generation_id": "5f7cca42-70c5-4123-a0c9-69f44033ac02"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "rope-post-0.png"
+  ]
+}

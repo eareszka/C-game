@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0259-television-0-pad-repaint-as-a-mother-1-earthboun",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 472 characters>",
+      "format": "png"
+    },
+    "description": "<elided 339 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "b73ed682-5e60-4688-b032-513dd0a3d279",
+    "generation_id": "bd73cd95-c586-4ee2-9271-4e267475ae7e"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "television-0.png"
+  ]
+}

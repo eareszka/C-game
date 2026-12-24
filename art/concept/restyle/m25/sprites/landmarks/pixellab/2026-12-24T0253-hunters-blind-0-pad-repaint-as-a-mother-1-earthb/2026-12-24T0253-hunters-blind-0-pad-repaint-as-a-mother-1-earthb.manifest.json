@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0253-hunters-blind-0-pad-repaint-as-a-mother-1-earthb",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 508 characters>",
+      "format": "png"
+    },
+    "description": "<elided 342 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "2eca2765-dbf2-4a69-a201-1f99cf1f3f56",
+    "generation_id": "5fe6385c-a78c-4a97-842f-513e827141c6"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "hunters-blind-0.png"
+  ]
+}

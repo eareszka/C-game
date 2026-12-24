@@ -105,6 +105,7 @@ static int poi_door = -1;
 // --room N (run.bat --room N): start inside room N (set up after the debug start,
 // which it replaces: see there). -1 once done.
 static int start_room = -1;
+static int start_at_x = -1, start_at_y = -1;   // --at X Y: a debug run starts on the overworld at that tile
 
 static const char* overworld_song(const Tilemap* map, const Overworld& ow) {
     if (const char* s = poi_song()) return s;   // the Blank's silence, the bandstand's tune
@@ -364,6 +365,7 @@ int main(int argc, char *argv[])
         else if (strcmp(argv[i], "--intro") == 0) preview_intro = true;
         else if (strcmp(argv[i], "--raft") == 0) { debug = true; raft_start = true; }
         else if (strcmp(argv[i], "--room") == 0 && i + 1 < argc) { debug = true; start_room = atoi(argv[++i]); }
+        else if (strcmp(argv[i], "--at") == 0 && i + 2 < argc) { debug = true; start_at_x = atoi(argv[++i]); start_at_y = atoi(argv[++i]); }
         else                                 seed_arg = argv[i];
     }
     BattleScene::debug_keys = debug;
@@ -1077,7 +1079,12 @@ int main(int argc, char *argv[])
     // A debug run starts in it; out either way is in front of the spawn house.
     // Not with --room: that run starts in the room asked for, by its door on the
     // overworld (two starts fought over where the player was).
-    if (debug && start_room < 0 && !raft_start) enter_chase_test();
+    if (debug && start_room < 0 && !raft_start && start_at_x < 0) enter_chase_test();
+    if (start_at_x >= 0) {             // --at X Y: on the overworld, standing on that tile
+        ow.x  = start_at_x * TILE_SIZE + TILE_SIZE * 0.5f - (HB_X1 + HB_X2) * 0.5f;
+        ow.y  = start_at_y * TILE_SIZE + TILE_SIZE * 0.5f - (HB_Y1 + HB_Y2) * 0.5f;
+        state = STATE_OVERWORLD;
+    }
     // --room N: straight into room N, as though come in by its door in the world (so out
     // is outside it) -- or, an upstairs or a stairwell with no door of its own, by the
     // door of the room whose stairs reach it and then up them (a breadth-first walk).
@@ -1897,8 +1904,8 @@ int main(int argc, char *argv[])
                 // Row 11: the story, as far as a stage (its beaten bits set to there)
                 if (dbg_sel == 11 && step)
                     story_set_stage((StoryStage)((story_stage() + step + STORY_STAGE_COUNT) % STORY_STAGE_COUNT));
-                if (dbg_sel == 12 && step)   // the sites, the hall, the worm's village, the lighthouse, the bat's tree, the wharf's tip
-                    dbg_story_go = (dbg_story_go + step + STORY_BOSS_COUNT + 5) % (STORY_BOSS_COUNT + 5);
+                if (dbg_sel == 12 && step)   // the sites, the hall, the worm's village, the lighthouse, the bat's tree, the wharf's tip, the starter cave and graveyard
+                    dbg_story_go = (dbg_story_go + step + STORY_BOSS_COUNT + 7) % (STORY_BOSS_COUNT + 7);
             }
 
             bool dbg_confirm = input_pressed(&in, SDL_SCANCODE_RETURN) ||
@@ -1955,6 +1962,10 @@ int main(int argc, char *argv[])
                         { tx = map->doors[map->lighthouse_door].x; ty = map->doors[map->lighthouse_door].y; }
                 } else if (dbg_story_go == STORY_BOSS_COUNT + 3) {
                     if (int t = story_quest_tree(map); t >= 0) { tx = map->dungeon_entrances[t].x; ty = map->dungeon_entrances[t].y + 2; }
+                } else if (dbg_story_go == STORY_BOSS_COUNT + 5) {   // two below the starter cave's hole
+                    tx = DNG_FIXED_CAVE_X; ty = DNG_FIXED_CAVE_Y + 2;
+                } else if (dbg_story_go == STORY_BOSS_COUNT + 6) {   // two below the starting graveyard's way in
+                    tx = DNG_FIXED_GRAVE_X; ty = DNG_FIXED_GRAVE_Y + 2;
                 } else {
                     if (map->wharf_tip.x >= 0) { tx = map->wharf_tip.x; ty = map->wharf_tip.y; }
                 }
@@ -4451,6 +4462,10 @@ int main(int argc, char *argv[])
                     SDL_snprintf(gbuf, sizeof(gbuf), "GO: < TOWN 1 LIGHTHOUSE >");
                 else if (dbg_story_go == STORY_BOSS_COUNT + 3)
                     SDL_snprintf(gbuf, sizeof(gbuf), "GO: < QUEST TREE >");
+                else if (dbg_story_go == STORY_BOSS_COUNT + 5)
+                    SDL_snprintf(gbuf, sizeof(gbuf), "GO: < STARTER CAVE >");
+                else if (dbg_story_go == STORY_BOSS_COUNT + 6)
+                    SDL_snprintf(gbuf, sizeof(gbuf), "GO: < STARTER GRAVEYARD >");
                 else
                     SDL_snprintf(gbuf, sizeof(gbuf), "GO: < WHARF TIP >");
                 draw_row(12, gbuf, dbg_sel == 12);

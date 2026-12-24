@@ -1,0 +1,47 @@
+[
+ {
+  "name": "p144_079",
+  "box": [
+   144,
+   79,
+   168,
+   94
+  ],
+  "what": "wall shelf with two blue and white plates",
+  "colours": [
+   "fcfcfc",
+   "0050f8",
+   "785830"
+  ]
+ },
+ {
+  "name": "p140_102",
+  "box": [
+   140,
+   102,
+   177,
+   120
+  ],
+  "what": "blue kitchen cupboard with a pale wooden worktop",
+  "colours": [
+   "bcbeca",
+   "d7a175",
+   "0050f8"
+  ]
+ },
+ {
+  "name": "p180_102",
+  "box": [
+   180,
+   102,
+   203,
+   120
+  ],
+  "what": "small white kitchen stove with black hob",
+  "colours": [
+   "e8e0c0",
+   "b2966a",
+   "34343e"
+  ]
+ }
+]

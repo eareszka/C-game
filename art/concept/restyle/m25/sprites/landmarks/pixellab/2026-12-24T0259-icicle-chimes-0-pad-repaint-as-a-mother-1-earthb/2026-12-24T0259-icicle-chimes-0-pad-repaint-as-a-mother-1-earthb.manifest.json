@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0259-icicle-chimes-0-pad-repaint-as-a-mother-1-earthb",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 384 characters>",
+      "format": "png"
+    },
+    "description": "<elided 342 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "f5e4d017-7233-42e4-aa2c-f70b95fa278f",
+    "generation_id": "eed7c90c-2e36-4db0-b645-822be0ffdfb7"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "icicle-chimes-0.png"
+  ]
+}

@@ -20,7 +20,7 @@ def design():
          'a wooden well winch: two posts, a drum wound with thick rope, an iron crank handle', PAL)
     furn(r, 'vs10_buckets', lambda: pails(r, 150, back_row(150, 16, 4) + 4, n=2),
          'two wooden buckets with rope handles', PAL)
-    furn(r, 'vs10_mat', lambda: mat_bed(r, 106, 134),
+    furn(r, 'vs10_mat', lambda: mat_bed(r, *place(106, 134, 26, 9)),
          'a woven grey sleeping mat with white stripes and a rolled pillow, lying flat', PAL)
     wall(r, 'vs10_pick', 'an iron pickaxe and a short shovel crossed on a wall, objects only, no people', 16, 76, 74)
     return done(r, 'desert 10', PAL)

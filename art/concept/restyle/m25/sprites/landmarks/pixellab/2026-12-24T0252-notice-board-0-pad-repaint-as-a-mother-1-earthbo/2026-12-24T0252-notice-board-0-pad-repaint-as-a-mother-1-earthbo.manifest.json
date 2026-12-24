@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0252-notice-board-0-pad-repaint-as-a-mother-1-earthbo",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 536 characters>",
+      "format": "png"
+    },
+    "description": "<elided 341 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "4c5db6ab-8b1e-4c27-9c40-5a2ac13f0a1e",
+    "generation_id": "b34c41fb-df29-435e-8db0-4a56b3f997f7"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "notice-board-0.png"
+  ]
+}

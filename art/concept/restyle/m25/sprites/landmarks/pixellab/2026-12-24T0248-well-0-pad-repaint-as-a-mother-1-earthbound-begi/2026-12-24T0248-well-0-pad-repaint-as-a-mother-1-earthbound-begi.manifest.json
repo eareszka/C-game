@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0248-well-0-pad-repaint-as-a-mother-1-earthbound-begi",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 536 characters>",
+      "format": "png"
+    },
+    "description": "<elided 333 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "3942d2b0-3d5a-4fc7-a08c-e5da474e8f00",
+    "generation_id": "2f756c2e-4915-439c-bdeb-45706cfdcbca"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "well-0.png"
+  ]
+}

@@ -108,7 +108,7 @@ static const MaterialDef MATERIALS[MAT_COUNT] = {
     // name             floor              minimap wall       up to
     // the ground: grey, olive brown, green, indigo, dark red, a darker olive
     // gold, and black stone outlined in light purple (the user's, an ore each)
-    { "Stone",        {108,108,116,255}, { 74, 74, 80,255}, 0.3722f, {0x59,0x59,0x65,255}, {0x47,0x47,0x51,255}, false },
+    { "Stone",        {160,160,160,255}, { 96, 96, 96,255}, 0.3722f, {0x28,0x28,0x28,255}, {0x00,0x00,0x00,255}, false },   // the restyle's greys (art/direction/MOTHER25_STYLE.md)
     { "Bronze",       {110, 88, 58,255}, { 52, 30, 16,255}, 0.4520f, {0x60,0x50,0x28,255}, {0x46,0x34,0x22,255}, false },   // its rock's shade: { 92, 74, 48} drew as the floor's own palette colour
     { "Emerald",      { 70,105, 78,255}, { 46, 78, 58,255}, 0.4935f, {0x29,0x63,0x3e,255}, {0x23,0x54,0x36,255}, false },
     { "Veyrite",      { 90, 80, 74,255}, { 60, 65,100,255}, 0.5728f, {0x37,0x38,0x7b,255}, {0x30,0x1b,0x5a,255}, false },
@@ -4527,8 +4527,10 @@ static SDL_Texture* torch_tex(SDL_Renderer* ren, Flame flame) {
 
 // The glows of n torches, a row each, a cell a frame: the wall behind the
 // torch (wall(i, x, y), a cell's pixel, 0 where there is none to light) inside
-// that frame's disc, each pixel pulled two fifths of the way to the torch's
-// light there (torch_light) and put back on the palette -- nothing blends.
+// that frame's disc, every other pixel of it, on a checker, the torch's light
+// there (torch_light) -- the restyle's one way of shading (art/direction/
+// MOTHER25_STYLE.md), so nothing blends and no tone between appears. The wall's
+// black lines stay black.
 template <class Wall> static SDL_Texture* torch_glow_tex(SDL_Renderer* ren, int n, Wall wall) {
     const int nf = (int)s_torch.glow.size();
     SDL_Surface* s = SDL_CreateRGBSurfaceWithFormat(0, nf * GLOW_G, n * GLOW_G, 32, SDL_PIXELFORMAT_RGBA32);
@@ -4544,8 +4546,8 @@ template <class Wall> static SDL_Texture* torch_glow_tex(SDL_Renderer* ren, int 
                     const uint32_t c = dx * dx + dy * dy <= r * r ? wall(i, x, y) : 0;
                     if (!(c >> 24)) continue;
                     const uint8_t* w = (const uint8_t*)&c;
-                    const SDL_Color m = fc_snap((uint8_t)(w[0] + (to[0] - w[0]) * 2 / 5), (uint8_t)(w[1] + (to[1] - w[1]) * 2 / 5),
-                                                (uint8_t)(w[2] + (to[2] - w[2]) * 2 / 5));
+                    if ((x + y) & 1 || !(w[0] | w[1] | w[2])) continue;           // the checker's other half, and the wall's lines: the wall
+                    const SDL_Color m = fc_snap(to[0], to[1], to[2]);
                     const uint8_t out[4] = { m.r, m.g, m.b, 255 };
                     memcpy((uint8_t*)s->pixels + (i * GLOW_G + y) * s->pitch + (k * GLOW_G + x) * 4, out, 4);
                 }
@@ -6119,7 +6121,7 @@ static void oasis_bake(const DungeonMap* d, SDL_Renderer* ren) {
     const int W = d->oasis_w, H = OASIS_PX_H;
     SDL_Surface* surf = SDL_CreateRGBSurfaceWithFormat(0, W, H, 32, SDL_PIXELFORMAT_RGBA32);
     if (!surf) return;
-    const uint32_t RAMP[3] = { 0xFF000000u, 0xFF0C232Du, 0xFF16465Cu };   // RGBA32 as ABGR words
+    const uint32_t RAMP[4] = { 0xFF000000u, 0xFF0C232Du, 0xFF16465Cu, 0xFF16465Cu };   // RGBA32 as ABGR words; the texture's lit flecks (3) as its base
     const uint32_t DOT = 0xFF582A3Bu, AIR = 0xFF703C42u, BLACK = 0xFF000000u;
     for (int y = 0; y < H; y++) {
         uint32_t* row = (uint32_t*)((uint8_t*)surf->pixels + y * surf->pitch);

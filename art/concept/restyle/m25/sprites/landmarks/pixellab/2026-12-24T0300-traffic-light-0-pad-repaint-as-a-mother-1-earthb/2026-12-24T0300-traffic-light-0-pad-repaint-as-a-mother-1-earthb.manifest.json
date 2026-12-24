@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0300-traffic-light-0-pad-repaint-as-a-mother-1-earthb",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 416 characters>",
+      "format": "png"
+    },
+    "description": "<elided 342 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "1e0f5e4a-7ac4-4e01-a94b-10d719e77a2d",
+    "generation_id": "7db0030a-5279-4466-89cd-5c9dfc890144"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "traffic-light-0.png"
+  ]
+}

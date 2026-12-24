@@ -1,0 +1,61 @@
+[
+ {
+  "name": "p112_063",
+  "box": [
+   112,
+   63,
+   128,
+   81
+  ],
+  "what": "pair of cream curtains hung open at a window",
+  "colours": [
+   "e8e0c0",
+   "a4aaba"
+  ]
+ },
+ {
+  "name": "p134_071",
+  "box": [
+   134,
+   71,
+   154,
+   91
+  ],
+  "what": "wooden plaque with two crossed axes, red handles",
+  "colours": [
+   "815423",
+   "b6433d",
+   "848694"
+  ]
+ },
+ {
+  "name": "p190_075",
+  "box": [
+   190,
+   75,
+   216,
+   90
+  ],
+  "what": "wall shelf of paper parcels tied with string",
+  "colours": [
+   "d7a175",
+   "815423",
+   "37387b"
+  ]
+ },
+ {
+  "name": "p112_099",
+  "box": [
+   112,
+   99,
+   160,
+   121
+  ],
+  "what": "wooden workbench with a saw and hammer",
+  "colours": [
+   "d7a175",
+   "815423",
+   "b2966a"
+  ]
+ }
+]

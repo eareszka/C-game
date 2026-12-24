@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0255-dry-fountain-0-pad-repaint-as-a-mother-1-earthbo",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 632 characters>",
+      "format": "png"
+    },
+    "description": "<elided 341 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "f7a601a0-bdbb-4379-9701-440ff87400db",
+    "generation_id": "2a6a2ef2-43f9-4586-b91b-82700c4c0a5d"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "dry-fountain-0.png"
+  ]
+}

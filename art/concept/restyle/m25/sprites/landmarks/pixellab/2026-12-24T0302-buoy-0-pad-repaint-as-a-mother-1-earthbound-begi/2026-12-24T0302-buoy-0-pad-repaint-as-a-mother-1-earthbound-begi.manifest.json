@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0302-buoy-0-pad-repaint-as-a-mother-1-earthbound-begi",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 400 characters>",
+      "format": "png"
+    },
+    "description": "<elided 333 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "7c9abba9-cdf1-42e8-9ef8-d2825078317b",
+    "generation_id": "4374282b-a3e8-431f-91ff-6afafc5c7fe0"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "buoy-0.png"
+  ]
+}

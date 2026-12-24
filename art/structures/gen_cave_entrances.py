@@ -59,7 +59,7 @@ MAX_COLOURS = 4           # tools/palette_pass.py's rule, per cell, key not coun
 # stamped blocks; lit is its gem, so the flecks read as the ore.
 K = (0, 0, 0)
 TONES = [
-    ("stone",         [K, (71, 71, 81),  (132, 134, 148), (188, 190, 202)]),
+    ("stone",         [K, (0x60, 0x60, 0x60), (0xa0, 0xa0, 0xa0), (0xfc, 0xfc, 0xfc)]),   # the restyle's greys; the lit tone only on the sparse glints (the user, 2026-12-23) (art/direction/MOTHER25_STYLE.md)
     ("bronze",        [K, (52, 30, 16),  (129, 84, 35),   (216, 152, 48)]),
     ("emerald",       [K, (35, 84, 54),  (79, 166, 103),  (168, 240, 188)]),
     ("veyrite",       [K, (48, 27, 90),  (55, 90, 148),   (132, 167, 233)]),
@@ -67,11 +67,14 @@ TONES = [
     ("kharvite",      [K, (104, 80, 24), (201, 164, 51),  (250, 228, 136)]),
     ("reality_shard", [K, (43, 31, 64),  (102, 75, 149),  (182, 156, 238)]),
 ]
+# The tones the drawings (cave_entrance, ladder_up) are made in: stone's before the restyle. Every
+# material, stone too, is a swap from these.
+ART_TONES = [K, (71, 71, 81), (132, 134, 148), (188, 190, 202)]
 # The cliff islands are painted in the same ramps (src/cliff_paint.cpp): an
 # island takes the tones of the ore of the cave inside it, and one with no cave
 # this default -- ash taupe (the user, 2026-10-27, after the Yume Nikki references: the
 # Mother 1 cliffs' olive was the loudest colour in the wasteland), apart from every ore's ramp.
-DEFAULT = [K, (0x58, 0x35, 0x18), (0x8d, 0x6b, 0x4f), (0xb2, 0x96, 0x6a)]
+DEFAULT = [K, (0x68, 0x58, 0x00), (0x88, 0x58, 0x2b), (0xc0, 0xa8, 0x50)]   # the restyle's browns (2026-12-23); was 583518 8d6b4f b2966a
 TONES_INC = os.path.join(ROOT, "src", "ore_tones.inc")
 MOUTH = (0, 0, 48, 32)    # x, y, w, h in the export
 PIT = (48, 0, 16, 16)
@@ -104,7 +107,7 @@ def variants():
     """[(name, mouth, pit, ladder up)] RGBA images in Material order."""
     art = Image.open(ART).convert("RGBA")
     up = Image.open(LADDER_UP).convert("RGBA")
-    master = TONES[0][1]
+    master = ART_TONES
     out = []
     for name, tones in TONES:
         swap = dict(zip(master, tones))

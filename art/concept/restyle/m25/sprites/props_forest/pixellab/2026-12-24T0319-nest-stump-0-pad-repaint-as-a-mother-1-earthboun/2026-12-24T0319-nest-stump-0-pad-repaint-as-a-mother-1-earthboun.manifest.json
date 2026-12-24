@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0319-nest-stump-0-pad-repaint-as-a-mother-1-earthboun",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 332 characters>",
+      "format": "png"
+    },
+    "description": "<elided 347 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "70cd7878-f542-45e5-a349-dac57b862f70",
+    "generation_id": "696e8b9a-ee5e-48bc-9c34-c7e98b9fc41d"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "nest-stump-0.png"
+  ]
+}

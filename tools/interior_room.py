@@ -27,7 +27,7 @@ U glass; R and C cloth (a blanket, a sofa, books), c the second lit; N iron, I l
 from entrance_shapes import Grid, check, stand, depth_layers, four_per_cell, STEP
 from interior_sizes import DOOR, BED, TALL, WINDOW
 
-BASE = {'K': '000000', 'F': '94703d', 'P': 'd7a175',
+BASE = {'K': '000000', 'F': '94703d', 'P': 'd7a175', 'J': '88582b',   # J: the front door's
         'T': 'c18a39',                                    # honey boards
         'U': '84a7e9', 'N': '474751', 'I': '848694'}     # glass; iron and lit iron
 W, H = 320, 240
@@ -168,9 +168,62 @@ def window(r, x0, y0):
             r.put(px, py, 'm', BACK)
 
 
+# The houses' front door from outside (the first house's: art/concept/restyle/v4/before/house0.png,
+# 32..47 x 80..95), at the rooms' door size (the user, 2026-12-23: interior doors the exterior's
+# colour and style, at the interior height): a black doorway, the leaf in J with four panels each
+# black on its top and left, a knob on the left standing into the doorway, its shadow under it.
+DOOR_COLS = {
+    10: 'KBLPPSLPPK',             # in a side wall, along its slant: the leaf foreshortened to 8
+    14: 'KKBLPPPSLPPPBK',         # square on (DOOR_FRONT): the exterior's own 11-wide leaf
+}
+
+
+def door_rows(tall):
+    """The roles of a door's rows, top to bottom: the exterior's 13-row leaf (a border, a 1+3
+    panel, a rail, a 1+5 panel, a border) stretched to tall - 3 between a black lintel and the
+    exterior's two black rows of sill."""
+    t = (tall - 8) * 3 // 8
+    return 'KBL' + 'P' * t + 'SL' + 'P' * (tall - 8 - t) + 'BKK'
+
+
+def door_tone(i, v, w, tall):
+    """'K' or 'J' for column i (0 the knob's side) and row v (0 the top) of a w by tall door."""
+    c, rows = DOOR_COLS[w], door_rows(tall)
+    r = rows[v]
+    knob = c.index('B') - 1
+    lower = rows.index('L', rows.index('S'))
+    if i == knob and v in (lower, lower + 1):
+        return 'J'                                   # the knob, into the doorway
+    if i == knob + 1 and v == lower + 2:
+        return 'K'                                   # and its shadow on the leaf's edge
+    if c[i] == 'K' or r == 'K':
+        return 'K'
+    if c[i] == 'L' and r in 'LP' or r == 'L' and c[i] in 'LP':
+        return 'K'
+    return 'J'
+
+
+def slant(r, cols, base_of):
+    """The door (door_tone) over the columns cols of a 45-degree wall, each column standing on
+    its own foot base_of(x), DOOR[1] tall; its knob on the nearer end (the lower foot)."""
+    cols = list(cols)
+    if base_of(cols[-1]) > base_of(cols[0]):
+        cols.reverse()
+    tall = DOOR[1]
+    for i, x in enumerate(cols):
+        f = base_of(x)
+        for v in range(tall):
+            r.put(x, f - tall + 1 + v, door_tone(i, v, len(cols), tall), f)
+
+
 def door(r):
+    """The front door on the left wall, slanting back with it (door_tone)."""
+    slant(r, range(34, 34 + DOOR[0]), foot_of)
+
+
+def barn_door(r):
     """The plank door on the left wall, slanting back with it: dark seams
-    between its planks, black round it, a knob."""
+    between its planks, black round it, a knob (a barn's, art/interiors_nes/barn_common.py)."""
     x0 = 34
     x1, tall = x0 + DOOR[0] - 1, DOOR[1] - 1
     for x in range(x0, x1 + 1):

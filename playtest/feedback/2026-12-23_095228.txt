@@ -1,0 +1,8 @@
+fix top left area of entire roof
+
+state overworld
+seed 2292
+player px 48056,48538 tile 1501,1516
+worldgen 39
+frame 1280x960
+taken 2026-12-23 09:52:28

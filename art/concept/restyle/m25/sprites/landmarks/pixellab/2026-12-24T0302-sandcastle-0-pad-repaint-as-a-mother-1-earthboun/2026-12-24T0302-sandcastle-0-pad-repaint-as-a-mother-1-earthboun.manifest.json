@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0302-sandcastle-0-pad-repaint-as-a-mother-1-earthboun",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 372 characters>",
+      "format": "png"
+    },
+    "description": "<elided 339 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "9de607ab-4022-4baa-9799-e0f8f6f014fd",
+    "generation_id": "7f2bd10a-5c1a-4878-a50b-d9999b261c63"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "sandcastle-0.png"
+  ]
+}

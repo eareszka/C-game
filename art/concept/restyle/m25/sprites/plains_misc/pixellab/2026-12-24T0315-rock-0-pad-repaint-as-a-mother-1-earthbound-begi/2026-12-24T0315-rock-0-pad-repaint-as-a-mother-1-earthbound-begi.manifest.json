@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0315-rock-0-pad-repaint-as-a-mother-1-earthbound-begi",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 280 characters>",
+      "format": "png"
+    },
+    "description": "<elided 340 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "624ef0fc-2954-4dc1-acf0-cc1bd2b3af98",
+    "generation_id": "cc138e5b-dca5-49fc-983d-68c13fea5ab2"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "rock-0.png"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0301-birdcage-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 444 characters>",
+      "format": "png"
+    },
+    "description": "<elided 337 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "653eb61e-aaa8-4aef-81f0-918db835ed19",
+    "generation_id": "b02c8d3c-57a3-4ae7-906f-9c13fe96a910"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "birdcage-0.png"
+  ]
+}

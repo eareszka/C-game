@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0822-vn08-crates-repaint-this-exact-drawing-as-nes-8",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 376 characters>",
+      "format": "png"
+    },
+    "description": "<elided 377 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "77d76da9-dc5f-4aee-8357-91df6634f5d8",
+    "generation_id": "e70edfc1-c0f3-4c09-81a0-c9ec19cbc2c7"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vn08-crates.png"
+  ]
+}

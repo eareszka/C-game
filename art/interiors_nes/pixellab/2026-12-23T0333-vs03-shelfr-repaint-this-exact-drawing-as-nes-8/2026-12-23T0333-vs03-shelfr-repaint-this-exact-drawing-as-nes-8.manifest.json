@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0333-vs03-shelfr-repaint-this-exact-drawing-as-nes-8",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 420 characters>",
+      "format": "png"
+    },
+    "description": "<elided 399 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "998febcc-80f9-4917-9bcb-8b56b8d2ae3d",
+    "generation_id": "b235e8f4-0617-4153-9a98-e810ac7ff476"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vs03-shelfr.png"
+  ]
+}

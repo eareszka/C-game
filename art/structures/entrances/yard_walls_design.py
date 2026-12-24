@@ -29,6 +29,8 @@ from interior_style import MATERIALS
 # a top its lightest tone, a front the next, a side turned away the darkest
 PAL = dict(zip('LMD', MATERIALS['wood']['tones']), K='000000',
            **dict(zip('lmd', MATERIALS['stone']['tones'])))
+PAL.update({'L': 'c0a850', 'M': '88582b', 'D': '685800',         # the restyle's wood and greys (2026-12-23), as the sheet has them
+            'l': 'fcfcfc', 'm': 'a0a0a0', 'd': '606060'})
 STONE = {'D': 'd', 'M': 'm', 'L': 'l'}
 CELL, PIECES = 16, 16
 P = 2                      # the post: this far into its cell across, at the cell's d = 0

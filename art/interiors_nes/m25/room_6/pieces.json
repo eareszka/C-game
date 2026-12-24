@@ -1,0 +1,60 @@
+[
+ {
+  "name": "p112_063",
+  "box": [
+   112,
+   63,
+   128,
+   81
+  ],
+  "what": "pair of cream curtains hung open at a window",
+  "colours": [
+   "e8e0c0",
+   "a4aaba"
+  ]
+ },
+ {
+  "name": "p192_063",
+  "box": [
+   192,
+   63,
+   208,
+   81
+  ],
+  "what": "pair of cream curtains hung open at a window",
+  "colours": [
+   "e8e0c0",
+   "a4aaba"
+  ]
+ },
+ {
+  "name": "p112_101",
+  "box": [
+   112,
+   101,
+   154,
+   121
+  ],
+  "what": "brown leather sofa with a cushion",
+  "colours": [
+   "583518",
+   "815423",
+   "d89830"
+  ]
+ },
+ {
+  "name": "p192_102",
+  "box": [
+   192,
+   102,
+   224,
+   121
+  ],
+  "what": "single bed with a dark red blanket and white pillow",
+  "colours": [
+   "792727",
+   "b6433d",
+   "fcfcfc"
+  ]
+ }
+]

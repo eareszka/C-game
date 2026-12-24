@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0255-canopy-rug-0-pad-repaint-as-a-mother-1-earthboun",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 556 characters>",
+      "format": "png"
+    },
+    "description": "<elided 339 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "a37885cd-e665-4e19-a99d-7ff21349f445",
+    "generation_id": "a8d8e38a-7ad8-4944-9c83-86493a0d2922"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "canopy-rug-0.png"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-22T0739-vs02-loom-repaint-this-exact-drawing-as-nes-8-bi",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 476 characters>",
+      "format": "png"
+    },
+    "description": "<elided 390 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "6f2ecf4e-3161-4cd3-bdac-d8ce0e87ce64",
+    "generation_id": "80b75b00-556c-4186-a8ad-c12b1562de97"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vs02-loom.png"
+  ]
+}

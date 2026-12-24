@@ -1,0 +1,114 @@
+[
+ {
+  "name": "well_grass",
+  "cell": [
+   15,
+   197,
+   2,
+   2
+  ],
+  "frames": 1,
+  "what": "a stone village well with a wooden crank frame",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "88582b"
+  ]
+ },
+ {
+  "name": "well_meadow",
+  "cell": [
+   21,
+   205,
+   2,
+   2
+  ],
+  "frames": 1,
+  "what": "a stone village well with a wooden crank frame",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "88582b"
+  ]
+ },
+ {
+  "name": "barn_meadow",
+  "cell": [
+   15,
+   200,
+   6,
+   7
+  ],
+  "frames": 1,
+  "what": "a red farm barn with a gambrel roof",
+  "colours": [
+   "b70000",
+   "fcfcfc",
+   "88582b"
+  ]
+ },
+ {
+  "name": "field_meadow",
+  "cell": [
+   23,
+   206,
+   1,
+   1
+  ],
+  "frames": 1,
+  "what": "a small square of planted crop rows",
+  "colours": [
+   "107030",
+   "685800",
+   "b70000"
+  ]
+ },
+ {
+  "name": "chest",
+  "cell": [
+   28,
+   176,
+   1,
+   1
+  ],
+  "frames": 2,
+  "what": "a small wooden treasure chest with iron bands",
+  "colours": [
+   "88582b",
+   "685800",
+   "a0a0a0"
+  ]
+ },
+ {
+  "name": "rock",
+  "cell": [
+   30,
+   176,
+   1,
+   1
+  ],
+  "frames": 1,
+  "what": "a grey boulder to mine",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "gold_vein",
+  "cell": [
+   31,
+   176,
+   1,
+   1
+  ],
+  "frames": 4,
+  "what": "a grey boulder with gold ore flecks",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "f8b800"
+  ]
+ }
+]

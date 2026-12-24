@@ -19,8 +19,8 @@ and sizes each frame's glow by how tall its flame is.
 """
 import json, sys
 
-PAL = {'K': '000000', 'Y': 'f4ce80', 'G': 'd89830', 'R': 'b6433d',   # the flame: heart, body, edge
-       'I': 'c18a39', 'W': '967448', 'V': '785830'}                  # the cup, bronze; the handle, wood and its shade
+PAL = {'K': '000000', 'Y': 'f8d088', 'G': 'fc9838', 'R': 'b70000',   # the flame: heart, body, edge
+       'I': 'c0a850', 'W': '88582b', 'V': '685800'}                  # the cup, bronze; the handle, wood and its shade (the restyle's palette, 2026-12-23)
 
 CENTRE = ["................",
           ".......KK.......",

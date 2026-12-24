@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0227-chacmool-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 404 characters>",
+      "format": "png"
+    },
+    "description": "<elided 357 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "4d326342-02b1-4506-8d32-8b47ea26dc63",
+    "generation_id": "9eeeddf0-b115-450f-a4b1-a5ad197c79b2"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "chacmool-0.png"
+  ]
+}

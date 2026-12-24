@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0806-vs10-winch-repaint-this-exact-drawing-as-nes-8-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 372 characters>",
+      "format": "png"
+    },
+    "description": "<elided 395 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "649766c3-5604-4dc8-9e26-972171aab06a",
+    "generation_id": "dd0ba0d1-4926-47b8-80b2-f05537e05799"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vs10-winch.png"
+  ]
+}

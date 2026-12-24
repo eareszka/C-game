@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0820-vn04-stove-repaint-this-exact-drawing-as-nes-8-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 392 characters>",
+      "format": "png"
+    },
+    "description": "<elided 415 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "ddf83d55-6b07-44f5-a46f-1b21165195fe",
+    "generation_id": "09b6de04-fe87-4230-9401-c250307e189e"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vn04-stove.png"
+  ]
+}

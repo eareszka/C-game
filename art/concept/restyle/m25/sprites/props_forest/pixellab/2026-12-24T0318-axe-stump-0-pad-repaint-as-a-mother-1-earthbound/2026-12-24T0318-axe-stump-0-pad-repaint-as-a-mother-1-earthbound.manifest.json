@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0318-axe-stump-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 312 characters>",
+      "format": "png"
+    },
+    "description": "<elided 354 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "c41181f3-8be9-4616-8873-18a212871cd8",
+    "generation_id": "8beaf1fc-5895-46a6-8dff-fef074fb55e2"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "axe-stump-0.png"
+  ]
+}

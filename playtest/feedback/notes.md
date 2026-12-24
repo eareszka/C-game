@@ -36,3 +36,6 @@
 - 2026-12-20 00:39:42 `2026-12-20_003942.png` -- (no note)
 - 2026-12-21 01:25:23 `2026-12-21_012523.png` -- road going into bridge should be the country side 45 degree angle instead of sharp. also bridge/trail is missing peices at transition part
 - 2026-12-21 01:36:47 `2026-12-21_013647.png` -- (no note)
+- 2026-12-23 09:52:11 `2026-12-23_095211.png` -- fix top left area of entire roof
+- 2026-12-23 09:52:28 `2026-12-23_095228.png` -- fix top left area of entire roof
+- 2026-12-23 18:24:50 `2026-12-23_182450.png` -- (no note)

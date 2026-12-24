@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0822-vn08-counter-repaint-this-exact-drawing-as-nes-8",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 420 characters>",
+      "format": "png"
+    },
+    "description": "<elided 388 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "b5d9c144-988d-438b-9778-352e312d9eda",
+    "generation_id": "7b6eab7b-e3b3-4d93-9d15-ffdd5a23ba5f"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vn08-counter.png"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0309-statue-5-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 956 characters>",
+      "format": "png"
+    },
+    "description": "<elided 326 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "4e8e601a-1bfb-4145-bb47-757a1d655ab3",
+    "generation_id": "27727c5d-ef61-4f16-ac3c-bcc5a661dd40"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "statue-5-0.png"
+  ]
+}

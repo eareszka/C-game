@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0301-anchor-0-pad-repaint-as-a-mother-1-earthbound-be",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 564 characters>",
+      "format": "png"
+    },
+    "description": "<elided 335 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "b070cc06-00ca-4410-925a-eaee0940c63e",
+    "generation_id": "99842a4a-85b9-431b-a88d-7ed93bf7e802"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "anchor-0.png"
+  ]
+}

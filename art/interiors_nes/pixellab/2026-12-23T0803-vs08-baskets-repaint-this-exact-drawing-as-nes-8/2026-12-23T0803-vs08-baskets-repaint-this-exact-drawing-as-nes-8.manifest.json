@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0803-vs08-baskets-repaint-this-exact-drawing-as-nes-8",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 424 characters>",
+      "format": "png"
+    },
+    "description": "<elided 368 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "61514aac-3295-4120-889f-52d0e0ee1aa6",
+    "generation_id": "dcc37a42-9461-4b43-98bb-dd4f30564520"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vs08-baskets.png"
+  ]
+}

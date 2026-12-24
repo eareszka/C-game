@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0254-pulley-frame-0-pad-repaint-as-a-mother-1-earthbo",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 652 characters>",
+      "format": "png"
+    },
+    "description": "<elided 341 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "8e5b7fc8-ac7b-4c37-a558-2c08cb9050ce",
+    "generation_id": "e0390ec9-1b81-473b-9438-563816812e21"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "pulley-frame-0.png"
+  ]
+}

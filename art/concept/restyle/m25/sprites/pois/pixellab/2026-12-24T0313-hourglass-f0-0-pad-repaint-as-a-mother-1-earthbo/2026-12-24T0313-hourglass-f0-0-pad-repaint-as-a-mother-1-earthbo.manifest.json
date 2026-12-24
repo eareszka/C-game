@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0313-hourglass-f0-0-pad-repaint-as-a-mother-1-earthbo",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 648 characters>",
+      "format": "png"
+    },
+    "description": "<elided 327 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "b20a74e9-1b6d-469c-8226-cd49867d6d23",
+    "generation_id": "8a53f128-dd3a-4064-9f18-f9df00760130"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "hourglass-f0-0.png"
+  ]
+}

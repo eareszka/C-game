@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0257-igloo-0-pad-repaint-as-a-mother-1-earthbound-beg",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 544 characters>",
+      "format": "png"
+    },
+    "description": "<elided 334 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "51dec788-f6de-41f1-a45e-34fcb729f5ca",
+    "generation_id": "02602f48-1bd6-4e22-b6bb-1921e1b198f0"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "igloo-0.png"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0317-fallen-branch-0-pad-repaint-as-a-mother-1-earthb",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 340 characters>",
+      "format": "png"
+    },
+    "description": "<elided 331 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "64f25f18-621e-45dd-98d6-6cef5e207801",
+    "generation_id": "b85cd0e9-c50c-42e6-a6bb-94ac624e57f4"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "fallen-branch-0.png"
+  ]
+}

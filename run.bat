@@ -3,6 +3,7 @@ REM Launch the game on Windows in TEST mode (debug keys, practice enemy).
 REM play.bat starts it as a player gets it: title screen and saving.
 REM   run.bat --room N    start inside interior room N (an upstairs or a stairwell
 REM                       too, by the stairs that reach it); leaving puts you at its door
+REM   run.bat --at X Y    start on the overworld at tile X,Y (the starter cave: --at 1498 1574)
 REM game.exe is linked against the MSYS2 MinGW64 SDL2 DLLs, so those must be on
 REM PATH. Assets are loaded relative to the working directory, so cd here first.
 

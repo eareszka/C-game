@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0224-tall-grass-a-0-pad-repaint-as-a-mother-1-earthbo",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAcUlEQVR4nGNgGHygQ/o/KeJMZBlGtCs60GgsBjORbBNIbcVTRvzO7UCyGZs4UWHQIf1f+Yw0QZuZ4CyQJJINxGjG7oIOiM13TZ4yYDUMrwEVCFtghuDTjN0FFaiGEAJM2ATvrjmF4l90PimAzJRITwAAH544JDUPJo0AAAAASUVORK5CYII=",
+      "format": "png"
+    },
+    "description": "<elided 338 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "a43ffcda-b93c-472e-b5d5-c8082e32da40",
+    "generation_id": "6e867c38-1600-4a00-b7e0-73b9b9035bc2"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "tall-grass-a-0.png"
+  ]
+}

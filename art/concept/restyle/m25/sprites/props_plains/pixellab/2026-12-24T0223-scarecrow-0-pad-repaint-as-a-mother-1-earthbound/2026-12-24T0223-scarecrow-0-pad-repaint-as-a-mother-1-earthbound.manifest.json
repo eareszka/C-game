@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0223-scarecrow-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 380 characters>",
+      "format": "png"
+    },
+    "description": "<elided 327 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "32169db1-76a6-4650-a6bc-cd6943e83b81",
+    "generation_id": "21fd6f27-4053-432b-900b-9826791ab6ad"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "scarecrow-0.png"
+  ]
+}

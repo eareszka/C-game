@@ -1,0 +1,429 @@
+[
+ {
+  "name": "haystack",
+  "cell": [
+   81,
+   226,
+   2,
+   2
+  ],
+  "frames": 1,
+  "what": "a round haystack",
+  "colours": [
+   "f8b800",
+   "88582b",
+   "e8d880"
+  ]
+ },
+ {
+  "name": "hay_bale",
+  "cell": [
+   83,
+   226,
+   1,
+   1
+  ],
+  "frames": 1,
+  "what": "hay bale",
+  "colours": [
+   "c18a39",
+   "815423",
+   "282828"
+  ]
+ },
+ {
+  "name": "scarecrow",
+  "cell": [
+   84,
+   226,
+   1,
+   2
+  ],
+  "frames": 1,
+  "what": "scarecrow",
+  "colours": [
+   "b70000",
+   "c18a39",
+   "815423"
+  ]
+ },
+ {
+  "name": "handcart",
+  "cell": [
+   85,
+   226,
+   2,
+   1
+  ],
+  "frames": 1,
+  "what": "handcart",
+  "colours": [
+   "c0a850",
+   "88582b",
+   "282828"
+  ]
+ },
+ {
+  "name": "wheelbarrow",
+  "cell": [
+   87,
+   226,
+   2,
+   1
+  ],
+  "frames": 1,
+  "what": "wheelbarrow",
+  "colours": [
+   "88582b",
+   "815423",
+   "282828"
+  ]
+ },
+ {
+  "name": "barrel",
+  "cell": [
+   89,
+   226,
+   1,
+   1
+  ],
+  "frames": 1,
+  "what": "barrel",
+  "colours": [
+   "815423",
+   "88582b",
+   "282828"
+  ]
+ },
+ {
+  "name": "trough",
+  "cell": [
+   90,
+   226,
+   2,
+   1
+  ],
+  "frames": 1,
+  "what": "a wooden water trough",
+  "colours": [
+   "c18a39",
+   "6888fc",
+   "764c20"
+  ]
+ },
+ {
+  "name": "field_gate",
+  "cell": [
+   92,
+   226,
+   2,
+   2
+  ],
+  "frames": 1,
+  "what": "a wooden farm field gate",
+  "colours": [
+   "815423",
+   "88582b",
+   "282828"
+  ]
+ },
+ {
+  "name": "tall_grass_a",
+  "cell": [
+   94,
+   226,
+   1,
+   1
+  ],
+  "frames": 1,
+  "what": "a tuft of tall grass",
+  "colours": [
+   "107030"
+  ]
+ },
+ {
+  "name": "tall_grass_b",
+  "cell": [
+   95,
+   226,
+   1,
+   1
+  ],
+  "frames": 1,
+  "what": "a tuft of tall grass",
+  "colours": [
+   "107030"
+  ]
+ },
+ {
+  "name": "barn_a",
+  "cell": [
+   96,
+   226,
+   6,
+   6
+  ],
+  "frames": 1,
+  "what": "a farm barn building seen from the front at an oblique angle",
+  "colours": [
+   "7c0a1b",
+   "fcfcfc",
+   "764c20"
+  ]
+ },
+ {
+  "name": "barn_b",
+  "cell": [
+   102,
+   226,
+   5,
+   6
+  ],
+  "frames": 1,
+  "what": "a farm barn building seen from the front at an oblique angle",
+  "colours": [
+   "fcfcfc",
+   "b70000",
+   "606060"
+  ]
+ },
+ {
+  "name": "barn_c",
+  "cell": [
+   107,
+   226,
+   5,
+   6
+  ],
+  "frames": 1,
+  "what": "a farm barn building seen from the front at an oblique angle",
+  "colours": [
+   "c0a850",
+   "88582b",
+   "792727"
+  ]
+ },
+ {
+  "name": "barn_d",
+  "cell": [
+   112,
+   226,
+   6,
+   6
+  ],
+  "frames": 1,
+  "what": "a farm barn building seen from the front at an oblique angle",
+  "colours": [
+   "107030",
+   "fcfcfc",
+   "606060"
+  ]
+ },
+ {
+  "name": "barn_e",
+  "cell": [
+   118,
+   226,
+   7,
+   6
+  ],
+  "frames": 1,
+  "what": "a farm barn building seen from the front at an oblique angle",
+  "colours": [
+   "815423",
+   "b70000",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "barn_f",
+  "cell": [
+   125,
+   226,
+   6,
+   6
+  ],
+  "frames": 1,
+  "what": "a farm barn building seen from the front at an oblique angle",
+  "colours": [
+   "f8d088",
+   "88582b",
+   "c18a39"
+  ]
+ },
+ {
+  "name": "barn_g",
+  "cell": [
+   131,
+   226,
+   6,
+   6
+  ],
+  "frames": 1,
+  "what": "a farm barn building seen from the front at an oblique angle",
+  "colours": [
+   "b04800",
+   "b70000",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "barn_h",
+  "cell": [
+   137,
+   226,
+   7,
+   6
+  ],
+  "frames": 1,
+  "what": "a farm barn building seen from the front at an oblique angle",
+  "colours": [
+   "606060",
+   "88582b",
+   "a0a0a0"
+  ]
+ },
+ {
+  "name": "ball_ring",
+  "cell": [
+   144,
+   226,
+   2,
+   2
+  ],
+  "frames": 1,
+  "what": "a carved stone Mayan ball-court ring",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "chacmool",
+  "cell": [
+   146,
+   226,
+   2,
+   1
+  ],
+  "frames": 1,
+  "what": "a reclining Mayan chacmool stone statue",
+  "colours": [
+   "606060",
+   "c0a850",
+   "f8c8a0"
+  ]
+ },
+ {
+  "name": "serpent_head",
+  "cell": [
+   148,
+   226,
+   2,
+   1
+  ],
+  "frames": 1,
+  "what": "a carved stone Mayan feathered-serpent head",
+  "colours": [
+   "a0a0a0",
+   "fce4a0",
+   "004058"
+  ]
+ },
+ {
+  "name": "stele",
+  "cell": [
+   150,
+   226,
+   1,
+   2
+  ],
+  "frames": 1,
+  "what": "a carved Mayan stone stele",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "jaguar",
+  "cell": [
+   151,
+   226,
+   1,
+   2
+  ],
+  "frames": 1,
+  "what": "a carved stone Mayan jaguar statue",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "altar",
+  "cell": [
+   152,
+   226,
+   2,
+   1
+  ],
+  "frames": 1,
+  "what": "a carved stone Mayan altar",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "clay_pots",
+  "cell": [
+   154,
+   226,
+   1,
+   1
+  ],
+  "frames": 1,
+  "what": "two clay pots",
+  "colours": [
+   "b6433d",
+   "792727",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "fallen_block",
+  "cell": [
+   155,
+   226,
+   2,
+   1
+  ],
+  "frames": 1,
+  "what": "a fallen carved stone block",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "maize",
+  "cell": [
+   157,
+   226,
+   2,
+   2
+  ],
+  "frames": 1,
+  "what": "a clump of maize corn plants",
+  "colours": [
+   "107030",
+   "c18a39"
+  ]
+ }
+]

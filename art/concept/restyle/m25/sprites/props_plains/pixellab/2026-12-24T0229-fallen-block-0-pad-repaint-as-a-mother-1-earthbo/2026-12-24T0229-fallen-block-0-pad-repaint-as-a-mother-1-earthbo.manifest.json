@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0229-fallen-block-0-pad-repaint-as-a-mother-1-earthbo",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 260 characters>",
+      "format": "png"
+    },
+    "description": "<elided 345 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "0ec1bc1c-63d8-498a-8959-f1e6818f5169",
+    "generation_id": "7b456c7b-5fbf-4e32-9834-f0d10180ec4b"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "fallen-block-0.png"
+  ]
+}

@@ -177,34 +177,23 @@ def round_room(wall=None, door='plank', windows=True):
 
 
 def plank_door(r, x0, y1, fy=None):
-    """The town rooms' plank door seen square on (interior_sizes DOOR_FRONT, the player's
-    width): F planks with black seams every 4 px, black round it, a black knob; x0 its left
-    column, y1 its foot's row. Into the room's layer, standing on row fy (its foot)."""
+    """The front door seen square on (interior_sizes DOOR_FRONT, the player's width; IR.door_tone:
+    the exterior's door at the rooms' height); x0 its left column, y1 its foot's row. Into the
+    room's layer, standing on row fy (its foot)."""
     from interior_sizes import DOOR_FRONT
     dw, dh = DOOR_FRONT
     fy = y1 if fy is None else fy
-    for x in range(x0, x0 + dw):
-        for y in range(y1 - dh + 1, y1 + 1):
-            edge = x in (x0, x0 + dw - 1) or y in (y1 - dh + 1, y1)
-            r.put(x, y, 'K' if edge or (x - x0) % 4 == 0 else 'F', fy)
-    r.put(x0 + dw - 3, y1 - dh // 2, 'K', fy)          # the knob
+    for i in range(dw):
+        for v in range(dh):
+            r.put(x0 + i, y1 - dh + 1 + v, IR.door_tone(i, v, dw, dh), fy)
 
 
-def slant_door(r, cols, base_of, knob='m'):
-    """The town rooms' plank door (IR.door's drawing) standing in a 45-degree wall: over
-    the columns cols (DOOR[0] of them, left to right), each column's foot on row
-    base_of(x), DOOR[1] tall -- K round it and between its planks every 4 px, F planks,
-    a knob. Into the room's layer, each column standing on its own foot."""
-    from interior_sizes import DOOR
-    cols = list(cols)
-    tall = DOOR[1] - 1
-    for i, x in enumerate(cols):
-        f = base_of(x)
-        for y in range(f - tall, f + 1):
-            edge = i in (0, len(cols) - 1) or y in (f - tall, f)
-            r.put(x, y, 'K' if edge or i % 4 == 0 else 'F', f)
-    kx = cols[-3] if base_of(cols[0]) > base_of(cols[-1]) else cols[2]   # by the door's far edge
-    r.put(kx, base_of(kx) - tall // 2, knob, base_of(kx))
+def slant_door(r, cols, base_of, knob=None):
+    """The front door (IR.slant: the exterior's door at the rooms' height) standing in a
+    45-degree wall: over the columns cols (DOOR[0] of them), each column's foot on row
+    base_of(x), DOOR[1] tall, its knob on the nearer end. Into the room's layer, each column
+    standing on its own foot. (knob: no longer used; the door's knob is its own.)"""
+    IR.slant(r, cols, base_of)
 
 
 def side_door(r, x0):
@@ -805,6 +794,11 @@ if __name__ == '__main__':
     frames = getattr(mod, 'FRAMES', 1)
     base = mod.design(frame=0) if frames > 1 else mod.design()
     export(n, base)
+    if getattr(mod, 'M25', None) is not None:          # the restyle's walls, floor and windows (tools/m25_shell.py)
+        import m25_shell
+        m25_shell.apply(os.path.join(ROOT, 'assets', 'interiors', 'room_%d.png' % n), mod.M25)
+        import m25_furniture                            # and its furniture redrawn (tools/m25_furniture.py)
+        m25_furniture.apply('room_%d' % n)
     anim_png = os.path.join(ROOT, 'assets', 'interiors', 'room_%d_anim.png' % n)
     anim_txt = anim_png[:-3] + 'txt'
     if frames > 1:

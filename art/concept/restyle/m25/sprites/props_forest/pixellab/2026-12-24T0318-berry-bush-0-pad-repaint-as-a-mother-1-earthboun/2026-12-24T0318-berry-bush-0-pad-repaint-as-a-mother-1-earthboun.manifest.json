@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0318-berry-bush-0-pad-repaint-as-a-mother-1-earthboun",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 360 characters>",
+      "format": "png"
+    },
+    "description": "<elided 328 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "cdb6615b-fa71-47ab-ac9d-5ddc4dd3b2ce",
+    "generation_id": "686fd724-db5c-4785-a0df-46539301837a"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "berry-bush-0.png"
+  ]
+}

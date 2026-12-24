@@ -1,0 +1,1002 @@
+[
+ {
+  "name": "charcoal_mound",
+  "cell": [
+   0,
+   238,
+   3,
+   3
+  ],
+  "frames": 1,
+  "what": "charcoal mound",
+  "colours": [
+   "606060",
+   "282828",
+   "b70000"
+  ]
+ },
+ {
+  "name": "stump_throne",
+  "cell": [
+   3,
+   238,
+   2,
+   2
+  ],
+  "frames": 1,
+  "what": "stump throne",
+  "colours": [
+   "764c20",
+   "2cb844",
+   "107030"
+  ]
+ },
+ {
+  "name": "tall_mushroom",
+  "cell": [
+   5,
+   238,
+   1,
+   2
+  ],
+  "frames": 1,
+  "what": "tall mushroom",
+  "colours": [
+   "b70000",
+   "fcfcfc",
+   "f8c8a0"
+  ]
+ },
+ {
+  "name": "weapon_rack",
+  "cell": [
+   6,
+   238,
+   2,
+   2
+  ],
+  "frames": 1,
+  "what": "weapon rack",
+  "colours": [
+   "88582b",
+   "a0a0a0",
+   "685800"
+  ]
+ },
+ {
+  "name": "rope_post",
+  "cell": [
+   8,
+   238,
+   1,
+   2
+  ],
+  "frames": 1,
+  "what": "rope post",
+  "colours": [
+   "c18a39",
+   "764c20",
+   "fce4a0"
+  ]
+ },
+ {
+  "name": "scarecrow_wrong",
+  "cell": [
+   9,
+   238,
+   1,
+   2
+  ],
+  "frames": 1,
+  "what": "scarecrow wrong",
+  "colours": [
+   "c0a850",
+   "88582b",
+   "764c20"
+  ]
+ },
+ {
+  "name": "long_table",
+  "cell": [
+   10,
+   238,
+   6,
+   2
+  ],
+  "frames": 1,
+  "what": "long table",
+  "colours": [
+   "764c20",
+   "f8c8a0",
+   "f8b800"
+  ]
+ },
+ {
+  "name": "chair",
+  "cell": [
+   16,
+   238,
+   1,
+   2
+  ],
+  "frames": 1,
+  "what": "chair",
+  "colours": [
+   "88582b"
+  ]
+ },
+ {
+  "name": "wagon_burnt",
+  "cell": [
+   17,
+   238,
+   3,
+   2
+  ],
+  "frames": 1,
+  "what": "wagon burnt",
+  "colours": [
+   "c18a39",
+   "282828",
+   "815423"
+  ]
+ },
+ {
+  "name": "wagon_tipped",
+  "cell": [
+   20,
+   238,
+   3,
+   2
+  ],
+  "frames": 1,
+  "what": "wagon tipped",
+  "colours": [
+   "88582b",
+   "282828",
+   "c18a39"
+  ]
+ },
+ {
+  "name": "cactus_man",
+  "cell": [
+   23,
+   238,
+   2,
+   3
+  ],
+  "frames": 1,
+  "what": "cactus man",
+  "colours": [
+   "88582b",
+   "2cb844",
+   "685800"
+  ]
+ },
+ {
+  "name": "hot_spring",
+  "cell": [
+   25,
+   238,
+   5,
+   4
+  ],
+  "frames": 1,
+  "what": "hot spring",
+  "colours": [
+   "fcfcfc",
+   "a0a0a0",
+   "3cbcfc"
+  ]
+ },
+ {
+  "name": "ice_bench",
+  "cell": [
+   30,
+   238,
+   2,
+   2
+  ],
+  "frames": 1,
+  "what": "ice bench",
+  "colours": [
+   "6888fc",
+   "88582b",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "pedestal",
+  "cell": [
+   32,
+   238,
+   2,
+   1
+  ],
+  "frames": 1,
+  "what": "pedestal",
+  "colours": [
+   "a4e4fc",
+   "a0a0a0",
+   "606060"
+  ]
+ },
+ {
+  "name": "snow_mound",
+  "cell": [
+   34,
+   238,
+   2,
+   1
+  ],
+  "frames": 1,
+  "what": "snow mound",
+  "colours": [
+   "fcfcfc",
+   "a0a0a0"
+  ]
+ },
+ {
+  "name": "pulpit",
+  "cell": [
+   36,
+   238,
+   2,
+   3
+  ],
+  "frames": 1,
+  "what": "pulpit",
+  "colours": [
+   "606060",
+   "a0a0a0",
+   "282828"
+  ]
+ },
+ {
+  "name": "red_figure_turned",
+  "cell": [
+   38,
+   238,
+   1,
+   2
+  ],
+  "frames": 1,
+  "what": "red figure turned",
+  "colours": [
+   "b70000",
+   "7c0a1b",
+   "f87858"
+  ]
+ },
+ {
+  "name": "eye_pool",
+  "cell": [
+   39,
+   238,
+   4,
+   3
+  ],
+  "frames": 1,
+  "what": "eye pool",
+  "colours": [
+   "282828",
+   "fce4a0",
+   "606060"
+  ]
+ },
+ {
+  "name": "same_tree",
+  "cell": [
+   51,
+   238,
+   1,
+   2
+  ],
+  "frames": 1,
+  "what": "same tree",
+  "colours": [
+   "107030",
+   "2cb844",
+   "88582b"
+  ]
+ },
+ {
+  "name": "odd_tree",
+  "cell": [
+   52,
+   238,
+   1,
+   2
+  ],
+  "frames": 1,
+  "what": "odd tree",
+  "colours": [
+   "c0a850",
+   "764c20",
+   "e8d880"
+  ]
+ },
+ {
+  "name": "chess_board",
+  "cell": [
+   53,
+   238,
+   13,
+   7
+  ],
+  "frames": 1,
+  "what": "chess board",
+  "colours": [
+   "282828",
+   "c18a39",
+   "606060"
+  ]
+ },
+ {
+  "name": "prints_e",
+  "cell": [
+   79,
+   238,
+   1,
+   1
+  ],
+  "frames": 1,
+  "what": "prints e",
+  "colours": [
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "statue_0",
+  "cell": [
+   82,
+   238,
+   2,
+   4
+  ],
+  "frames": 1,
+  "what": "statue 0",
+  "colours": [
+   "fcfcfc",
+   "a0a0a0",
+   "6888fc"
+  ]
+ },
+ {
+  "name": "piano",
+  "cell": [
+   98,
+   238,
+   2,
+   2
+  ],
+  "frames": 1,
+  "what": "piano",
+  "colours": [
+   "764c20",
+   "282828",
+   "fce4a0"
+  ]
+ },
+ {
+  "name": "bathtub",
+  "cell": [
+   100,
+   238,
+   3,
+   2
+  ],
+  "frames": 1,
+  "what": "bathtub",
+  "colours": [
+   "fcfcfc",
+   "a0a0a0",
+   "6888fc"
+  ]
+ },
+ {
+  "name": "bandstand",
+  "cell": [
+   103,
+   238,
+   5,
+   4
+  ],
+  "frames": 1,
+  "what": "bandstand",
+  "colours": [
+   "815423",
+   "a0a0a0",
+   "e8d880"
+  ]
+ },
+ {
+  "name": "giant_boot",
+  "cell": [
+   108,
+   238,
+   5,
+   4
+  ],
+  "frames": 1,
+  "what": "giant boot",
+  "colours": [
+   "282828",
+   "88582b",
+   "764c20"
+  ]
+ },
+ {
+  "name": "fallen_balloon",
+  "cell": [
+   113,
+   238,
+   6,
+   3
+  ],
+  "frames": 1,
+  "what": "fallen balloon",
+  "colours": [
+   "fce4a0",
+   "7c0a1b",
+   "c0a850"
+  ]
+ },
+ {
+  "name": "birdhouse_pole",
+  "cell": [
+   119,
+   238,
+   2,
+   4
+  ],
+  "frames": 1,
+  "what": "birdhouse pole",
+  "colours": [
+   "c0a850",
+   "88582b",
+   "a0a0a0"
+  ]
+ },
+ {
+  "name": "glass_patch",
+  "cell": [
+   121,
+   238,
+   6,
+   4
+  ],
+  "frames": 1,
+  "what": "glass patch",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "snow_door",
+  "cell": [
+   127,
+   238,
+   2,
+   2
+  ],
+  "frames": 1,
+  "what": "snow door",
+  "colours": [
+   "fcfcfc",
+   "c0a850",
+   "764c20"
+  ]
+ },
+ {
+  "name": "fishing_hole",
+  "cell": [
+   129,
+   238,
+   3,
+   2
+  ],
+  "frames": 1,
+  "what": "fishing hole",
+  "colours": [
+   "fcfcfc",
+   "6888fc",
+   "88582b"
+  ]
+ },
+ {
+  "name": "staircase",
+  "cell": [
+   132,
+   238,
+   4,
+   5
+  ],
+  "frames": 1,
+  "what": "staircase",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "bottle_a",
+  "cell": [
+   137,
+   238,
+   1,
+   1
+  ],
+  "frames": 1,
+  "what": "bottle a",
+  "colours": [
+   "107030"
+  ]
+ },
+ {
+  "name": "bottle_letter",
+  "cell": [
+   139,
+   238,
+   1,
+   1
+  ],
+  "frames": 1,
+  "what": "bottle letter",
+  "colours": [
+   "107030",
+   "2cb844",
+   "fce4a0"
+  ]
+ },
+ {
+  "name": "armchair",
+  "cell": [
+   140,
+   238,
+   1,
+   2
+  ],
+  "frames": 1,
+  "what": "armchair",
+  "colours": [
+   "f87858",
+   "7c0a1b",
+   "e8d880"
+  ]
+ },
+ {
+  "name": "laundry_line_f0",
+  "cell": [
+   141,
+   238,
+   8,
+   3
+  ],
+  "frames": 1,
+  "what": "laundry line",
+  "colours": [
+   "fcfcfc",
+   "88582b",
+   "7c0a1b"
+  ]
+ },
+ {
+  "name": "hourglass_f0",
+  "cell": [
+   165,
+   238,
+   2,
+   3
+  ],
+  "frames": 1,
+  "what": "hourglass",
+  "colours": [
+   "c0a850",
+   "764c20",
+   "a4e4fc"
+  ]
+ },
+ {
+  "name": "rain_cloud_f0",
+  "cell": [
+   171,
+   238,
+   3,
+   3
+  ],
+  "frames": 1,
+  "what": "rain cloud",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "6888fc"
+  ]
+ },
+ {
+  "name": "snow_globe_f0",
+  "cell": [
+   180,
+   238,
+   6,
+   5
+  ],
+  "frames": 1,
+  "what": "snow globe",
+  "colours": [
+   "fcfcfc",
+   "764c20",
+   "c0a850"
+  ]
+ },
+ {
+  "name": "oasis_ring",
+  "cell": [
+   198,
+   238,
+   7,
+   7
+  ],
+  "frames": 1,
+  "what": "oasis ring",
+  "colours": [
+   "fcfcfc",
+   "a0a0a0",
+   "606060"
+  ]
+ },
+ {
+  "name": "eye_pool_half",
+  "cell": [
+   43,
+   238,
+   4,
+   3
+  ],
+  "frames": 1,
+  "what": "eye pool half",
+  "like": "eye_pool",
+  "colours": [
+   "282828",
+   "fce4a0",
+   "606060"
+  ]
+ },
+ {
+  "name": "eye_pool_shut",
+  "cell": [
+   47,
+   238,
+   4,
+   3
+  ],
+  "frames": 1,
+  "what": "eye pool shut",
+  "like": "eye_pool",
+  "colours": [
+   "282828",
+   "fce4a0",
+   "606060"
+  ]
+ },
+ {
+  "name": "chess_board_solved",
+  "cell": [
+   66,
+   238,
+   13,
+   7
+  ],
+  "frames": 1,
+  "what": "chess board solved",
+  "like": "chess_board",
+  "colours": [
+   "282828",
+   "c18a39",
+   "606060"
+  ]
+ },
+ {
+  "name": "prints_ne",
+  "cell": [
+   80,
+   238,
+   1,
+   1
+  ],
+  "frames": 1,
+  "what": "prints ne",
+  "like": "prints_e",
+  "colours": [
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "prints_n",
+  "cell": [
+   81,
+   238,
+   1,
+   1
+  ],
+  "frames": 1,
+  "what": "prints n",
+  "like": "prints_e",
+  "colours": [
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "statue_1",
+  "cell": [
+   84,
+   238,
+   2,
+   4
+  ],
+  "frames": 1,
+  "what": "statue 1",
+  "palette_of": "statue_0",
+  "colours": [
+   "fcfcfc",
+   "a0a0a0",
+   "6888fc"
+  ]
+ },
+ {
+  "name": "statue_2",
+  "cell": [
+   86,
+   238,
+   2,
+   4
+  ],
+  "frames": 1,
+  "what": "statue 2",
+  "palette_of": "statue_0",
+  "colours": [
+   "fcfcfc",
+   "a0a0a0",
+   "6888fc"
+  ]
+ },
+ {
+  "name": "statue_3",
+  "cell": [
+   88,
+   238,
+   2,
+   4
+  ],
+  "frames": 1,
+  "what": "statue 3",
+  "palette_of": "statue_0",
+  "colours": [
+   "fcfcfc",
+   "a0a0a0",
+   "6888fc"
+  ]
+ },
+ {
+  "name": "statue_4",
+  "cell": [
+   90,
+   238,
+   2,
+   4
+  ],
+  "frames": 1,
+  "what": "statue 4",
+  "palette_of": "statue_0",
+  "colours": [
+   "fcfcfc",
+   "a0a0a0",
+   "6888fc"
+  ]
+ },
+ {
+  "name": "statue_5",
+  "cell": [
+   92,
+   238,
+   2,
+   4
+  ],
+  "frames": 1,
+  "what": "statue 5",
+  "palette_of": "statue_0",
+  "colours": [
+   "fcfcfc",
+   "a0a0a0",
+   "6888fc"
+  ]
+ },
+ {
+  "name": "statue_6",
+  "cell": [
+   94,
+   238,
+   2,
+   4
+  ],
+  "frames": 1,
+  "what": "statue 6",
+  "palette_of": "statue_0",
+  "colours": [
+   "fcfcfc",
+   "a0a0a0",
+   "6888fc"
+  ]
+ },
+ {
+  "name": "statue_7",
+  "cell": [
+   96,
+   238,
+   2,
+   4
+  ],
+  "frames": 1,
+  "what": "statue 7",
+  "palette_of": "statue_0",
+  "colours": [
+   "fcfcfc",
+   "a0a0a0",
+   "6888fc"
+  ]
+ },
+ {
+  "name": "bottle_b",
+  "cell": [
+   138,
+   238,
+   1,
+   1
+  ],
+  "frames": 1,
+  "what": "bottle b",
+  "like": "bottle_a",
+  "colours": [
+   "107030"
+  ]
+ },
+ {
+  "name": "laundry_line_f1",
+  "cell": [
+   149,
+   238,
+   8,
+   3
+  ],
+  "frames": 1,
+  "what": "laundry line",
+  "like": "laundry_line_f0",
+  "colours": [
+   "fcfcfc",
+   "88582b",
+   "7c0a1b"
+  ]
+ },
+ {
+  "name": "laundry_line_f2",
+  "cell": [
+   157,
+   238,
+   8,
+   3
+  ],
+  "frames": 1,
+  "what": "laundry line",
+  "like": "laundry_line_f0",
+  "colours": [
+   "fcfcfc",
+   "88582b",
+   "7c0a1b"
+  ]
+ },
+ {
+  "name": "hourglass_f1",
+  "cell": [
+   167,
+   238,
+   2,
+   3
+  ],
+  "frames": 1,
+  "what": "hourglass",
+  "like": "hourglass_f0",
+  "colours": [
+   "c0a850",
+   "764c20",
+   "a4e4fc"
+  ]
+ },
+ {
+  "name": "hourglass_f2",
+  "cell": [
+   169,
+   238,
+   2,
+   3
+  ],
+  "frames": 1,
+  "what": "hourglass",
+  "like": "hourglass_f0",
+  "colours": [
+   "c0a850",
+   "764c20",
+   "a4e4fc"
+  ]
+ },
+ {
+  "name": "rain_cloud_f1",
+  "cell": [
+   174,
+   238,
+   3,
+   3
+  ],
+  "frames": 1,
+  "what": "rain cloud",
+  "like": "rain_cloud_f0",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "6888fc"
+  ]
+ },
+ {
+  "name": "rain_cloud_f2",
+  "cell": [
+   177,
+   238,
+   3,
+   3
+  ],
+  "frames": 1,
+  "what": "rain cloud",
+  "like": "rain_cloud_f0",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "6888fc"
+  ]
+ },
+ {
+  "name": "snow_globe_f1",
+  "cell": [
+   186,
+   238,
+   6,
+   5
+  ],
+  "frames": 1,
+  "what": "snow globe",
+  "like": "snow_globe_f0",
+  "colours": [
+   "fcfcfc",
+   "764c20",
+   "c0a850"
+  ]
+ },
+ {
+  "name": "snow_globe_f2",
+  "cell": [
+   192,
+   238,
+   6,
+   5
+  ],
+  "frames": 1,
+  "what": "snow globe",
+  "like": "snow_globe_f0",
+  "colours": [
+   "fcfcfc",
+   "764c20",
+   "c0a850"
+  ]
+ }
+]

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0256-rocker-box-0-pad-repaint-as-a-mother-1-earthboun",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 416 characters>",
+      "format": "png"
+    },
+    "description": "<elided 339 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "03c6545e-0380-4be5-ab74-30d6a65f29da",
+    "generation_id": "967352e1-d65c-4e75-bf34-74df2affa1ec"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "rocker-box-0.png"
+  ]
+}

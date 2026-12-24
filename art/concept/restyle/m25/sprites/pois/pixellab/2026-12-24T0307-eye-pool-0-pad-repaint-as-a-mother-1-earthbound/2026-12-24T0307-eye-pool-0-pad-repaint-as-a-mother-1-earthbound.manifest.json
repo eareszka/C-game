@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0307-eye-pool-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 784 characters>",
+      "format": "png"
+    },
+    "description": "<elided 326 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "f9e408ef-ac85-419f-93aa-3a77f5a5a21a",
+    "generation_id": "8eb61f6f-1056-4680-a0e5-2acd96d790a2"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "eye-pool-0.png"
+  ]
+}

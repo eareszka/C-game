@@ -10448,7 +10448,7 @@ struct GroundBiome {
 };
 static GroundBiome s_biomes[] = {
     { { TILE_GRASS,     -1, -1, -1 },                  &COVER_GRASS,  false, false, false, 0,0,0,  -1,  -1,  -1, { 0xc0a850, 0xe8d880 } },   // pale sand (the restyle, 2026-12-22)
-    { { TILE_MEADOW,    -1, -1, -1 },                  &COVER_MEADOW, false, false, false, 0,0,0,  -1,  -1,  -1, { 0x967448, 0xb2966a } },
+    { { TILE_MEADOW,    -1, -1, -1 },                  &COVER_MEADOW, false, false, false, 0,0,0,  -1,  -1,  -1, { 0xc0a850, 0xe8d880 } },   // the grass's: the meadow is its grass with flowers (the reference at 558 s, 2026-12-23)
     { { TILE_SAND,      -1, -1, -1 },                  &COVER_DESERT, false, false, false, 0,0,0,  -1,  -1,  -1, { 0xb29e5c, 0xcebe82 } },
     { { TILE_WASTELAND, -1, -1, -1 },                  &COVER_WASTE,  false, false, false, 0,0,0,  -1,  -1,  -1, { 0x110000, 0x2b190e } },   // a dark worn track (2026-10-27)
     { { TILE_SNOW,      -1, -1, -1 },                  &COVER_SNOW,   false, false, false, 0,0,0,  -1,  -1,  -1, { 0xa4aaba, 0xc6ccda } },

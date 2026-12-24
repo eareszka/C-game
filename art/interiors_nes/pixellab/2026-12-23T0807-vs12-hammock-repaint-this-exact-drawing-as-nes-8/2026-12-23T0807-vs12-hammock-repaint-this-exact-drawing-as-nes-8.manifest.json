@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0807-vs12-hammock-repaint-this-exact-drawing-as-nes-8",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 428 characters>",
+      "format": "png"
+    },
+    "description": "<elided 384 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "488760bb-79bb-4804-8287-4c9f4ac5d92d",
+    "generation_id": "a19298d5-1e1b-4c51-9c4a-a41557aa938c"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vs12-hammock.png"
+  ]
+}

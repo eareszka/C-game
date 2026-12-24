@@ -13,6 +13,7 @@ import os, sys
 from PIL import Image
 
 import gable as roofs
+import interior_room as IR
 import porch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -39,6 +40,10 @@ STYLE = {
     'house4':   ((131, 35), 64, '0050f8', 'fcfcfc', 'a0a0a0', 'a0a0a0', 'a0a0a0', 16, [(44, 80)]),
     'house5':   ((137, 35), 64, 'b70000', 'b04800', '764c20', '764c20', '764c20', 16, [(44, 80)]),
 }
+
+
+# roofs that keep their old outline and gable triangle (not the first house's open edges)
+OLD_EDGE = {'house3': '792727', 'house5': '815423'}     # name: its old gable's tone
 
 
 def first_house():
@@ -85,13 +90,15 @@ def gabled(name):
     return im
 
 
-def fit(name):
-    if name in porch.PORCH:
+def fit(name, old=None, style=None, chimney_tones=()):
+    """old, style: another building's picture and its STYLE row (tools/m25_houses.py); chimney_tones:
+    the old colours of its chimney, kept as a chimney in the first house's bricks."""
+    if old is None and name in porch.PORCH:
         return gabled(name)
-    cell, top, roof, wall, line, side, was, door_x, windows = STYLE[name]
+    cell, top, roof, wall, line, side, was, door_x, windows = style or STYLE[name]
     roof, wall, line, side, was = map(rgb, (roof, wall, line, side, was))
     door, window, side_window = first_house()
-    old = Image.open(os.path.join(V4, 'before', name + '.png')).convert('RGBA')
+    old = old or Image.open(os.path.join(V4, 'before', name + '.png')).convert('RGBA')
     w, h = old.size
     o = old.load()
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
@@ -101,6 +108,11 @@ def fit(name):
     front = [x for x in range(w) if on(x, B)]
     x0, xc = front[0], front[-1]                 # the front wall, its corner with the side
     chimney = {(x, y) for y in range(17, 32) for x in range(27, 40) if on(x, y)} if name == 'house5' else set()
+    bricks = {(x, y) for y in range(h) for x in range(w) if on(x, y) and o[x, y][:3] in map(rgb, chimney_tones)}
+    if bricks:                                   # a chimney: its bricks and the outline round them, down to the roof's line
+        cx0, cx1 = min(x for x, _ in bricks) - 1, max(x for x, _ in bricks) + 1
+        cy0, cy1 = min(y for _, y in bricks) - 1, max(y for _, y in bricks)
+        chimney = {(x, y) for y in range(cy0, cy1 + 1) for x in range(cx0, cx1 + 1) if on(x, y)}
     flat = name == 'bookshop'
 
     gable, left = set(), xc + 2                  # the side wall, inside its outline: up from the ground, its
@@ -121,7 +133,11 @@ def fit(name):
                 continue
             edge = not (on(x - 1, y) and on(x + 1, y) and on(x, y - 1) and on(x, y + 1))
             c = K
-            if (x, y) in chimney:
+            if (x, y) in chimney and bricks:     # the first house's chimney bricks
+                r = (y - cy0) % 8
+                c = K if edge or x in (cx0, cx1) or y == cy0 or (y - cy0) % 4 == 0 or (x - cx0) % 8 == (3 if r < 4 else 7) \
+                    else rgb('b6433d')
+            elif (x, y) in chimney:
                 c = o[x, y][:3]
                 if y >= 21:                      # the first house's chimney bricks, in its own colour
                     r = y % 8
@@ -161,6 +177,24 @@ def fit(name):
             for x in range(xl, xl + 32):
                 edge = r in (0, 9) or x in (xl, xl + 31)
                 p[x, 69 + r] = (K if edge else W if (x - xl) // 4 % 2 else rgb('b04800')) + (255,)
+    if name in OLD_EDGE:                         # the roof's old outline and gable, in the new shingles
+        # (the user, 2026-12-23: "fix top left area of entire roof"), read from the roof as it was
+        # before the restyle (commit 4976409a), the same silhouette as v4/before without its dither
+        o = Image.open(os.path.join(V4, 'old_roof', name + '.png')).convert('RGBA').load()
+        was = rgb(OLD_EDGE[name])
+        for y in range(top):
+            for x in range(w):
+                if not on(x, y) or (x, y) in chimney:
+                    continue
+                c = o[x, y][:3]
+                near = [(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j]
+                if c == K and any(not on(*q) or o[q][:3] == was for q in near):
+                    v = K
+                elif c == was:
+                    v = K if (x + y) % 4 == 3 else side
+                else:
+                    v = K if roofs.shingle(x, y) else roof
+                p[x, y] = v + (255,)
     # the silhouette is the old one, to the pixel
     assert all((p[x, y][3] > 0) == on(x, y) for x in range(w) for y in range(h)), name
     return im
@@ -173,7 +207,7 @@ OLD_DOOR, OLD_FRAME, DOOR = rgb('94703d'), rgb('94703d'), rgb('88582b')
 def room(name):
     """A room with the first house's window and door: the window drawn to the rooms' 16 pixels (its
     black surround, thick on the left, white frame, two black panes, deep sill), the door's four
-    panels on the slant of the side wall, inside the outline and the doorway that were there."""
+    panels on the slant of the side wall (IR.door_tone), over the doorway that was there."""
     im = Image.open(os.path.join(V4, 'before', name + '.png')).convert('RGBA')
     p = im.load()
     for wx, wy in ((112, 64), (192, 64)):
@@ -187,14 +221,10 @@ def room(name):
         at = lambda x: 318 - x if flip else x      # (a right wall's stands a pixel higher)
         if p[at(67), 135][:3] != OLD_DOOR or p[at(66), 135][:3] != K:
             continue
-        for x in [67, 68, 69, 70, 71, 72, 73]:
-            for v in range(0, 22):
-                y = 194 - x + v - flip
-                if x != 70 and p[at(x), y][:3] == K:
-                    continue
-                s = 73 - x if flip else x - 67       # left to right as it is seen
-                line = v in (2, 11) and s in (1, 2, 4, 5) or s in (1, 4) and (2 < v < 9 or 11 < v < 20)
-                p[at(x), y] = (K if line else DOOR) + (255,)
+        for i in range(10):                      # the whole doorway (IR.door: 10 along the wall, 24 tall),
+            x = 319 - (66 + i) if flip else 66 + i   # the rooms' front door in the exterior's style
+            for v in range(24):
+                p[x, 127 - i + v] = (K if IR.door_tone(i, v, 10, 24) == 'K' else DOOR) + (255,)
     return im
 
 

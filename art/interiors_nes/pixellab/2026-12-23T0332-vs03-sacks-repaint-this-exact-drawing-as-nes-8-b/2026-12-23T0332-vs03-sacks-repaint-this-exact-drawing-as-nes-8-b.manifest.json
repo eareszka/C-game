@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0332-vs03-sacks-repaint-this-exact-drawing-as-nes-8-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 308 characters>",
+      "format": "png"
+    },
+    "description": "<elided 400 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "4e5ad30d-8344-4c9f-bddb-e5646c6efbf5",
+    "generation_id": "daab2c50-881c-474b-a769-ccb331e65718"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vs03-sacks.png"
+  ]
+}

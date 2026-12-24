@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0223-handcart-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 360 characters>",
+      "format": "png"
+    },
+    "description": "<elided 326 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "0d57eb75-f1b0-4b93-b5b1-d85807c4e467",
+    "generation_id": "5715d013-a511-4dad-a58b-67655a589d86"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "handcart-0.png"
+  ]
+}

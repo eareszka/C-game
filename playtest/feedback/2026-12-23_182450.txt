@@ -1,0 +1,8 @@
+(no note)
+
+state overworld
+seed 2409
+player px 47984,46228 tile 1499,1444
+worldgen 39
+frame 1280x960
+taken 2026-12-23 18:24:50

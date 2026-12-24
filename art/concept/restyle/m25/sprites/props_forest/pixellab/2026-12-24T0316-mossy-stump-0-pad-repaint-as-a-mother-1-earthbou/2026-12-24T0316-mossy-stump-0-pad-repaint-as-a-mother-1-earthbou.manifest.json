@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0316-mossy-stump-0-pad-repaint-as-a-mother-1-earthbou",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAfElEQVR4nGNgGAWMeILgPzFqGXFpZO23QhH8XXgMqx5GdM3IGh2XvmDYHy2BzSC4PiZ8mp+/fwWmkQFUzX+iXIANoLuAhYFIoDHlEpi+jCbOgksDutOf41DHRIxmfICJEs0ggByI/3WVeYjSdPnuF7herF4g1wVgV5CqDwDKISe/3tq4aQAAAABJRU5ErkJggg==",
+      "format": "png"
+    },
+    "description": "<elided 329 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "63864bc0-61c3-46eb-946a-2f8a32497ea0",
+    "generation_id": "ebdb636c-5c8f-4e7b-bac7-c31bba352945"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "mossy-stump-0.png"
+  ]
+}

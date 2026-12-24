@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0256-camel-saddle-0-pad-repaint-as-a-mother-1-earthbo",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 352 characters>",
+      "format": "png"
+    },
+    "description": "<elided 341 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "c4cdf212-f037-4f2c-8411-5902e47c37bb",
+    "generation_id": "2a687d95-b144-4718-8464-bc7f4a4f6b22"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "camel-saddle-0.png"
+  ]
+}

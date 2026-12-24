@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0304-chair-0-pad-repaint-as-a-mother-1-earthbound-beg",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 272 characters>",
+      "format": "png"
+    },
+    "description": "<elided 323 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "94f1aecc-ef5c-4a32-a140-cfbe0a1cdf07",
+    "generation_id": "f8b32f8a-f685-439c-b693-4b3ae7e19cdd"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "chair-0.png"
+  ]
+}

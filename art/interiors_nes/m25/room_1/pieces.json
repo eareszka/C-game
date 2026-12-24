@@ -1,0 +1,62 @@
+[
+ {
+  "name": "p136_086",
+  "box": [
+   136,
+   86,
+   146,
+   113
+  ],
+  "what": "wooden library ladder",
+  "colours": [
+   "633e1b",
+   "c18a39",
+   "d7a175"
+  ]
+ },
+ {
+  "name": "p182_112",
+  "box": [
+   182,
+   112,
+   209,
+   142
+  ],
+  "what": "wooden bookcase full of red books",
+  "colours": [
+   "792727",
+   "c18a39",
+   "d7a175"
+  ]
+ },
+ {
+  "name": "p214_129",
+  "box": [
+   214,
+   129,
+   241,
+   168
+  ],
+  "what": "bookcase of blue books with a small globe on top",
+  "colours": [
+   "d7a175",
+   "0050f8",
+   "463422"
+  ]
+ },
+ {
+  "name": "p128_135",
+  "box": [
+   128,
+   135,
+   172,
+   155
+  ],
+  "what": "long shop counter, orange top, dark red drawers",
+  "colours": [
+   "fc9838",
+   "792727",
+   "531b1c"
+  ]
+ }
+]

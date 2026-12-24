@@ -1,0 +1,13 @@
+"""A coastal winged as the first house: its roof and raised porch (tools/gable.py, tools/porch.py),
+drawn by tools/m25_coast.py (winged_5.png); the collision and depth those of town 0's porch houses."""
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+import gable, porch
+
+NAME, PORCH, BASE, W = 'winged_5', (6, 101, 143, 16, 112), 79, 128
+
+
+def design():
+    porch.PORCH[NAME], gable.GABLE[NAME] = PORCH, BASE
+    d = {'view_w': W, 'order': ['house'], 'views': {}, 'pal': {}, 'door': [PORCH[3] // 16, PORCH[2] // 16, 1]}
+    return porch.raise_design(NAME, gable.ground(NAME, d))

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0252-beehives-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 564 characters>",
+      "format": "png"
+    },
+    "description": "<elided 337 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "96d15d16-f2b7-4754-834a-0b4a364366ab",
+    "generation_id": "ae572ac0-4eef-403d-be54-873a5e163b50"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "beehives-0.png"
+  ]
+}

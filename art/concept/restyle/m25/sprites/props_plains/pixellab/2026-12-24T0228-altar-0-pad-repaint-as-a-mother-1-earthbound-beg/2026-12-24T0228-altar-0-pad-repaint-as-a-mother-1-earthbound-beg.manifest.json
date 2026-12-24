@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0228-altar-0-pad-repaint-as-a-mother-1-earthbound-beg",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 324 characters>",
+      "format": "png"
+    },
+    "description": "<elided 344 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "9b9fbb22-bc8e-4796-b834-f5193e599665",
+    "generation_id": "350c6269-269b-4d47-bc83-651e9c392a90"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "altar-0.png"
+  ]
+}

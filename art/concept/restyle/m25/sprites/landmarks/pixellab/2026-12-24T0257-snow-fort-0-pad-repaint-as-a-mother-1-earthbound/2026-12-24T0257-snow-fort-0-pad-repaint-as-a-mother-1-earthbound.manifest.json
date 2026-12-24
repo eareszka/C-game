@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0257-snow-fort-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 476 characters>",
+      "format": "png"
+    },
+    "description": "<elided 338 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "89001a3a-d356-448d-9812-1ad28957b434",
+    "generation_id": "4648f1c0-ce8b-42e8-a9e6-b5bdde415908"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "snow-fort-0.png"
+  ]
+}

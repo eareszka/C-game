@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0229-well-meadow-0-pad-repaint-as-a-mother-1-earthbou",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 504 characters>",
+      "format": "png"
+    },
+    "description": "<elided 364 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "9596353a-fc87-4f93-a80e-1520634c9fda",
+    "generation_id": "568007e9-6c78-48a8-8c1f-9729d80080c7"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "well-meadow-0.png"
+  ]
+}

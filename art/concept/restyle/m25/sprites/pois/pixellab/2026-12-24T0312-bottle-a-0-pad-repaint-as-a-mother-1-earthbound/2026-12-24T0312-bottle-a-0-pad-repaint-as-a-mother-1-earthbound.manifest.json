@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0312-bottle-a-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAXUlEQVR4nGNgGAUUA0Y0/n8i1OCU/M96xApDwW+bY3gNYoRr7sfUjGJQ4TGshjAxEAmgFvxH9yYTsQbADEEyiHQDsAEWBhIANBxQwoIRSR5vQOIKRGLSAS61gwQAAFXUFarjCpjUAAAAAElFTkSuQmCC",
+      "format": "png"
+    },
+    "description": "<elided 326 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "11f47304-853e-48aa-a4a5-a9b951d46570",
+    "generation_id": "7746a2d0-1a61-4d52-9656-a4902f3c94d1"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bottle-a-0.png"
+  ]
+}

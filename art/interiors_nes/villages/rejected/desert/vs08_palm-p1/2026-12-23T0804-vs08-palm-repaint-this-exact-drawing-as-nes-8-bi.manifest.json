@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0804-vs08-palm-repaint-this-exact-drawing-as-nes-8-bi",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 412 characters>",
+      "format": "png"
+    },
+    "description": "<elided 402 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "3352cd87-f278-4de0-8d1c-5ca48d8d0fa3",
+    "generation_id": "4de10ef5-babc-4da6-882d-29ee6f905d81"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vs08-palm.png"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0333-vs04-mat-repaint-this-exact-drawing-as-nes-8-bit",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAACQAAAAQCAYAAAB+690jAAAAf0lEQVR4nGNgGAWjgDLASKS6/wz0AYwsRCj6/+VcA4YgmxgHg2/ySQzxzXPNyRLfuXM9mM80GByDDJgGg2N2QkKHEZ+DBsQxuBw0YI7B5qABdQy6gwbcMcgOGhSOQS70aI7d3QNhbLyAEaqYgZZgJ7TQI6ZmADuIpq5BtYsgAACf6aC2sgnz2QAAAABJRU5ErkJggg==",
+      "format": "png"
+    },
+    "description": "<elided 399 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "f5ae10fd-6aad-4bde-8cc1-0d41490bf516",
+    "generation_id": "78164068-b8db-47c4-9911-5d11e9620357"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vs04-mat.png"
+  ]
+}

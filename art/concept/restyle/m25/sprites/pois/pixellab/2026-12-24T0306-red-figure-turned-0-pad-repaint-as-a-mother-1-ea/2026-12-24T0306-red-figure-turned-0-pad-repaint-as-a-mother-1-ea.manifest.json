@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0306-red-figure-turned-0-pad-repaint-as-a-mother-1-ea",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 356 characters>",
+      "format": "png"
+    },
+    "description": "<elided 335 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "70fffb35-bb37-46fa-b4d0-b9a2f80f8901",
+    "generation_id": "6d13b093-8cfb-43c6-82c1-a0a7a2fbf261"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "red-figure-turned-0.png"
+  ]
+}

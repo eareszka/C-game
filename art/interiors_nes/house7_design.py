@@ -13,6 +13,8 @@ import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools'))
 from interior_nes import *
 
+M25 = 7          # the restyle's shell and furniture on export (tools/m25_shell.py, m25_furniture.py)
+
 PAL = {'W': '7c0a1b', 'Z': '5d1e1f', 'm': 'bcbeca', 'R': '375a94'}
 
 # down: feet at the doorway, before it -> room 6, before its stairs

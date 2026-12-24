@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0250-dovecote-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 508 characters>",
+      "format": "png"
+    },
+    "description": "<elided 337 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "1a7d705a-cd29-4867-93c7-33796f9bc26d",
+    "generation_id": "9b31ba96-f00f-4dea-a018-29eefeadebd0"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "dovecote-0.png"
+  ]
+}

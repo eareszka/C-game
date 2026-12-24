@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0308-prints-e-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAKklEQVR4nGNgGAX0AUtW7foPwuhsEGAi1pAHf/WxsoeAHwkBpiHix+ENAB84IG217YNjAAAAAElFTkSuQmCC",
+      "format": "png"
+    },
+    "description": "<elided 326 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "e19f4ef7-5272-4ba1-8946-227c387ebc00",
+    "generation_id": "d30dd8fd-145d-4bae-b240-3d2e7e021d80"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "prints-e-0.png"
+  ]
+}

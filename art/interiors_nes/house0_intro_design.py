@@ -92,4 +92,7 @@ if __name__ == '__main__':
             export(0, room, out=tmp)
             for ext in ('.png', '_depth.png', '.txt'):
                 shutil.copy(os.path.join(tmp, 'room_0' + ext), os.path.join(out, name + ext))
+        import m25_shell, m25_furniture          # the restyle's shell and furniture (tools/m25_*.py)
+        m25_shell.apply(os.path.join(out, name + '.png'), 0)
+        m25_furniture.apply(name, os.path.join(out, name + '.png'))
     print('room 0 intro and morning written')

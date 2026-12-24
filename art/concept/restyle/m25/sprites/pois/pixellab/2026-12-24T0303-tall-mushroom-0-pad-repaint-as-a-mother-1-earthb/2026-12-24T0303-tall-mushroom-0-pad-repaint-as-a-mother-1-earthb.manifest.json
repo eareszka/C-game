@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0303-tall-mushroom-0-pad-repaint-as-a-mother-1-earthb",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 300 characters>",
+      "format": "png"
+    },
+    "description": "<elided 331 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "f7e842b5-353d-4eaf-a246-8b3bbd76d874",
+    "generation_id": "875619fe-0e3b-4eea-b9a8-86841f7e36dc"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "tall-mushroom-0.png"
+  ]
+}

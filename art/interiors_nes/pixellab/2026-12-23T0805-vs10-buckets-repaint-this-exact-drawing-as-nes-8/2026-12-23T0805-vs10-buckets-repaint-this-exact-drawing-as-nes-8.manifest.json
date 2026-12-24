@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0805-vs10-buckets-repaint-this-exact-drawing-as-nes-8",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 316 characters>",
+      "format": "png"
+    },
+    "description": "<elided 349 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "2607f00f-43dc-491c-8121-94a28a57094a",
+    "generation_id": "d4b2f510-a9d6-4604-92cb-8b7e453cfef2"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vs10-buckets.png"
+  ]
+}

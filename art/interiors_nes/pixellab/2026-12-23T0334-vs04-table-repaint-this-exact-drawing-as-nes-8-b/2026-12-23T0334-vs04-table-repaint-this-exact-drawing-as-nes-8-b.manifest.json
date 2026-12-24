@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0334-vs04-table-repaint-this-exact-drawing-as-nes-8-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 428 characters>",
+      "format": "png"
+    },
+    "description": "<elided 408 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "74efe391-b1cf-4d81-8376-187d1114f667",
+    "generation_id": "f7191fba-ba6e-4f5a-92a9-5cc6c9f4b335"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vs04-table.png"
+  ]
+}

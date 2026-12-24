@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0300-bus-stop-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 464 characters>",
+      "format": "png"
+    },
+    "description": "<elided 337 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "3b50df8e-1361-4669-bd2d-dadb148a96e2",
+    "generation_id": "96f89b19-f5af-487c-905f-413a338f53a5"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bus-stop-0.png"
+  ]
+}

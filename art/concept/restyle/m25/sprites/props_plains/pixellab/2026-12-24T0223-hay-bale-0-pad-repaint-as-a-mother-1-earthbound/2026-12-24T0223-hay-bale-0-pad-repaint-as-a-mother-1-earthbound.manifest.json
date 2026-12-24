@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0223-hay-bale-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeklEQVR4nGNgGGjAiEfuPzF6GXFpPrnEGM7Zd+wNg5OVCAq/ctpDsH4mbJrbs+RxWgvSjAyY8NlMSDO6Af/xacYFmEjWQaoB+7A4myQDnJBCnygD9iHZiIuN1wAnJBtxsWFpAMOAfUTYiKwZwwBcNuLSjMEhNv1TFQAAbj4wGDijcgMAAAAASUVORK5CYII=",
+      "format": "png"
+    },
+    "description": "<elided 326 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "af66ab7a-9dcf-426c-8bfe-15963f185022",
+    "generation_id": "d18b0611-1b97-4bb2-82bf-3a827a0473b0"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "hay-bale-0.png"
+  ]
+}

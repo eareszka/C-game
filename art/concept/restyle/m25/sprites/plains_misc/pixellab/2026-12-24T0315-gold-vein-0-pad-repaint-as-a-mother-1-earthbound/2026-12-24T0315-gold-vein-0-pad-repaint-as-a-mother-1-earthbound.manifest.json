@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0315-gold-vein-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 276 characters>",
+      "format": "png"
+    },
+    "description": "<elided 353 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "64575c7a-ed08-4bd4-8577-d3d67dfbf64d",
+    "generation_id": "710c680f-2cef-418e-86a9-7dee9d1b3f4b"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "gold-vein-0.png"
+  ]
+}

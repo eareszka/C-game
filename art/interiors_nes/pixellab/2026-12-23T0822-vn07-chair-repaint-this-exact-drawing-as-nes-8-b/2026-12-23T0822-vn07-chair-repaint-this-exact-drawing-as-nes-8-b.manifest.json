@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0822-vn07-chair-repaint-this-exact-drawing-as-nes-8-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 496 characters>",
+      "format": "png"
+    },
+    "description": "<elided 408 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "b18a3a7a-7a66-4ca7-bbb3-f0952563d327",
+    "generation_id": "850cc188-b15b-49ca-b4d1-6a1f2d601118"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vn07-chair.png"
+  ]
+}

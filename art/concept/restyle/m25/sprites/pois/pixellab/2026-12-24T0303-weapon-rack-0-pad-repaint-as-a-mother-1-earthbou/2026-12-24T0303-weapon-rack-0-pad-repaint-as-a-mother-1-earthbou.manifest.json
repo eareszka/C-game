@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0303-weapon-rack-0-pad-repaint-as-a-mother-1-earthbou",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 400 characters>",
+      "format": "png"
+    },
+    "description": "<elided 329 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "68592e79-339e-4a07-88a5-915ed3b2822d",
+    "generation_id": "2503a3e3-cbc3-4e8a-8d35-5f4cef4735e5"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "weapon-rack-0.png"
+  ]
+}

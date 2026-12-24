@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0805-vs09-snake-repaint-this-exact-drawing-as-nes-8-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAhElEQVR4nGNkQAX/GTABIxYxrJL/dXJc4JwrU/YQbQjMZhSsk+OCzMcL/sMU/3rSgaIZyRCcgAnGgDkfizcYCRpwBdW/yHyCfkcGJDkdwwvkAiYC8sQHInpYIAcmqeA/lrRAmsZf0PRAkmYd1JRHns2kOhluADlOhgFQSkPWRFLKA2kAAFziUfDrmbcMAAAAAElFTkSuQmCC",
+      "format": "png"
+    },
+    "description": "<elided 384 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "848fdf76-8ad9-493e-9a46-4ffe70d79f48",
+    "generation_id": "1fd94c2c-93c5-4f71-b68c-aac6d39f3f2d"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vs09-snake.png"
+  ]
+}

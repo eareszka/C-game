@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0304-long-table-0-pad-repaint-as-a-mother-1-earthboun",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 536 characters>",
+      "format": "png"
+    },
+    "description": "<elided 328 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "38225254-a3bc-4b58-afb0-6b8598d7b02f",
+    "generation_id": "848c5460-ca71-4de7-b762-215cd103253d"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "long-table-0.png"
+  ]
+}

@@ -65,7 +65,7 @@ def barn_room(windows=((80, 15), (160, 15)), door=True, stone=False):
     for x, y in windows:
         IR.window(r, x, y)
     if door:
-        IR.door(r)
+        IR.barn_door(r)
     return r
 
 

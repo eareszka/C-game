@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0818-vn02-rack-repaint-this-exact-drawing-as-nes-8-bi",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 384 characters>",
+      "format": "png"
+    },
+    "description": "<elided 404 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "24367a96-4aa8-4af6-9ee6-89961e172548",
+    "generation_id": "48cefb38-665b-44b5-9f6b-136b7a57e404"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vn02-rack.png"
+  ]
+}

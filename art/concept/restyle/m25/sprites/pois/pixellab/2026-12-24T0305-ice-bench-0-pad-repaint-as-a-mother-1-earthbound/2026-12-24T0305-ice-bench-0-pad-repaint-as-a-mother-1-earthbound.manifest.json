@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0305-ice-bench-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 456 characters>",
+      "format": "png"
+    },
+    "description": "<elided 327 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "5d6aecf2-3f80-4c00-8aad-9ca5caea177b",
+    "generation_id": "b9ac3139-70b8-4f3a-97c3-3a651b94d7ad"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "ice-bench-0.png"
+  ]
+}

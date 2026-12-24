@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0302-net-rack-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 448 characters>",
+      "format": "png"
+    },
+    "description": "<elided 337 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "7dc0ebef-f948-4959-a69d-5d2d658e8e5b",
+    "generation_id": "ad0e2da7-0d8e-4855-b607-59e33b0f6553"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "net-rack-0.png"
+  ]
+}

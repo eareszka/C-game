@@ -170,6 +170,17 @@ int main(int argc, char** argv)
         return 0;
     }
 
+    // SHOT_DOORS=1 lists every interior door (a barn's included): where it is and its room.
+    if (getenv("SHOT_DOORS")) {
+        SDL_Surface* m = SDL_CreateRGBSurfaceWithFormat(0, 64, 64, 32, SDL_PIXELFORMAT_RGBA32);
+        tilemap_init_tile_cache(SDL_CreateSoftwareRenderer(m));
+        tilemap_build_overworld_phase1(&g_map, seed);
+        tilemap_build_overworld_phase2(&g_map, seed);
+        for (int d = 0; d < g_map.num_doors; d++)
+            printf("door %d at %d,%d room %d\n", d, g_map.doors[d].x, g_map.doors[d].y, g_map.doors[d].interior_id);
+        return 0;
+    }
+
     if (getenv("SHOT_TILES")) {
         tilemap_build_overworld_phase1(&g_map, seed);
         tilemap_build_overworld_phase2(&g_map, seed);
@@ -337,6 +348,22 @@ int main(int argc, char** argv)
         want_x = g_map.towns[0].x + TOWN_W / 2 - tw / 2;
         want_y = g_map.towns[0].y + TOWN_H / 2 - th / 2;
         printf("centred on town 0 at %d,%d\n", g_map.towns[0].x, g_map.towns[0].y);
+    }
+    if (want_x < 0 && kind && kind[0] == 'c') {
+        // The laid prop nearest the spawn town whose cells come from sheet column n of the props'
+        // band (src/props.inc: a kind's col), in the middle of the window; its tile printed.
+        int col = atoi(kind + 1), bx = -1, by = -1;
+        long best = -1;
+        const int sx = g_map.towns[0].x, sy = g_map.towns[0].y;
+        for (int y = 0; y < MAP_HEIGHT; y++)
+            for (int x = 0; x < MAP_WIDTH; x++) {
+                int rel = g_map.overlay[y][x] - TILE_TOWN0_BASE;
+                if (rel < 0 || rel % TOWN0_SHEET_COLS != col || rel / TOWN0_SHEET_COLS < 226 || rel / TOWN0_SHEET_COLS > 237) continue;
+                long d = (long)(x - sx) * (x - sx) + (long)(y - sy) * (y - sy);
+                if (best < 0 || d < best) { best = d; bx = x; by = y; }
+            }
+        if (bx >= 0) { want_x = bx - tw / 2; want_y = by - th / 2; printf("prop col %d at %d,%d\n", col, bx, by); }
+        else printf("no prop of col %d laid\n", col);
     }
     if (want_x < 0 && kind && kind[0] == 'p') {
         // Unique place n (SHOT_KIND=p8; include/poi.h PoiId) in the middle of the window;

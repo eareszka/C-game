@@ -20,6 +20,6 @@ def design():
          'three tall clay water amphorae with painted blue and red bands', PAL)
     furn(r, 'vs01_cistern', lambda: extrude(r, 146, back_row(146, 20, 6), 20, 24, 6, vase(20, 24, 'U', neck=0.5), side='D', top='U'),
          'a great round clay water cistern with a wide mouth and a painted blue band, water at its brim', PAL)
-    furn(r, 'vs01_mat', lambda: mat_bed(r, 98, 128),
+    furn(r, 'vs01_mat', lambda: mat_bed(r, *place(98, 130, 26, 9)),
          'a woven indigo sleeping mat with white stripes and a rolled pillow, lying flat', PAL)
     return done(r, 'desert 01', PAL)

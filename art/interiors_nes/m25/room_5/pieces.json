@@ -1,0 +1,47 @@
+[
+ {
+  "name": "p106_086",
+  "box": [
+   106,
+   86,
+   135,
+   112
+  ],
+  "what": "brick fireplace with a burning fire",
+  "colours": [
+   "8d6b4f",
+   "fc9838",
+   "fce4a0"
+  ]
+ },
+ {
+  "name": "p136_101",
+  "box": [
+   136,
+   101,
+   178,
+   121
+  ],
+  "what": "green three-seat sofa",
+  "colours": [
+   "2cb844",
+   "235436",
+   "d0c078"
+  ]
+ },
+ {
+  "name": "p202_138",
+  "box": [
+   202,
+   138,
+   229,
+   168
+  ],
+  "what": "dark wooden bookcase of green and yellow books",
+  "colours": [
+   "3c2412",
+   "785830",
+   "29633e"
+  ]
+ }
+]

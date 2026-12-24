@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0302-ship-wheel-0-pad-repaint-as-a-mother-1-earthboun",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 596 characters>",
+      "format": "png"
+    },
+    "description": "<elided 339 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "ab6d81e3-2d34-4d1c-8e8d-baf23f74590d",
+    "generation_id": "4c5f3237-b3dc-45a5-8301-7d17045e1ab4"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "ship-wheel-0.png"
+  ]
+}

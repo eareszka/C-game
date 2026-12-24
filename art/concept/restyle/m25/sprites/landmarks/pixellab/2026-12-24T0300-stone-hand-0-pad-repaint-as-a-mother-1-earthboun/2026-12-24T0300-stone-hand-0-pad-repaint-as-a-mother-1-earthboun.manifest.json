@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0300-stone-hand-0-pad-repaint-as-a-mother-1-earthboun",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 364 characters>",
+      "format": "png"
+    },
+    "description": "<elided 339 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "0cee7a5f-c4b1-418d-b83b-aad33effc4f4",
+    "generation_id": "08130930-1cb3-4a7c-b71a-da5376f36dc2"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "stone-hand-0.png"
+  ]
+}

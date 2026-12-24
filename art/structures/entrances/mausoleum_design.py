@@ -16,7 +16,7 @@ import json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
 from entrance_shapes import Scene, stair, check, rect, fill, oblique, depth_layers
 
-PAL = {'K': '000000', 'D': '595965', 'M': '9797aa', 'L': 'c6ccda'}
+PAL = {'K': '000000', 'D': '606060', 'M': 'a0a0a0', 'L': 'fcfcfc'}   # the restyle's greys, the stone cave's (2026-12-23)
 
 
 def mausoleum():

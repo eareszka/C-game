@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0253-slumped-armour-0-pad-repaint-as-a-mother-1-earth",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 548 characters>",
+      "format": "png"
+    },
+    "description": "<elided 343 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "69d88f67-402c-4c40-8fed-0eababb7fb68",
+    "generation_id": "57421c65-3d37-46d0-8ada-36e69bb5e393"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "slumped-armour-0.png"
+  ]
+}

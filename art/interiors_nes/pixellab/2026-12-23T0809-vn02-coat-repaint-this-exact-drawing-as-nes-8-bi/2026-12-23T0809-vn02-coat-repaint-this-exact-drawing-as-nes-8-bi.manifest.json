@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0809-vn02-coat-repaint-this-exact-drawing-as-nes-8-bi",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 420 characters>",
+      "format": "png"
+    },
+    "description": "<elided 377 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "16c5f370-f8f4-44bc-9b54-647e92af9ccc",
+    "generation_id": "c479bdcb-403f-46d0-adab-0c0a260500d5"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vn02-coat.png"
+  ]
+}

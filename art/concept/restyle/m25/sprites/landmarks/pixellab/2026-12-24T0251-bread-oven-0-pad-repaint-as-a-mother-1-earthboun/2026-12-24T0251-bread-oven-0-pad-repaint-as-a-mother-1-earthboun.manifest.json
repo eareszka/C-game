@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0251-bread-oven-0-pad-repaint-as-a-mother-1-earthboun",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 532 characters>",
+      "format": "png"
+    },
+    "description": "<elided 339 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "491185d0-9378-41de-bec7-95b7ba0d3b6c",
+    "generation_id": "ea85d93b-5665-4529-995e-ac200d83720f"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bread-oven-0.png"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0251-toll-gate-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 408 characters>",
+      "format": "png"
+    },
+    "description": "<elided 338 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "7ea94470-79c4-4f72-845d-776b9a649637",
+    "generation_id": "d7f47e67-fcde-44f3-bf1b-dd99ccf9229e"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "toll-gate-0.png"
+  ]
+}

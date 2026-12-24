@@ -84,16 +84,9 @@ def shell(r, back):
 
 
 def door(r):
-    """The town rooms' plank door (IR.door) at this room's place in the left wall."""
+    """The town rooms' front door (IR.door) at this room's place in the left wall."""
     x0 = door_x()
-    x1, tall = x0 + IR.DOOR[0] - 1, IR.DOOR[1] - 1
-    for x in range(x0, x1 + 1):
-        f = IR.foot_of(x)
-        for y in range(f - tall, f + 1):
-            edge = x in (x0, x1) or y in (f - tall, f)
-            r.put(x, y, 'K' if edge or (x - x0) % 4 == 0 else 'F', f)
-    kx = x1 - 2
-    r.put(kx, IR.foot_of(kx) - tall // 2, 'm', IR.foot_of(kx))
+    IR.slant(r, range(x0, x0 + IR.DOOR[0]), IR.foot_of)
 
 
 def room(w, back, windows):
@@ -413,6 +406,8 @@ def done(r, name, pal):
     if getattr(r, 'start', None):                        # a round room: everything stands on its floor
         out = [q for q in r.foot if IR.part(*q) != 'floor']
         assert not out, '%s: furniture off the floor at %s' % (name, sorted(out)[:4])
+        out = [(x, f) for (x, y), f in r.ffy.items() if f > IR.BACK + 1 and IR.part(x, f) != 'floor']
+        assert not out, '%s: a piece standing off the floor at %s' % (name, sorted(out)[:4])
     d = NES.finish(r, name, pal)
     d['exit'] = IR.EXIT
     return d
@@ -491,4 +486,43 @@ def flagstones(size=10):
         if y % (size // 2) == 0 or (x + y + (c % 2) * (size // 2)) % size == 0:
             return 'K'
         return 'T'
+    return tone
+
+
+def place(x0, fy, w, dep, margin=2):
+    """Where a box w wide and dep deep wanted at (x0, fy) fits a round room's floor: moved
+    a pixel at a time toward the floor's middle until all its footprint (and `margin`
+    round it) is floor."""
+    mid, cy = NES.ROUND_MID, NES.ROUND_FYC
+    def ok(x, f):
+        return all(IR.part(x + a + k, f - k) == 'floor'
+                   for a in range(-margin, w + margin) for k in range(-margin, dep + margin + 1))
+    for _ in range(80):
+        if ok(x0, fy):
+            return x0, fy
+        cx, cf = x0 + (w + dep) // 2, fy - dep // 2
+        x0 += (cx < mid) - (cx > mid)
+        fy += (cf < cy) - (cf > cy)
+    raise AssertionError('no room on the floor for a %dx%d piece near %d,%d' % (w, dep, x0, fy))
+
+
+def logs(course=6):
+    """The snow's log cabins (snow_design.py, house_shapes.log_tone): logs laid one on
+    the next, each lit along its top (Y) and dark beneath (Z)."""
+    def tone(x, up):
+        c = up % course
+        return 'Y' if c == course - 1 else 'Z' if c == 0 else 'W'
+    return tone
+
+
+def dark_brick(course=4, brick=10, seed=7):
+    """The wasteland's ruined huts (waste_design.py): dark stone in the brick's courses,
+    the joints (Z) between, now and then a crack (K) running down a few courses."""
+    def tone(x, up):
+        c = up // course
+        if up % course == course - 1 or (x + (c % 2) * (brick // 2)) % brick == 0:
+            return 'Z'
+        if (x * 13 + c * 7 + seed) % 37 == 0 and up % course in (0, 1):
+            return 'K'
+        return 'W'
     return tone

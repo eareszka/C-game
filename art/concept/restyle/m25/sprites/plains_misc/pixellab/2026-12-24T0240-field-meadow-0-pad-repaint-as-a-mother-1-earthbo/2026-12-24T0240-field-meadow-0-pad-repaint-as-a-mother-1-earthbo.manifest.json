@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0240-field-meadow-0-pad-repaint-as-a-mother-1-earthbo",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAATklEQVR4nGOMMJX4z8DAwLC2X4khuPAeAwwQy2eCcZABKXxGmAvIBSxP3v+iRD8Dk4wgGwMIn1ygAaZJ5TOh+4lUPuNoGDCMhgHDIAgDAPvzT2RO+G19AAAAAElFTkSuQmCC",
+      "format": "png"
+    },
+    "description": "<elided 353 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "b48c24d5-19f4-45d8-8783-aabda4bd3b69",
+    "generation_id": "5d10eb28-e129-4d89-93f0-a2c28d5d0701"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "field-meadow-0.png"
+  ]
+}

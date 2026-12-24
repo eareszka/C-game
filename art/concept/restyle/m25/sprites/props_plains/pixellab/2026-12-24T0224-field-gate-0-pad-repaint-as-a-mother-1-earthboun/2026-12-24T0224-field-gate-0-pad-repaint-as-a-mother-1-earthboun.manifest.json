@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0224-field-gate-0-pad-repaint-as-a-mother-1-earthboun",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 440 characters>",
+      "format": "png"
+    },
+    "description": "<elided 342 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "2df3e6de-4b77-4055-a8c8-7fa892205377",
+    "generation_id": "289bf732-2dce-441b-8cfe-83d2520c7381"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "field-gate-0.png"
+  ]
+}

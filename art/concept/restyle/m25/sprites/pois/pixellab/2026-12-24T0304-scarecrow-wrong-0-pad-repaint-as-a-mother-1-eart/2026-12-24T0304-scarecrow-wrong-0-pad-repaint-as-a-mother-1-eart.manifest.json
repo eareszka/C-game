@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0304-scarecrow-wrong-0-pad-repaint-as-a-mother-1-eart",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 400 characters>",
+      "format": "png"
+    },
+    "description": "<elided 333 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "7ea80522-e4aa-4723-9432-3698fa24f3a3",
+    "generation_id": "2af7a583-53d7-4b9f-83a6-e12dc24de986"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "scarecrow-wrong-0.png"
+  ]
+}

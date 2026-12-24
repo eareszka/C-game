@@ -324,6 +324,15 @@ def main():
                 out[cy * CELL:(cy + 1) * CELL, cx * CELL:(cx + 1) * CELL] = now[cy * CELL:(cy + 1) * CELL, cx * CELL:(cx + 1) * CELL]
         out = lay_rock(out, name, pieces, pal, tones, a.rock, colour_map(master, ramp))
         out = lay_node(out, name, tones)
+        if name == 'stone':                          # the node and gem drawn in the old blue-greys: the restyle's greys
+            from gen_cave_entrances import ART_TONES
+            swap = dict(zip(ART_TONES, tones['stone']))
+            swap[(89, 89, 101)] = tones['stone'][1]
+            for y in range(out.shape[0]):
+                for x in range(out.shape[1]):
+                    c = tuple(int(v) for v in out[y, x, :3])
+                    if c in swap:
+                        out[y, x, :3] = swap[c]
         sheet[0:BLOCK_ROWS * CELL, col0 * CELL:(col0 + BLOCK_COLS) * CELL] = out
         n = len(np.unique(out[:, :, :3][footprint(out)].reshape(-1, 3), axis=0))
         print('  %-14s cols %2d-%2d  %2d colours%s' % (

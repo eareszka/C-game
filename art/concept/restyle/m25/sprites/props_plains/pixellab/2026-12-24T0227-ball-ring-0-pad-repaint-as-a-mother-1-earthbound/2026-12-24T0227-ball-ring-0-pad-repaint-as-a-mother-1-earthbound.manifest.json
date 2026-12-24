@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0227-ball-ring-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 556 characters>",
+      "format": "png"
+    },
+    "description": "<elided 354 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "82a916b9-b6e5-486d-8ea8-9ade39ba93db",
+    "generation_id": "0812d7d2-88b9-4af1-974a-a3daf711a988"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "ball-ring-0.png"
+  ]
+}

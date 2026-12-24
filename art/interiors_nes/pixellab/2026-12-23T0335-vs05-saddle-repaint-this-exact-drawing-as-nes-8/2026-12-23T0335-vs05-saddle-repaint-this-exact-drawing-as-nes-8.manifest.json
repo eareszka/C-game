@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0335-vs05-saddle-repaint-this-exact-drawing-as-nes-8",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 380 characters>",
+      "format": "png"
+    },
+    "description": "<elided 408 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "5a1b3edc-7a30-42d3-9fc5-e874b0dc1ea8",
+    "generation_id": "0262ac9b-e77c-4d37-8a39-6ead806c30a8"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vs05-saddle.png"
+  ]
+}

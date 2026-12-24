@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0303-stump-throne-0-pad-repaint-as-a-mother-1-earthbo",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 444 characters>",
+      "format": "png"
+    },
+    "description": "<elided 330 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "ace533e7-811a-4ca1-bdcf-b4e9655a1524",
+    "generation_id": "ddfb698b-5bd3-49c2-bf0b-5ebbe894489d"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "stump-throne-0.png"
+  ]
+}

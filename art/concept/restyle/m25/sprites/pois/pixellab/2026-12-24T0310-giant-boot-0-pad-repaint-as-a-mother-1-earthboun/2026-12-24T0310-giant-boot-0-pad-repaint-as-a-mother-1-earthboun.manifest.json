@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0310-giant-boot-0-pad-repaint-as-a-mother-1-earthboun",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 828 characters>",
+      "format": "png"
+    },
+    "description": "<elided 328 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "4d79692c-e29f-453c-9a2b-63528ba9356e",
+    "generation_id": "6c5dfc4f-8966-4d5d-a82e-3ccad3f6d139"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "giant-boot-0.png"
+  ]
+}

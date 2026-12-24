@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0311-birdhouse-pole-0-pad-repaint-as-a-mother-1-earth",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 876 characters>",
+      "format": "png"
+    },
+    "description": "<elided 332 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "37c01ee0-9051-47bc-a261-b381382cc547",
+    "generation_id": "e257b3f2-fa4b-4a02-87b9-37e18b8264fc"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "birdhouse-pole-0.png"
+  ]
+}

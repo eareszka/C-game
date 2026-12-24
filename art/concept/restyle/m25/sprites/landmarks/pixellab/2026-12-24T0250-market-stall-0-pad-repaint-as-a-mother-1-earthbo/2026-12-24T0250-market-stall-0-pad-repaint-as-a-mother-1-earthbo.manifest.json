@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0250-market-stall-0-pad-repaint-as-a-mother-1-earthbo",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 384 characters>",
+      "format": "png"
+    },
+    "description": "<elided 341 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "263bbc19-af6c-4fb8-8881-369c057f23ab",
+    "generation_id": "37e6a890-1544-44cc-92ee-35e534c7a08c"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "market-stall-0.png"
+  ]
+}

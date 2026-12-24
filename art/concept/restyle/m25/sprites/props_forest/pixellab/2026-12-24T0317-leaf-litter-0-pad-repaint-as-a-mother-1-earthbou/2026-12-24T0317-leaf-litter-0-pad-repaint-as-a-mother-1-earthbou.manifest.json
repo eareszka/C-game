@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0317-leaf-litter-0-pad-repaint-as-a-mother-1-earthbou",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAb0lEQVR4nGNgGF7g5BLj/yBMih4mZM2lFbdxKizzUfgPwnhNs5Phw6oApBEkR9AABgaG/6QaTnF4MOHSjMtmogPaTobvPzbNIDGsBpQRE8pYXMQE03ziwjusGtANPvTkEyNRJjMgaSY2BqgXhXQFAGu0RzpuNzCwAAAAAElFTkSuQmCC",
+      "format": "png"
+    },
+    "description": "<elided 347 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "9500e49c-adfc-4911-9cdb-f2809f95b9af",
+    "generation_id": "598244e4-624a-4df6-bd85-13a13b729c2e"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "leaf-litter-0.png"
+  ]
+}

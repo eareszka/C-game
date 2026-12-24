@@ -1,0 +1,1022 @@
+[
+ {
+  "name": "well",
+  "cell": [
+   0,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_GRASS",
+  "what": "a well landmark",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "88582b"
+  ]
+ },
+ {
+  "name": "camp",
+  "cell": [
+   4,
+   176,
+   5,
+   3
+  ],
+  "frames": 1,
+  "ground": "LM_FOREST",
+  "what": "a camp landmark",
+  "colours": [
+   "764c20",
+   "c18a39",
+   "a0a0a0"
+  ]
+ },
+ {
+  "name": "statue",
+  "cell": [
+   10,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_SAND",
+  "what": "a statue landmark",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "cairn",
+  "cell": [
+   14,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_SNOW",
+  "what": "a cairn landmark",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "gate",
+  "cell": [
+   18,
+   176,
+   3,
+   4
+  ],
+  "frames": 1,
+  "ground": "LM_WASTE",
+  "what": "a gate landmark",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "boat",
+  "cell": [
+   23,
+   176,
+   4,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_COAST",
+  "what": "a boat landmark",
+  "colours": [
+   "c0a850",
+   "88582b",
+   "685800"
+  ]
+ },
+ {
+  "name": "shrine",
+  "cell": [
+   40,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_GRASS",
+  "what": "a shrine landmark",
+  "colours": [
+   "282828",
+   "7c0a1b",
+   "88582b"
+  ]
+ },
+ {
+  "name": "dovecote",
+  "cell": [
+   43,
+   176,
+   3,
+   3
+  ],
+  "frames": 1,
+  "ground": "LM_GRASS",
+  "what": "a dovecote landmark",
+  "colours": [
+   "c18a39",
+   "282828",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "fallen_bell",
+  "cell": [
+   46,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_GRASS",
+  "what": "a fallen bell landmark",
+  "colours": [
+   "815423",
+   "c0a850",
+   "f8d088"
+  ]
+ },
+ {
+  "name": "sundial",
+  "cell": [
+   49,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_GRASS",
+  "what": "a sundial landmark",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "market_stall",
+  "cell": [
+   52,
+   176,
+   4,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_GRASS",
+  "what": "a market stall landmark",
+  "colours": [
+   "c18a39",
+   "fcfcfc",
+   "764c20"
+  ]
+ },
+ {
+  "name": "bread_oven",
+  "cell": [
+   56,
+   176,
+   4,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_GRASS",
+  "what": "a bread oven landmark",
+  "colours": [
+   "c0a850",
+   "f8d088",
+   "88582b"
+  ]
+ },
+ {
+  "name": "chimney",
+  "cell": [
+   60,
+   176,
+   3,
+   3
+  ],
+  "frames": 1,
+  "ground": "LM_GRASS",
+  "what": "a chimney landmark",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "b04800"
+  ]
+ },
+ {
+  "name": "stocks",
+  "cell": [
+   63,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_GRASS",
+  "what": "a stocks landmark",
+  "colours": [
+   "88582b",
+   "c18a39",
+   "282828"
+  ]
+ },
+ {
+  "name": "archery_target",
+  "cell": [
+   66,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_GRASS",
+  "what": "a archery target landmark",
+  "colours": [
+   "fce4a0",
+   "7c0a1b",
+   "008888"
+  ]
+ },
+ {
+  "name": "toll_gate",
+  "cell": [
+   69,
+   176,
+   4,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_GRASS",
+  "what": "a toll gate landmark",
+  "colours": [
+   "815423",
+   "fce4a0",
+   "b70000"
+  ]
+ },
+ {
+  "name": "beehives",
+  "cell": [
+   73,
+   176,
+   4,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_GRASS",
+  "what": "a beehives landmark",
+  "colours": [
+   "88582b",
+   "282828",
+   "c18a39"
+  ]
+ },
+ {
+  "name": "cannon",
+  "cell": [
+   77,
+   176,
+   4,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_GRASS",
+  "what": "a cannon landmark",
+  "colours": [
+   "606060",
+   "a0a0a0",
+   "88582b"
+  ]
+ },
+ {
+  "name": "notice_board",
+  "cell": [
+   81,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_GRASS",
+  "what": "a notice board landmark",
+  "colours": [
+   "fce4a0",
+   "685800",
+   "88582b"
+  ]
+ },
+ {
+  "name": "sword_stone",
+  "cell": [
+   84,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_GRASS",
+  "what": "a sword stone landmark",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "c0a850"
+  ]
+ },
+ {
+  "name": "hunters_blind",
+  "cell": [
+   87,
+   176,
+   3,
+   3
+  ],
+  "frames": 1,
+  "ground": "LM_FOREST",
+  "what": "a hunters blind landmark",
+  "colours": [
+   "815423",
+   "282828",
+   "107030"
+  ]
+ },
+ {
+  "name": "slumped_armour",
+  "cell": [
+   90,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_FOREST",
+  "what": "a slumped armour landmark",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "107030"
+  ]
+ },
+ {
+  "name": "hammock",
+  "cell": [
+   93,
+   176,
+   4,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_FOREST",
+  "what": "a hammock landmark",
+  "colours": [
+   "fce4a0",
+   "815423",
+   "c0a850"
+  ]
+ },
+ {
+  "name": "millstone",
+  "cell": [
+   97,
+   176,
+   3,
+   1
+  ],
+  "frames": 1,
+  "ground": "LM_FOREST",
+  "what": "a millstone landmark",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "carved_bench",
+  "cell": [
+   100,
+   176,
+   4,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_FOREST",
+  "what": "a carved bench landmark",
+  "colours": [
+   "282828",
+   "764c20",
+   "88582b"
+  ]
+ },
+ {
+  "name": "giant_pinecone",
+  "cell": [
+   104,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_FOREST",
+  "what": "a giant pinecone landmark",
+  "colours": [
+   "282828",
+   "c18a39",
+   "815423"
+  ]
+ },
+ {
+  "name": "rocking_horse",
+  "cell": [
+   107,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_FOREST",
+  "what": "a rocking horse landmark",
+  "colours": [
+   "815423",
+   "282828",
+   "b70000"
+  ]
+ },
+ {
+  "name": "pulley_frame",
+  "cell": [
+   110,
+   176,
+   3,
+   3
+  ],
+  "frames": 1,
+  "ground": "LM_FOREST",
+  "what": "a pulley frame landmark",
+  "colours": [
+   "282828",
+   "764c20",
+   "f8d088"
+  ]
+ },
+ {
+  "name": "easel",
+  "cell": [
+   113,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_FOREST",
+  "what": "a easel landmark",
+  "colours": [
+   "fce4a0",
+   "107030",
+   "764c20"
+  ]
+ },
+ {
+  "name": "birdbath",
+  "cell": [
+   116,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_FOREST",
+  "what": "a birdbath landmark",
+  "colours": [
+   "6888fc",
+   "88582b",
+   "c0a850"
+  ]
+ },
+ {
+  "name": "canopy_rug",
+  "cell": [
+   119,
+   176,
+   4,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_SAND",
+  "what": "a canopy rug landmark",
+  "colours": [
+   "c0a850",
+   "fce4a0",
+   "88582b"
+  ]
+ },
+ {
+  "name": "dry_fountain",
+  "cell": [
+   123,
+   176,
+   4,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_SAND",
+  "what": "a dry fountain landmark",
+  "colours": [
+   "a0a0a0",
+   "fcfcfc",
+   "0050f8"
+  ]
+ },
+ {
+  "name": "rocker_box",
+  "cell": [
+   127,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_SAND",
+  "what": "a rocker box landmark",
+  "colours": [
+   "282828",
+   "88582b",
+   "e8d880"
+  ]
+ },
+ {
+  "name": "camel_saddle",
+  "cell": [
+   130,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_SAND",
+  "what": "a camel saddle landmark",
+  "colours": [
+   "c0a850",
+   "764c20",
+   "b70000"
+  ]
+ },
+ {
+  "name": "water_tower",
+  "cell": [
+   133,
+   176,
+   3,
+   3
+  ],
+  "frames": 1,
+  "ground": "LM_SAND",
+  "what": "a water tower landmark",
+  "colours": [
+   "282828",
+   "764c20",
+   "c18a39"
+  ]
+ },
+ {
+  "name": "prayer_flags",
+  "cell": [
+   136,
+   176,
+   4,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_SAND",
+  "what": "a prayer flags landmark",
+  "colours": [
+   "764c20",
+   "6888fc",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "snake_basket",
+  "cell": [
+   140,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_SAND",
+  "what": "a snake basket landmark",
+  "colours": [
+   "88582b",
+   "c18a39",
+   "107030"
+  ]
+ },
+ {
+  "name": "armillary",
+  "cell": [
+   143,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_SAND",
+  "what": "a armillary landmark",
+  "colours": [
+   "c0a850",
+   "f8d088",
+   "815423"
+  ]
+ },
+ {
+  "name": "igloo",
+  "cell": [
+   146,
+   176,
+   4,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_SNOW",
+  "what": "a igloo landmark",
+  "colours": [
+   "6888fc",
+   "fcfcfc",
+   "606060"
+  ]
+ },
+ {
+  "name": "snow_fort",
+  "cell": [
+   150,
+   176,
+   4,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_SNOW",
+  "what": "a snow fort landmark",
+  "colours": [
+   "fcfcfc",
+   "a0a0a0",
+   "b70000"
+  ]
+ },
+ {
+  "name": "lookout",
+  "cell": [
+   154,
+   176,
+   3,
+   3
+  ],
+  "frames": 1,
+  "ground": "LM_SNOW",
+  "what": "a lookout landmark",
+  "colours": [
+   "606060",
+   "282828",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "weather_station",
+  "cell": [
+   157,
+   176,
+   3,
+   3
+  ],
+  "frames": 1,
+  "ground": "LM_SNOW",
+  "what": "a weather station landmark",
+  "colours": [
+   "fcfcfc",
+   "606060",
+   "6888fc"
+  ]
+ },
+ {
+  "name": "telescope",
+  "cell": [
+   160,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_SNOW",
+  "what": "a telescope landmark",
+  "colours": [
+   "c18a39",
+   "004058",
+   "e8d880"
+  ]
+ },
+ {
+  "name": "icicle_chimes",
+  "cell": [
+   163,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_SNOW",
+  "what": "a icicle chimes landmark",
+  "colours": [
+   "fcfcfc",
+   "815423",
+   "6888fc"
+  ]
+ },
+ {
+  "name": "kennels",
+  "cell": [
+   166,
+   176,
+   4,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_SNOW",
+  "what": "a kennels landmark",
+  "colours": [
+   "fcfcfc",
+   "c18a39",
+   "a0a0a0"
+  ]
+ },
+ {
+  "name": "hockey_goal",
+  "cell": [
+   170,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_SNOW",
+  "what": "a hockey goal landmark",
+  "colours": [
+   "fcfcfc",
+   "815423",
+   "b70000"
+  ]
+ },
+ {
+  "name": "vending_machines",
+  "cell": [
+   173,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_WASTE",
+  "what": "a vending machines landmark",
+  "colours": [
+   "a0a0a0",
+   "b70000",
+   "606060"
+  ]
+ },
+ {
+  "name": "television",
+  "cell": [
+   176,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_WASTE",
+  "what": "a television landmark",
+  "colours": [
+   "606060",
+   "6888fc",
+   "a0a0a0"
+  ]
+ },
+ {
+  "name": "phone_booth",
+  "cell": [
+   179,
+   176,
+   3,
+   3
+  ],
+  "frames": 1,
+  "ground": "LM_WASTE",
+  "what": "a phone booth landmark",
+  "colours": [
+   "b70000",
+   "7c0a1b",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "bus_stop",
+  "cell": [
+   182,
+   176,
+   4,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_WASTE",
+  "what": "a bus stop landmark",
+  "colours": [
+   "4428bc",
+   "606060",
+   "c18a39"
+  ]
+ },
+ {
+  "name": "traffic_light",
+  "cell": [
+   186,
+   176,
+   3,
+   3
+  ],
+  "frames": 1,
+  "ground": "LM_WASTE",
+  "what": "a traffic light landmark",
+  "colours": [
+   "fcfcfc",
+   "606060",
+   "f83800"
+  ]
+ },
+ {
+  "name": "stone_hand",
+  "cell": [
+   189,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_WASTE",
+  "what": "a stone hand landmark",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "birdcage",
+  "cell": [
+   192,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_WASTE",
+  "what": "a birdcage landmark",
+  "colours": [
+   "f8b800",
+   "e8d880",
+   "b04800"
+  ]
+ },
+ {
+  "name": "fallen_clock",
+  "cell": [
+   195,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_WASTE",
+  "what": "a fallen clock landmark",
+  "colours": [
+   "fce4a0",
+   "606060",
+   "282828"
+  ]
+ },
+ {
+  "name": "anchor",
+  "cell": [
+   198,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_COAST",
+  "what": "a anchor landmark",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "88582b"
+  ]
+ },
+ {
+  "name": "lobster_pots",
+  "cell": [
+   201,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_COAST",
+  "what": "a lobster pots landmark",
+  "colours": [
+   "815423",
+   "fce4a0",
+   "c0a850"
+  ]
+ },
+ {
+  "name": "net_rack",
+  "cell": [
+   204,
+   176,
+   4,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_COAST",
+  "what": "a net rack landmark",
+  "colours": [
+   "282828",
+   "88582b",
+   "b70000"
+  ]
+ },
+ {
+  "name": "ship_wheel",
+  "cell": [
+   208,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_COAST",
+  "what": "a ship wheel landmark",
+  "colours": [
+   "c0a850",
+   "764c20",
+   "88582b"
+  ]
+ },
+ {
+  "name": "buoy",
+  "cell": [
+   211,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_COAST",
+  "what": "a buoy landmark",
+  "colours": [
+   "fcfcfc",
+   "b70000",
+   "606060"
+  ]
+ },
+ {
+  "name": "sandcastle",
+  "cell": [
+   214,
+   176,
+   3,
+   2
+  ],
+  "frames": 1,
+  "ground": "LM_COAST",
+  "what": "a sandcastle landmark",
+  "colours": [
+   "c0a850",
+   "f8d088",
+   "b70000"
+  ]
+ }
+]

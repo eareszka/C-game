@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0254-carved-bench-0-pad-repaint-as-a-mother-1-earthbo",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 424 characters>",
+      "format": "png"
+    },
+    "description": "<elided 341 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "ac73458c-42ba-42b9-832b-e725a9791b97",
+    "generation_id": "999059e6-4907-475b-86bb-930e3f5ff3da"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "carved-bench-0.png"
+  ]
+}

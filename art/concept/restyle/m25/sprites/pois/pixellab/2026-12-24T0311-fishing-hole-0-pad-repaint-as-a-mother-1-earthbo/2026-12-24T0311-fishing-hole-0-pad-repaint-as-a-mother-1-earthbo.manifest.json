@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0311-fishing-hole-0-pad-repaint-as-a-mother-1-earthbo",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 820 characters>",
+      "format": "png"
+    },
+    "description": "<elided 330 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "a0730254-cf52-48ca-8116-f9fcaa0c62cf",
+    "generation_id": "8d55feab-bad4-454e-a125-9bf77700926e"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "fishing-hole-0.png"
+  ]
+}

@@ -1,0 +1,77 @@
+[
+ {
+  "name": "p134_073",
+  "box": [
+   134,
+   73,
+   159,
+   94
+  ],
+  "what": "iron pot rack hanging on wall with copper pans",
+  "colours": [
+   "792727",
+   "fc9838",
+   "b6433d"
+  ]
+ },
+ {
+  "name": "p104_102",
+  "box": [
+   104,
+   102,
+   127,
+   120
+  ],
+  "what": "grey iron kitchen stove",
+  "colours": [
+   "474751",
+   "848694",
+   "a4aaba"
+  ]
+ },
+ {
+  "name": "p132_102",
+  "box": [
+   132,
+   102,
+   165,
+   120
+  ],
+  "what": "low wooden cupboard with two doors",
+  "colours": [
+   "815423",
+   "d7a175",
+   "3c2412"
+  ]
+ },
+ {
+  "name": "p198_107",
+  "box": [
+   198,
+   107,
+   230,
+   126
+  ],
+  "what": "single bed with a pink red blanket and white pillow",
+  "colours": [
+   "e8e0c0",
+   "b6433d",
+   "ec8476"
+  ]
+ },
+ {
+  "name": "p232_141",
+  "box": [
+   232,
+   141,
+   263,
+   160
+  ],
+  "what": "single bed with a navy blanket and white pillow",
+  "colours": [
+   "37387b",
+   "9797aa",
+   "fcfcfc"
+  ]
+ }
+]

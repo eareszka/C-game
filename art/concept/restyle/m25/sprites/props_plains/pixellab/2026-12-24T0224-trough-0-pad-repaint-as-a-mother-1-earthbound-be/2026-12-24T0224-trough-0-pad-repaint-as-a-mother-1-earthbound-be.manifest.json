@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0224-trough-0-pad-repaint-as-a-mother-1-earthbound-be",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAQCAYAAAB3AH1ZAAAAdklEQVR4nGNgGAUDDBgJyP+ntX2M+CyviDCgms0X7z9i2H7yHYadLPgsf2JzhmKLZY6YgC3HBZgG0nJsDqCr5SDAgi3OQZrpBZjoZtNAO2A7lhwAAii5gJg4o6blGA7QV5SjqsW48j7domA7AcuxSdK86B10AADmQTIyIsdAFQAAAABJRU5ErkJggg==",
+      "format": "png"
+    },
+    "description": "<elided 339 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "a5baf05b-0814-4043-a1de-67a38bf6f4c3",
+    "generation_id": "96ef8e3b-a2bf-4c66-96e0-d169b8c74fa0"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "trough-0.png"
+  ]
+}

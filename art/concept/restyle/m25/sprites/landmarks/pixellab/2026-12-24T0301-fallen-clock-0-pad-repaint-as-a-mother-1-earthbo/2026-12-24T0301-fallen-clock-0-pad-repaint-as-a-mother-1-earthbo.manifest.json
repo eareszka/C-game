@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0301-fallen-clock-0-pad-repaint-as-a-mother-1-earthbo",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 524 characters>",
+      "format": "png"
+    },
+    "description": "<elided 341 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "dc57566b-83f7-4bf2-b425-b149b4f54534",
+    "generation_id": "331a2c3e-8a67-4771-bf49-14caef973673"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "fallen-clock-0.png"
+  ]
+}

@@ -295,7 +295,7 @@ VILLAGES = [
 # its own in XUELIN_BAND, the free rows below the band, written by --xuelin
 # and by nothing else.
 XUELIN = [("xuelin/%s.png" % n, col, row) for n, (col, row) in overworld_style.XUELIN_AT.items()]
-XUELIN_BAND = (0, 64, 255, 175)
+XUELIN_BAND = (0, 64, 255, 137)       # rows 138-175: the coastal town's variants (tools/m25_coast.py)
 
 
 def palette():

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-22T0738-vs01-jars-repaint-this-exact-drawing-as-nes-8-bi",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 496 characters>",
+      "format": "png"
+    },
+    "description": "<elided 375 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "b898a72d-6c09-4049-9023-7ccbbb2a43d4",
+    "generation_id": "7b437c2a-6c81-4601-9359-94ac9236ac9a"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vs01-jars.png"
+  ]
+}

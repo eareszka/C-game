@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0312-armchair-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 304 characters>",
+      "format": "png"
+    },
+    "description": "<elided 326 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "f7e76b60-3d70-4fff-89ee-1c772ff7b4cc",
+    "generation_id": "05dc1b4f-3468-4771-ad72-d2482d2c3221"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "armchair-0.png"
+  ]
+}

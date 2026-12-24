@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0316-uprooted-tree-0-pad-repaint-as-a-mother-1-earthb",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 760 characters>",
+      "format": "png"
+    },
+    "description": "<elided 367 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "bbd151f8-51a9-4f7c-8aef-6175bd7b687e",
+    "generation_id": "b641037a-1600-4de4-8459-3de43927a22d"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "uprooted-tree-0.png"
+  ]
+}

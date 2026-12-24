@@ -12,6 +12,8 @@ import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools'))
 from interior_nes import *
 
+M25 = 3          # the restyle's shell and furniture on export (tools/m25_shell.py, m25_furniture.py)
+
 PAL = {'W': '792727', 'Z': '531b1c', 'm': 'e8e0c0', 'R': 'b6433d'}
 
 

@@ -1,0 +1,117 @@
+[
+ {
+  "name": "p112_063",
+  "box": [
+   112,
+   63,
+   128,
+   81
+  ],
+  "what": "pair of cream curtains drawn shut over a window",
+  "colours": [
+   "e8e0c0",
+   "a4aaba"
+  ]
+ },
+ {
+  "name": "p192_063",
+  "box": [
+   192,
+   63,
+   208,
+   81
+  ],
+  "what": "pair of cream curtains drawn shut over a window",
+  "colours": [
+   "e8e0c0",
+   "a4aaba"
+  ]
+ },
+ {
+  "name": "p164_065",
+  "box": [
+   164,
+   65,
+   176,
+   77
+  ],
+  "what": "round wall clock, wooden rim",
+  "colours": [
+   "94703d",
+   "e8e0c0"
+  ]
+ },
+ {
+  "name": "p148_071",
+  "box": [
+   148,
+   71,
+   160,
+   83
+  ],
+  "what": "small framed picture of a green hill and sky",
+  "colours": [
+   "2cb844",
+   "84a7e9"
+  ]
+ },
+ {
+  "name": "p144_099",
+  "box": [
+   144,
+   99,
+   171,
+   119
+  ],
+  "what": "wooden chest of drawers, honey top, brown drawers",
+  "colours": [
+   "815423",
+   "f0bc3c",
+   "fce4a0"
+  ]
+ },
+ {
+  "name": "p192_102",
+  "box": [
+   192,
+   102,
+   223,
+   121
+  ],
+  "what": "single bed with a blue blanket and white pillow",
+  "colours": [
+   "0050f8",
+   "e8e0c0"
+  ]
+ },
+ {
+  "name": "p105_109",
+  "box": [
+   105,
+   109,
+   125,
+   119
+  ],
+  "what": "oval red dog bed cushion with cream middle",
+  "colours": [
+   "b6433d",
+   "792727",
+   "e8e0c0"
+  ]
+ },
+ {
+  "name": "p129_113",
+  "box": [
+   129,
+   113,
+   139,
+   118
+  ],
+  "what": "small blue dog food bowl",
+  "colours": [
+   "0050f8",
+   "84a7e9",
+   "94703d"
+  ]
+ }
+]

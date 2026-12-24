@@ -20,6 +20,6 @@ def design():
          'a brass telescope on a wooden tripod pointing up at the window', PAL)
     furn(r, 'vs04_table', lambda: (table(r, 80, back_row(80, 26, 8) + 2, 26, 8, high=6, lift=3), barrel(r, 82, back_row(80, 26, 8) + 10, w=8, high=8, dep=4, inside='W')),
          'a low wooden table with an unrolled star chart on it and a clay pot of rolled scrolls beside it', PAL)
-    furn(r, 'vs04_mat', lambda: mat_bed(r, 130, 132),
+    furn(r, 'vs04_mat', lambda: mat_bed(r, *place(132, 134, 26, 9)),
          'a woven dark blue sleeping mat with little white stars and a rolled pillow, lying flat', PAL)
     return done(r, 'desert 04', PAL)

@@ -209,6 +209,12 @@ COAST = {
     'lighthouse': ((80, 180, 6, 11), ('red paint', 'lantern glass', 'lamplight', 'slate')),
     'gazebo':     ((87, 186, 5, 5), ('slate',)),
 }
+# the variants, a building each, in the starting town's house rules (tools/m25_coast.py)
+try:
+    from coast_variants import VARIANTS
+except ImportError:
+    VARIANTS = {}
+COAST.update({n: (blk, COAST[base][1]) for n, (base, blk) in VARIANTS.items()})
 PIECES.update({n: (at, 'built', ('white paint',) + made) for n, (at, made) in COAST.items()})
 # Xuelin's (art/structures/xuelin/*_design.py), every one a material named
 # above: its grey brick is stone's two darker tones laid with the lightest as the joint

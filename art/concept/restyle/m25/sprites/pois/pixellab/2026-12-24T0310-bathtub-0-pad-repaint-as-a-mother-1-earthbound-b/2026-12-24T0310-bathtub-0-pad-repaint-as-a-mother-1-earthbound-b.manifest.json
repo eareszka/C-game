@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0310-bathtub-0-pad-repaint-as-a-mother-1-earthbound-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 496 characters>",
+      "format": "png"
+    },
+    "description": "<elided 325 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "fa1419a7-82d1-4918-bb1c-6f00ccd4384b",
+    "generation_id": "77f07623-eb12-4ef5-9183-354e6e51b7ab"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bathtub-0.png"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0226-barn-f-0-pad-repaint-as-a-mother-1-earthbound-be",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 1412 characters>",
+      "format": "png"
+    },
+    "description": "<elided 378 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "1b2e10a3-2d86-451e-8e08-9e16c2950cae",
+    "generation_id": "55090d4b-fb8a-42fd-a50e-ca78675e7ffc"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "barn-f-0.png"
+  ]
+}

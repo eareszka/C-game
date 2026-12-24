@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0229-well-grass-0-pad-repaint-as-a-mother-1-earthboun",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 504 characters>",
+      "format": "png"
+    },
+    "description": "<elided 364 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "023ef754-5607-4257-b8c8-d66f65cfc64e",
+    "generation_id": "16ea71b9-03ae-4986-b64a-50d412bbf760"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "well-grass-0.png"
+  ]
+}

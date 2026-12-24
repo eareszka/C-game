@@ -3,7 +3,7 @@
 Two checks over a pool's installed rooms:
   shared   a PixelLab drawing (a 'vpNN_...' name) used by two rooms' designs -- each
            room's pieces are its own;
-  layout   where the furniture stands, the 16 px cells its layer covers, against every
+  layout   where the furniture stands, the CELL px cells its layer covers, against every
            other room of the pool: the overlap over the union (Jaccard). Over LIMIT the
            pair is flagged to be looked at on the board.
 
@@ -14,13 +14,14 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIMIT = 0.6
+CELL = 8          # the grid the layouts are compared on: half a tile, as the round rooms are small
 
 
 def cells(rid):
     im = Image.open(os.path.join(ROOT, 'assets', 'interiors', 'room_%d.png' % rid)).convert('RGBA')
     w = im.width // 2
     p = im.load()
-    return {(x // 16, y // 16) for y in range(im.height) for x in range(w) if p[w + x, y][3]}
+    return {(x // CELL, y // CELL) for y in range(im.height) for x in range(w) if p[w + x, y][3]}
 
 
 def main():

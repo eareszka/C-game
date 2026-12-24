@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0311-snow-door-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 360 characters>",
+      "format": "png"
+    },
+    "description": "<elided 327 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "1e3e3ef7-1c24-4e5a-8f0f-683e74c94a03",
+    "generation_id": "f17561a1-db50-4d56-8bdb-83fef838e21c"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "snow-door-0.png"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0317-fern-0-pad-repaint-as-a-mother-1-earthbound-begi",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 492 characters>",
+      "format": "png"
+    },
+    "description": "<elided 322 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "fdd0ed87-f9da-4fb4-b298-d75b58d9e2a2",
+    "generation_id": "de19691a-88c9-4ad5-aabf-5b64a172c1c5"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "fern-0.png"
+  ]
+}

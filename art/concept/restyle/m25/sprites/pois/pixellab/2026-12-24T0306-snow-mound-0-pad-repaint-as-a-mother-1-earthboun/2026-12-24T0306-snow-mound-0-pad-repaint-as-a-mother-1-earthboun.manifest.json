@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0306-snow-mound-0-pad-repaint-as-a-mother-1-earthboun",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 264 characters>",
+      "format": "png"
+    },
+    "description": "<elided 328 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "b2a0062a-27aa-432f-8d58-53f23d0ef5b3",
+    "generation_id": "5cc2c193-2e8a-48fb-ad5f-1c47c8982db9"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "snow-mound-0.png"
+  ]
+}

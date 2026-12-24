@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0249-boat-0-pad-repaint-as-a-mother-1-earthbound-begi",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 564 characters>",
+      "format": "png"
+    },
+    "description": "<elided 333 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "30ba2971-1f97-4006-a5a7-60c0188903c4",
+    "generation_id": "ca2699eb-675a-43ec-b770-dd149d72a02d"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "boat-0.png"
+  ]
+}

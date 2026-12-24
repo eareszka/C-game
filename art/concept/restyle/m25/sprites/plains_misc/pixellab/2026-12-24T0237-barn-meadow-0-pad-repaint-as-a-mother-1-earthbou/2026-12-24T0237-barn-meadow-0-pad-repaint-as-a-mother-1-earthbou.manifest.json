@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0237-barn-meadow-0-pad-repaint-as-a-mother-1-earthbou",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 1536 characters>",
+      "format": "png"
+    },
+    "description": "<elided 353 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "93f6d328-43f5-45b1-b12e-43f5efa16df0",
+    "generation_id": "5638daaa-8823-4290-9e9b-71218753b04a"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "barn-meadow-0.png"
+  ]
+}

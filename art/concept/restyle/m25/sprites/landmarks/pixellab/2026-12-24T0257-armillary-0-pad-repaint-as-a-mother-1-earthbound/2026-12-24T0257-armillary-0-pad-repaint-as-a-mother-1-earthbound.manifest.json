@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0257-armillary-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 604 characters>",
+      "format": "png"
+    },
+    "description": "<elided 338 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "d81f50b0-407c-483e-97dc-e7f34d77bb95",
+    "generation_id": "5d1fd215-eeb9-4310-8e7f-f782396561c4"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "armillary-0.png"
+  ]
+}

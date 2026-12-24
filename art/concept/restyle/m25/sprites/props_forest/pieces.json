@@ -1,0 +1,266 @@
+[
+ {
+  "name": "uprooted_tree",
+  "cell": [
+   50,
+   226,
+   3,
+   2
+  ],
+  "frames": 1,
+  "what": "an uprooted fallen tree with its roots in the air",
+  "colours": [
+   "764c20",
+   "282828"
+  ]
+ },
+ {
+  "name": "fallen_log",
+  "cell": [
+   53,
+   226,
+   2,
+   1
+  ],
+  "frames": 1,
+  "what": "fallen log",
+  "colours": [
+   "764c20",
+   "282828"
+  ]
+ },
+ {
+  "name": "hollow_log",
+  "cell": [
+   55,
+   226,
+   3,
+   1
+  ],
+  "frames": 1,
+  "what": "hollow log",
+  "colours": [
+   "282828",
+   "c18a39",
+   "c0a850"
+  ]
+ },
+ {
+  "name": "mossy_stump",
+  "cell": [
+   58,
+   226,
+   1,
+   1
+  ],
+  "frames": 1,
+  "what": "mossy stump",
+  "colours": [
+   "107030",
+   "282828"
+  ]
+ },
+ {
+  "name": "mushrooms",
+  "cell": [
+   59,
+   226,
+   1,
+   1
+  ],
+  "frames": 1,
+  "what": "mushrooms",
+  "colours": [
+   "282828",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "leaf_litter",
+  "cell": [
+   60,
+   226,
+   1,
+   1
+  ],
+  "frames": 1,
+  "what": "a small pile of fallen leaves",
+  "colours": [
+   "282828",
+   "c18a39"
+  ]
+ },
+ {
+  "name": "fallen_branch",
+  "cell": [
+   61,
+   226,
+   2,
+   1
+  ],
+  "frames": 1,
+  "what": "fallen branch",
+  "colours": [
+   "764c20",
+   "282828"
+  ]
+ },
+ {
+  "name": "fern",
+  "cell": [
+   63,
+   226,
+   2,
+   1
+  ],
+  "frames": 1,
+  "what": "fern",
+  "colours": [
+   "107030",
+   "2cb844",
+   "282828"
+  ]
+ },
+ {
+  "name": "lean_to",
+  "cell": [
+   65,
+   226,
+   3,
+   2
+  ],
+  "frames": 1,
+  "what": "a small wooden lean-to shelter",
+  "colours": [
+   "c18a39",
+   "764c20",
+   "815423"
+  ]
+ },
+ {
+  "name": "woodpile",
+  "cell": [
+   68,
+   226,
+   2,
+   2
+  ],
+  "frames": 1,
+  "what": "woodpile",
+  "colours": [
+   "88582b",
+   "282828",
+   "c0a850"
+  ]
+ },
+ {
+  "name": "axe_stump",
+  "cell": [
+   70,
+   226,
+   1,
+   2
+  ],
+  "frames": 1,
+  "what": "a tree stump with an axe stuck in it",
+  "colours": [
+   "282828",
+   "88582b",
+   "fcfcfc"
+  ]
+ },
+ {
+  "name": "mossy_boulder",
+  "cell": [
+   71,
+   226,
+   2,
+   2
+  ],
+  "frames": 1,
+  "what": "mossy boulder",
+  "colours": [
+   "a0a0a0",
+   "606060",
+   "107030"
+  ]
+ },
+ {
+  "name": "berry_bush",
+  "cell": [
+   73,
+   226,
+   1,
+   2
+  ],
+  "frames": 1,
+  "what": "berry bush",
+  "colours": [
+   "107030",
+   "b70000",
+   "2cb844"
+  ]
+ },
+ {
+  "name": "bramble",
+  "cell": [
+   74,
+   226,
+   2,
+   1
+  ],
+  "frames": 1,
+  "what": "bramble",
+  "colours": [
+   "107030",
+   "282828"
+  ]
+ },
+ {
+  "name": "nest_stump",
+  "cell": [
+   76,
+   226,
+   1,
+   2
+  ],
+  "frames": 1,
+  "what": "a tree stump with a bird nest",
+  "colours": [
+   "282828",
+   "c18a39"
+  ]
+ },
+ {
+  "name": "sapling",
+  "cell": [
+   77,
+   226,
+   1,
+   2
+  ],
+  "frames": 3,
+  "what": "a young sapling tree",
+  "colours": [
+   "2cb844",
+   "107030",
+   "c18a39"
+  ]
+ },
+ {
+  "name": "deer_skull",
+  "cell": [
+   80,
+   226,
+   1,
+   1
+  ],
+  "frames": 1,
+  "what": "deer skull",
+  "colours": [
+   "c0a850",
+   "fce4a0",
+   "88582b"
+  ]
+ }
+]

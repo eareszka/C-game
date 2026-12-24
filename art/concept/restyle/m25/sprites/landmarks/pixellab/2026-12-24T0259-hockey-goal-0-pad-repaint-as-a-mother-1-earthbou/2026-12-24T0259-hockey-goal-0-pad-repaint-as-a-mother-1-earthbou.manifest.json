@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0259-hockey-goal-0-pad-repaint-as-a-mother-1-earthbou",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 444 characters>",
+      "format": "png"
+    },
+    "description": "<elided 340 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "7e5877f5-ce69-494f-ab5e-1c12d688e804",
+    "generation_id": "1682bf85-5ae0-4ed8-a11f-730fb4af3337"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "hockey-goal-0.png"
+  ]
+}

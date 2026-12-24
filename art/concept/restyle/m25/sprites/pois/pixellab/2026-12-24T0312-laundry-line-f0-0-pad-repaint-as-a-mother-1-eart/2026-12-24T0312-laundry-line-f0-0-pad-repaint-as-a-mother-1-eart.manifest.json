@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0312-laundry-line-f0-0-pad-repaint-as-a-mother-1-eart",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 868 characters>",
+      "format": "png"
+    },
+    "description": "<elided 330 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "76f76732-0b87-4c02-8aed-24749e982f06",
+    "generation_id": "acf6be70-3380-4e62-8161-a1a4401c7442"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "laundry-line-f0-0.png"
+  ]
+}

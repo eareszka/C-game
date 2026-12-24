@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0310-piano-0-pad-repaint-as-a-mother-1-earthbound-beg",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 428 characters>",
+      "format": "png"
+    },
+    "description": "<elided 323 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "7adbc2da-73bb-4307-bc80-5e43a078ad50",
+    "generation_id": "be3bd9bc-0ad2-4f96-af61-f61987eae03f"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "piano-0.png"
+  ]
+}

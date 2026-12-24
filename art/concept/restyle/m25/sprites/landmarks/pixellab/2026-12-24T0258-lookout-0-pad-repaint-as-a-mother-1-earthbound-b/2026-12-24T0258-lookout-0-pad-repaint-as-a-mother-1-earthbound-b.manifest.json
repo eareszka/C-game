@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0258-lookout-0-pad-repaint-as-a-mother-1-earthbound-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 484 characters>",
+      "format": "png"
+    },
+    "description": "<elided 336 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "823d3ac7-822d-4e7f-88fc-382a907b9813",
+    "generation_id": "344332db-a70d-4163-93bb-102838be8754"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "lookout-0.png"
+  ]
+}

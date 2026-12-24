@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0255-birdbath-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 388 characters>",
+      "format": "png"
+    },
+    "description": "<elided 337 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "52b29192-1ac8-4033-be11-e00c12bad070",
+    "generation_id": "a085e60c-2a1a-406e-9c6a-a91cce7dd829"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "birdbath-0.png"
+  ]
+}

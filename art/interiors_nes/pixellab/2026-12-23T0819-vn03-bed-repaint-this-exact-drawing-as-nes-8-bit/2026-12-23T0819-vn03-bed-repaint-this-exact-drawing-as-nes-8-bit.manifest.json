@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-23T0819-vn03-bed-repaint-this-exact-drawing-as-nes-8-bit",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 392 characters>",
+      "format": "png"
+    },
+    "description": "<elided 370 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "691a6d0b-a398-4536-acd6-e4c9c0089d0e",
+    "generation_id": "1400dc61-8a4d-429e-91ee-54360f4c1d7e"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "vn03-bed.png"
+  ]
+}

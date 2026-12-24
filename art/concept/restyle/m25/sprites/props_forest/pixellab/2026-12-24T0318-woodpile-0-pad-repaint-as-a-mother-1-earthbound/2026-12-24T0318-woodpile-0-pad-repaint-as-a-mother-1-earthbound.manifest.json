@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0318-woodpile-0-pad-repaint-as-a-mother-1-earthbound",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 448 characters>",
+      "format": "png"
+    },
+    "description": "<elided 326 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "13ccf426-2723-4722-932b-ebcded4bace2",
+    "generation_id": "7a56649f-66e1-4c51-affe-162a4e97305a"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "woodpile-0.png"
+  ]
+}

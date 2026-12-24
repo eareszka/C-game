@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0319-sapling-0-pad-repaint-as-a-mother-1-earthbound-b",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "<elided 376 characters>",
+      "format": "png"
+    },
+    "description": "<elided 338 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "c4602d5a-a3f2-4faf-8785-f67be4c51255",
+    "generation_id": "e4e9b1bc-96ed-49e5-b4f6-bd41bc1c270c"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "sapling-0.png"
+  ]
+}

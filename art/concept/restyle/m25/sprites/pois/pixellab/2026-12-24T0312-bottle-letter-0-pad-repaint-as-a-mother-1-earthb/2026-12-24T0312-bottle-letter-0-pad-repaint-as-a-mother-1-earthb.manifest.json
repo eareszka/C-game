@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "run": "2026-12-24T0312-bottle-letter-0-pad-repaint-as-a-mother-1-earthb",
+  "provider": "pixellab",
+  "route": "edit-image-pixen",
+  "arguments": {
+    "image": {
+      "type": "base64",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAaUlEQVR4nGNgGAUUA0Y0/n8i1OCU/M96xApDwW+bY3gNYoRr7sfUjGJQ4TGshjAxEAmgFvxHwmDAgq7wcWAbTkNkGargaiQUHECGMBLtAlyAkdgwQAoHFL2MSAJ4DcEViMSkA1xqBwkAAB6nG11oZ1BzAAAAAElFTkSuQmCC",
+      "format": "png"
+    },
+    "description": "<elided 331 characters>",
+    "no_background": true
+  },
+  "links": {},
+  "seed": null,
+  "ids": {
+    "background_job_id": "6ff0f1cb-8f30-42f9-84de-7f74e491daca",
+    "generation_id": "f5ca8254-0130-4a4f-a7f6-2d00f9563b81"
+  },
+  "cost": {
+    "generations": 1.0,
+    "usd": 0.0,
+    "source": "reported",
+    "seconds": null
+  },
+  "files": [
+    "bottle-letter-0.png"
+  ]
+}

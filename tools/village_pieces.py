@@ -848,3 +848,260 @@ def spice_sacks(r, x0, fy):
         def sack(a, z):
             return 'P' if z == 7 else ('W' if z < 7 else None)
         extrude(r, x0 + dx, fy + dy, 9, 7, 5, sack, side='m', top=t)
+
+
+# ---- the snow's pieces ------------------------------------------------------------
+
+def coat_rack(r, x0, fy):
+    """A standing coat rack: a foot, a post, pegs at the top, heavy coats and a fur hat
+    hung on it."""
+    w, high = 14, 28
+    def front(a, z):
+        if z < 2:
+            return 'D' if 2 <= a <= 11 else None
+        if z >= 26:
+            return 'D' if a in (3, 6, 7, 10) else None          # the pegs
+        if 8 <= z <= 25 and (1 <= a <= 5 or 8 <= a <= 12):
+            return ('R' if a <= 5 else 'C') if z < 24 else ('W' if a <= 5 else None)   # two coats, a fur collar
+        return 'D' if a in (6, 7) else None
+    extrude(r, x0, fy, w, high, 3, front, side='D', top='R')
+
+
+def coat_stand(r, x0, fy):
+    """A white fur coat on a dressmaker's stand: its round foot, the coat to the knee,
+    the collar's dark trim."""
+    w, high = 14, 28
+    def front(a, z):
+        if z < 2:
+            return 'D' if 3 <= a <= 10 else None
+        if z < 6:
+            return 'D' if a in (6, 7) else None
+        if z <= 25:
+            half = 6 - abs(z - 18) / 4 if z > 18 else 4 + (18 - z) / 6
+            if abs(a - 6.5) <= half:
+                return 'C' if z >= 23 or a in (6, 7) and z > 8 else 'W'
+        return None
+    extrude(r, x0, fy, w, high, 4, front, side='m', top='W')
+
+
+def sled_trestles(r, x0, fy):
+    """A sled half built, up on two trestles: its slats, the runners curling up at the front."""
+    w, high = 36, 13
+    def front(a, z):
+        if z < 7:
+            return 'D' if a in (4, 5, 9, 10, w - 11, w - 10, w - 6, w - 5) else None   # the trestles' legs
+        if z == 7:
+            return 'D'
+        if z <= 9:
+            return 'P' if a % 5 else 'F'                         # the slats
+        if z <= 12:
+            return 'C' if a >= w - 4 - (z - 10) else None       # the runner's curl
+        return None
+    extrude(r, x0, fy, w, high, 10, front, top='P', side='F')
+
+
+def ski_rack(r, x0, fy):
+    """A rack of skis and poles stood upright, their tips curled, in red, blue and wood."""
+    w, high = 20, 30
+    def front(a, z):
+        if z < 3:
+            return 'D'
+        i = a // 3
+        if a % 3 == 2 or z > high - (i % 2) * 3:
+            return None
+        if z >= high - 4 - (i % 2) * 3:
+            return 'K' if a % 3 == 0 and z == high - 4 - (i % 2) * 3 else ('Q', 'U', 'C')[i % 3]
+        return ('Q', 'U', 'C')[i % 3] if 3 <= z else None
+    extrude(r, x0, fy, w, high, 3, front, side='D', top='D', solid=lambda a, z: z < 3)
+
+
+def chandelier(r, x0, fy, base=40):
+    """An antler chandelier on an iron chain over a table: a ring of antlers, candles."""
+    w = 24
+    def front(a, z):
+        if z <= 1:
+            return 'W'                                          # the ring of antler
+        if z <= 4 and (a % 6 in (0, 1)):
+            return 'W' if z < 4 else 'h'                        # tines, a candle's flame
+        if a in (11, 12):
+            return 'I'                                          # the chain
+        return None
+    extrude(r, x0, fy, w, 26, 4, front, side='m', top='W', base=base, solid=lambda a, z: z <= 4)
+
+
+def counter(r, x0, fy, w=40, dep=8, high=12):
+    """A shop counter: a lit top over a front of panels."""
+    def front(a, z):
+        if z >= high - 2:
+            return 'P'
+        return 'D' if a % 10 in (0, 1) or z in (1, high - 3) else 'F'
+    _keep(r)
+    r.obox(x0, fy, w, dep, high, front, 'P', 'D')
+
+
+def crates(r, x0, fy):
+    """Slatted crates: a tall one at the back, two small ones before it."""
+    slat = lambda a, z: 'D' if z % 4 == 0 or a in (1, 10) else 'P'
+    _keep(r)
+    r.obox(x0 + 5, fy - 6, 12, 6, 14, slat, 'F', 'D')
+    for i in range(2):
+        r.obox(x0 + i * 13, fy, 12, 6, 8, slat, 'F', 'D')
+
+
+def totem(r, x0, fy):
+    """A carved totem post: faces stacked, painted red, blue and black, wings at the top."""
+    w, high = 12, 34
+    def front(a, z):
+        if z >= high - 4:
+            return 'U' if True else None                        # the wings
+        if not 2 <= a <= 9:
+            return None
+        band = z // 9
+        rz = z % 9
+        if rz in (5, 6) and a in (4, 7):
+            return 'K'                                          # a face's eyes
+        if rz == 2 and 4 <= a <= 7:
+            return 'Q'                                          # its mouth
+        return ('C', 'Q', 'U', 'C')[band % 4]
+    extrude(r, x0, fy, w, high, 4, front, side='D', top='U')
+
+
+def sauna_benches(r, x0, fy, w=60):
+    """Two tiers of slatted sauna benches along the back wall, the upper behind."""
+    _keep(r)
+    r.obox(x0 + 6, fy - 6, w, 5, 14, lambda a, z: 'D' if z % 4 == 0 else 'P', lambda a, k: 'D' if a % 4 == 0 else 'P', 'F')
+    r.obox(x0, fy, w, 6, 7, lambda a, z: 'D' if z % 4 == 0 else 'P', lambda a, k: 'D' if a % 4 == 0 else 'P', 'F')
+
+
+def stone_stove(r, x0, fy):
+    """A sauna stove: an iron box heaped with grey stones, a wooden bucket and ladle by it."""
+    _keep(r)
+    r.obox(x0, fy, 16, 8, 10, lambda a, z: 'Q' if 3 <= z <= 5 and 4 <= a <= 11 else 'N', lambda a, k: 'm' if (a + k) % 3 else 'I', 'N')
+    extrude(r, x0 + 4, fy - 3, 8, 4, 4, lambda a, z: 'm' if (a + z) % 3 else 'I', side='I', top='m', base=10)
+    barrel(r, x0 + 20, fy + 2, w=8, high=6, dep=4, inside='U', ladle=True)
+
+
+def scarf(r, x0, fy, length=60):
+    """A huge half-knitted scarf trailing over the floor from a chair: a striped band
+    lying flat, wandering forward and to the right, in the room's layer (walked over)."""
+    import math
+    for i in range(length):
+        x = x0 + i
+        y = fy + int(6 * math.sin(i / 9.0)) + i // 6
+        for k in range(4):
+            q = (x + k, y - k)
+            if IR.part(*q) == 'floor':
+                r.c[q] = 'K' if k in (0, 3) else ('R' if (i // 4) % 2 else 'W')
+
+
+def frost_window(r, x0, y0):
+    """A window with frost grown in from its corners and a lit candle on its sill."""
+    _keep(r)
+    for (x, y), c in list(r.c.items()):
+        if x0 < x < x0 + 15 and y0 < y < y0 + 15 and c == 'U':
+            corner = min(x - x0, x0 + 15 - x) + min(y - y0, y0 + 15 - y)
+            if corner <= 3:
+                r.c[(x, y)] = 'W'
+    cx = x0 + 6
+    for dy, c in ((0, 'W'), (1, 'W'), (2, 'W'), (3, 'h'), (4, 'h')):
+        for dx in (0, 1):
+            if c == 'h' and dy == 4 and dx == 1:
+                continue
+            r.put(cx + dx, y0 + 14 - dy, c, IR.BACK)
+
+
+# ---- the wasteland's pieces -------------------------------------------------------
+
+def scrap_heap(r, x0, fy, w=28, dep=9, high=14):
+    """A heap of scrap: a mound of mismatched gears, rods and plates, slices laid back up
+    and to the right at 45 degrees as the barns' hay heap is, black round its outline."""
+    import math
+    put = {}
+    for k in range(dep, -1, -1):
+        bulge = math.sin(math.pi * (k + 0.5) / (dep + 1))
+        for a in range(w):
+            h = int(round(high * bulge * math.sin(math.pi * (a + 0.5) / w))) + 1
+            for z in range(h):
+                gx, gz = (a + 3 * k) % 9 - 4, (z + k) % 9 - 4
+                ring = 2.2 <= math.hypot(gx, gz) <= 3.6
+                c = 'C' if ring and (a + k) % 2 else 'I' if ring else ('N' if (a * 7 + z * 3 + k) % 5 else 'm')
+                put[(x0 + a + k, fy - k - z)] = (c, fy - k)
+    _keep(r)
+    for (x, y), (c, f) in put.items():
+        edge = any((x + dx, y + dy) not in put for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        if f >= r.near.get((x, y), -1):
+            r.near[(x, y)] = f
+            r.fc[(x, y)], r.ffy[(x, y)] = ('K' if edge else c), f
+    r.foot |= {(x0 + a + k, fy - k) for a in range(w) for k in range(dep + 1)}
+
+
+def chair_away(r, x0, fy, w=10, dep=6, seat=6, back=16):
+    """A chair turned to face the back wall: its seat behind, its back towards us."""
+    def seat_front(a, z):
+        return 'F' if z >= seat - 2 else _legs(a, w, z, seat - 2)
+    extrude(r, x0 + 1, fy - 1, w, seat, dep - 2, seat_front)
+    def back_front(a, z):
+        if z < seat:
+            return 'D' if a in (0, 1, w - 2, w - 1) else None
+        if a in (0, 1, w - 2, w - 1) or z >= back - 2:
+            return 'F'
+        return 'P' if a % 3 == 1 else 'F'
+    extrude(r, x0, fy, w, back, 1, back_front)
+
+
+def lamp(r, x0, fy, shade='h'):
+    """A standing lamp: a foot, a thin post, a lit shade."""
+    w, high = 10, 24
+    def front(a, z):
+        if z < 2:
+            return 'N' if 2 <= a <= 7 else None
+        if z < 16:
+            return 'N' if a in (4, 5) else None
+        return shade if abs(a - 4.5) <= 2 + (23 - z) * 0.4 else None
+    extrude(r, x0, fy, w, high, 3, front, side='N', top=shade)
+
+
+def rug_hole(r, x0, fy, w=40, dep=14):
+    """A rug flat on the floor with a black hole drawn in its middle: a pale border, a
+    dull cloth, the round black hole -- only drawn, the floor goes on under it."""
+    import math
+    _keep(r)
+    def top(a, k):
+        u, v = (a - (w - 1) / 2) / (w * 0.22), (k - dep / 2) / (dep * 0.28)
+        if math.hypot(u, v) <= 1:
+            return 'K'
+        if a in (2, w - 3) or k in (2, dep - 2):
+            return 'm'
+        return 'R'
+    r.obox(x0, fy, w, dep, 0, 'K', top, 'K', room=True)
+
+
+def doll_shelves(r, x0, fy, w=40, dep=6, high=26):
+    """Shelves of little dolls, all turned the same way: boards every 9 rows, on each a
+    row of small figures -- a pale face, a dress."""
+    def front(a, z):
+        if z % 9 == 0 or a in (0, 1, w - 2, w - 1):
+            return 'F'
+        rz, ra = z % 9, (a - 2) % 6
+        if ra in (1, 2, 3):
+            if rz in (6, 7):
+                return 'W'                                      # a face
+            if 1 <= rz <= 5:
+                return ('Q', 'U', 'R', 'h')[((a - 2) // 6 + z // 9) % 4]   # a dress
+        return 'D'
+    _keep(r)
+    r.obox(x0, fy, w, dep, high, front, 'P', 'D')
+
+
+def radio(r, x0, fy):
+    """A table with an old valve radio on it: a cloth grille, a glowing dial, two knobs."""
+    table(r, x0, fy, 24, 8, high=9, lift=5)
+    def front(a, z):
+        if 2 <= a <= 7 and 2 <= z <= 8:
+            return 'C' if (a + z) % 2 else 'F'                  # the grille
+        if 9 <= a <= 13 and 5 <= z <= 7:
+            return 'Q' if a < 11 else 'h'                       # the dial's glow
+        if z == 2 and a in (10, 13):
+            return 'K'                                          # the knobs
+        return 'D'
+    extrude(r, x0 + 4, fy - 3, 16, 10, 5, front, side='D', top='F', base=9)
